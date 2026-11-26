@@ -13,7 +13,7 @@ VIGIE_SPARKLE_FEED_URL = https:/$()/github.com/$(VIGIE_RELEASE_REPO)/releases/la
 
 // Base64 Ed25519 public key printed by Sparkle's `generate_keys` (or `Scripts/release/sparkle.sh public-key`).
 // Empty = updater off: the app logs it once and never starts Sparkle (no crash, no network call).
-VIGIE_SPARKLE_PUBLIC_KEY =
+VIGIE_SPARKLE_PUBLIC_KEY = K9A5tIC0Sqk934H7xVATVVMLp375XbJ5WtGpklsWpF8=
 
 // Debug is the dev flavor (fr.baguettelabs.vigie.dev, AD-17): it must never replace itself with a release build,
 // so it never gets a key.
