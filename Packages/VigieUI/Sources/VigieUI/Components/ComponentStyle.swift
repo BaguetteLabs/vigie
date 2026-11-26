@@ -68,7 +68,7 @@ enum ComponentMetrics {
 
 extension Theme {
     /// Twin Metal Tactical frames (square, struct corner marks); Chrome Hologram uses hairlines and iris.
-    var usesCornerMarks: Bool { defines(.structure) }
+    public var usesCornerMarks: Bool { defines(.structure) }
 
     /// Action button and chip corner radius: `rounded.action` where the variant sets it (C: 0), else the
     /// A pill (`rounded.full`), clamped to half the height.

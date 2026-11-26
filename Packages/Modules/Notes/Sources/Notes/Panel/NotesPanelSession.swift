@@ -23,10 +23,16 @@ public final class NotesPanelSession {
     /// The editor text (Markdown source). Each change schedules a save.
     public var draft: String {
         didSet {
-            guard draft != oldValue, !isClosed else { return }
+            guard draft != oldValue else { return }
+            refreshSecrets()
+            guard !isClosed else { return }
             scheduleSave()
         }
     }
+    /// The secrets of the draft (Story 15.4).
+    public private(set) var secretDocument = NoteSecretDocument(body: "")
+    /// Which secrets are revealed.
+    public let reveals = SecretRevealState()
     /// When the note was last written (the footer's `EDITED HH:MM`); nil before the first save of a new note.
     public private(set) var lastEdited: Date?
     /// True when the notes folder is in iCloud Drive (checked once, when the panel opens): the header then reads
@@ -61,6 +67,12 @@ public final class NotesPanelSession {
             draft = ""
             reusedNote = false
         }
+        refreshSecrets()
+    }
+
+    private func refreshSecrets() {
+        secretDocument = NoteSecretDocument(body: draft)
+        reveals.update(secrets: secretDocument.secrets)
     }
 
     /// The title derived live from the draft (first non-empty line); empty for a blank draft.

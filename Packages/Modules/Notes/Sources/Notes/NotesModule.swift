@@ -150,6 +150,10 @@ public final class NotesModule: NotchModule {
     public internal(set) var isPanelOpen = false
     @ObservationIgnored var panelHotkey: RegistrationToken?
     @ObservationIgnored var panelClose: Task<Void, Never>?
+    /// The secret copied last, until the clipboard clear delay passes (Story 15.4, NotesModule+Secrets.swift).
+    public internal(set) var secretCopy: SecretCopy?
+    @ObservationIgnored var secretCopyClear: Task<Void, Never>?
+    @ObservationIgnored let clipboardSleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored let isUbiquitous: @Sendable (URL) -> Bool
     @ObservationIgnored let now: @Sendable () -> Date
     @ObservationIgnored let panelSleep: @Sendable (Duration) async throws -> Void
@@ -160,13 +164,16 @@ public final class NotesModule: NotchModule {
     ///   - isUbiquitous: whether the notes folder is in iCloud Drive (`FileManager.isUbiquitousItem(at:)`).
     ///   - now: the clock of the panel's reuse rule.
     ///   - panelSleep: the panel's autosave wait (tests drive it).
+    ///   - clipboardSleep: the wait before the copied-secret footer goes away (tests drive it).
     public init(
         openSettings: (@MainActor @Sendable (String) -> Void)? = nil,
         makeStore: (@MainActor (URL, SyncedKey, any ModuleContext) -> NoteStore)? = nil,
         isUbiquitous: @escaping @Sendable (URL) -> Bool = { FileManager.default.isUbiquitousItem(at: $0) },
         now: @escaping @Sendable () -> Date = { Date() },
-        panelSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        panelSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        clipboardSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
+        self.clipboardSleep = clipboardSleep
         self.openSettings = openSettings
         self.makeStore = makeStore
         self.isUbiquitous = isUbiquitous
@@ -210,6 +217,9 @@ public final class NotesModule: NotchModule {
         for task in tasks { task.cancel() }
         tasks = []
         await stopPanel()
+        secretCopyClear?.cancel()
+        secretCopyClear = nil
+        secretCopy = nil
         isRunning = false
         generation += 1
         tearDownStore()

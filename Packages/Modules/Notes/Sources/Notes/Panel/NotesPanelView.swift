@@ -11,7 +11,8 @@ import VigieUI
 /// - Body: a plain text editor (Markdown source, prose face). While the key is not ready it shows the Notes tab's
 ///   own state (setup, locked, unavailable, recovery key) so the user learns why; while the store cannot write,
 ///   the editor is read-only under the `NOTES LOCKED` banner.
-/// - Footer: `EDITED HH:MM` on the right; the left slot is kept for Story 15.4's `COPIED · CLEARS IN 30S`.
+/// - Footer: `EDITED HH:MM` on the right; the left slot shows `COPIED · CLEARS IN 30S` with a draining line after a
+///   secret copy (Story 15.4). A note's secrets are listed under the editor (chips and cards).
 /// - Privacy mode (AD-24): the header title and the body render as fixed-width dots in `ink-3`; typing still
 ///   edits. The meta and the footer stay.
 struct NotesPanelView: View {
@@ -25,7 +26,7 @@ struct NotesPanelView: View {
             header(session)
             Group {
                 if let session {
-                    NotesPanelEditor(session: session)
+                    NotesPanelEditor(session: session, module: module)
                 } else {
                     NotesTabView(module: module)
                 }
@@ -67,7 +68,9 @@ struct NotesPanelView: View {
 
     private func footer(_ session: NotesPanelSession?) -> some View {
         HStack(spacing: theme.spacing(.glyphGap)) {
-            // Story 15.4: `COPIED · CLEARS IN 30S` and its drain line go here.
+            if module.secretCopy != nil, let copy = module.secretCopy {
+                SecretCopyFooter(copy: copy)
+            }
             Spacer(minLength: 0)
             if let edited = session?.lastEdited {
                 Text(verbatim: NotesPanelText.edited(edited, locale: locale))
@@ -83,6 +86,12 @@ struct NotesPanelView: View {
             Rectangle()
                 .fill(theme.borderColor(.ink1, opacity: NotesPanelMetrics.footerRule(theme.look)))
                 .frame(height: theme.a11y.hairlineWidth)
+        }
+        .overlay(alignment: .top) {
+            if let copy = module.secretCopy {
+                SecretDrainLine(copy: copy)
+                    .padding(.horizontal, theme.spacing(.expandedBarPaddingX))
+            }
         }
     }
 }
@@ -107,6 +116,7 @@ struct NotesPanelTitle: View {
 struct NotesPanelEditor: View {
     @Environment(\.vigieTheme) private var theme
     @Bindable var session: NotesPanelSession
+    let module: NotesModule
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -121,6 +131,15 @@ struct NotesPanelEditor: View {
                 .disabled(!session.canWrite)
                 .focused($focused)
                 .accessibilityLabel(Text(NotesText.resource("notes.panel.editor")))
+            if !session.secretDocument.secrets.isEmpty {
+                ScrollView {
+                    NoteSecretsView(
+                        secrets: session.secretDocument.secrets, reveals: session.reveals, copied: module.secretCopy,
+                        copy: { module.copySecret($0) })
+                }
+                .frame(maxHeight: SecretMetrics.panelMaxHeight)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, theme.spacing(.expandedBarPaddingX))
         .onAppear { focused = true }
