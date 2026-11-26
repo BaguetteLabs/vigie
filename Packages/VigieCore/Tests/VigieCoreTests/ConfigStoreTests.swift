@@ -105,6 +105,15 @@ import Wire
 @Suite struct ConfigStoreTests {
     // MARK: Fresh start and defaults
 
+    @Test func startReportsWhetherItCreatedTheConfigFile() async throws {
+        let fresh = ConfigFixture()
+        let (created, _) = try await fresh.makeStore()
+        #expect(created.didCreateConfigThisLaunch)
+        let existing = ConfigFixture()
+        let (kept, _) = try await existing.makeStore(config: "[sounds]\nenabled = true\n")
+        #expect(!kept.didCreateConfigThisLaunch)
+    }
+
     @Test func freshStartWritesDefaultsThatResolveToDeclaredDefaults() async throws {
         let fixture = ConfigFixture()
         let (store, watcher) = try await fixture.makeStore()

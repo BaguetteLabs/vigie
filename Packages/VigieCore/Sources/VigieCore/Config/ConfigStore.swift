@@ -18,6 +18,9 @@ public final class ConfigStore {
     public private(set) var problems: [ConfigProblem] = []
     /// Bumped whenever a resolved value changes; `value(_:as:)` reads it so SwiftUI views re-render.
     public private(set) var revision = 0
+    /// True when ``start()`` created `config.toml` from the default file in this launch (a true first run), false
+    /// when the file already existed. Read-only; onboarding uses it to tell template values from the user's own.
+    public private(set) var didCreateConfigThisLaunch = false
 
     public nonisolated let environment: AppEnvironment
     /// The config folder in effect, shared with the services derived from it (Story 16.1). Moved only by
@@ -173,6 +176,7 @@ public final class ConfigStore {
             Self.createMissingFiles(configURL: configURL, localURL: localURL, defaultText: defaultText)
         }.value
         for message in created { logger.info("\(message, privacy: .public)") }
+        didCreateConfigThisLaunch = created.contains("Created \(configURL.lastPathComponent)")
         await reload()
         armWatches()
     }
