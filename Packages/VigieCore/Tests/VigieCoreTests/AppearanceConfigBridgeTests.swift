@@ -82,6 +82,46 @@ import VigieUI
         bridge.stop()
     }
 
+    // MARK: presence (Story 18.3)
+
+    @Test func presenceFromConfigAppliesAtStartAndLive() async throws {
+        let (store, _) = try await fixture.makeStore(config: "[appearance]\npresence = \"calm\"\n")
+        let themes = try makeThemes()
+        let bridge = AppearanceConfigBridge(store: store, themes: themes, watcher: ManualDirectoryWatcher())
+        bridge.start()
+        #expect(themes.presence == .calm)
+        #expect(themes.theme.presence == .calm)
+        #expect(themes.islandTheme.presence == .calm)  // closed notch, peek and expanded view alike
+        try await store.set(CoreSettings.path("appearance", "presence"), to: .string("full"))
+        try await wait { themes.presence == .full }
+        #expect(themes.theme.presence == .full)
+        #expect(themes.islandTheme.presence == .full)
+        bridge.stop()
+    }
+
+    @Test func missingOrUnknownPresenceMeansFull() async throws {
+        let (store, _) = try await fixture.makeStore(config: "[appearance]\npresence = \"loud\"\n")
+        let themes = try makeThemes()
+        let bridge = AppearanceConfigBridge(store: store, themes: themes, watcher: ManualDirectoryWatcher())
+        bridge.start()
+        #expect(themes.presence == .full)
+        bridge.stop()
+    }
+
+    @Test func reduceMotionForcesCalmWhateverTheConfigSays() async throws {
+        let (store, _) = try await fixture.makeStore(config: "[appearance]\npresence = \"full\"\n")
+        let themes = try makeThemes()
+        let bridge = AppearanceConfigBridge(store: store, themes: themes, watcher: ManualDirectoryWatcher())
+        bridge.start()
+        themes.updateAccessibility(AccessibilityAdjustments(reduceMotion: true))
+        #expect(themes.presence == .full)
+        #expect(themes.theme.presence == .calm)
+        #expect(themes.islandTheme.presence == .calm)
+        themes.updateAccessibility(.none)
+        #expect(themes.theme.presence == .full)
+        bridge.stop()
+    }
+
     // MARK: color overrides
 
     @Test func colorOverridesFollowTheResolutionOrder() async throws {

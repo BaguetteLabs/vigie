@@ -1,7 +1,7 @@
 import Foundation
 import VigieUI
 
-/// Feeds `[appearance]` from `ConfigStore` into ``ThemeController`` (Stories 18.1, 18.2): `theme`, `mode` and the
+/// Feeds `[appearance]` from `ConfigStore` into ``ThemeController`` (Stories 18.1, 18.2, 18.3): `theme`, `mode`, `presence` and the
 /// `[appearance.colors]` overrides (all looks, then `.dark` / `.light`) at start and on every change, plus the
 /// custom themes of `<config folder>/themes/`, so the whole app re-skins live (AD-8, AD-14). The controller
 /// layers them in the AD-14 order; an unknown theme id resolves to the default theme.
@@ -12,6 +12,7 @@ import VigieUI
 public final class AppearanceConfigBridge {
     static let themePath = CoreSettings.path("appearance", "theme")
     static let modePath = CoreSettings.path("appearance", "mode")
+    static let presencePath = CoreSettings.path("appearance", "presence")
     static let colorsPath = ConfigKeyPath("appearance", "colors")
 
     private let store: ConfigStore
@@ -66,12 +67,15 @@ public final class AppearanceConfigBridge {
     }
 
     private static func isAppearanceKey(_ key: ConfigKeyPath) -> Bool {
-        key == themePath || key == modePath || key.segments.starts(with: colorsPath.segments)
+        key == themePath || key == modePath || key == presencePath || key.segments.starts(with: colorsPath.segments)
     }
 
     private func apply() {
         let mode = store.value(Self.modePath, as: String.self).flatMap(AppearanceMode.init(rawValue:)) ?? .system
         if themes.mode != mode { themes.mode = mode }
+        // The controller forces calm under macOS Reduce motion (`effectivePresence`); this is the user's choice.
+        let presence = store.value(Self.presencePath, as: String.self).flatMap(PresenceLevel.init(rawValue:)) ?? .full
+        if themes.presence != presence { themes.presence = presence }
         let overrides = Self.colorOverrides(from: store)
         if themes.overrides != overrides { themes.overrides = overrides }
         let id = store.value(Self.themePath, as: String.self) ?? ThemeLibrary.defaultVariantID
