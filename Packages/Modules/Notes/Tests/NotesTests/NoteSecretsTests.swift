@@ -119,6 +119,16 @@ import VigieUI
         #expect(!state.isRevealed(secrets[0], privacyActive: true))
     }
 
+    @Test func aRevealDoesNotComeBackWhenPrivacyModeEnds() {
+        let state = SecretRevealState()
+        let secrets = NoteSecretDocument(body: "||a||").secrets
+        state.update(secrets: secrets)
+        state.toggle(secrets[0], privacyActive: false)
+        state.privacyChanged(active: true)
+        state.privacyChanged(active: false)
+        #expect(!state.isRevealed(secrets[0], privacyActive: false))
+    }
+
     @Test func theMasksHaveAFixedWidth() {
         #expect(SecretMask.inline.count == 10)
         #expect(SecretMask.blockLine.count == 36)

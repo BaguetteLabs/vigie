@@ -19,6 +19,12 @@ public final class SecretRevealState {
         revealed = []
     }
 
+    /// Privacy mode turned on or off: turning it on masks every secret for good, so a reveal made before does
+    /// not come back when Privacy mode ends (UX-DR98).
+    public func privacyChanged(active: Bool) {
+        if active { revealed = [] }
+    }
+
     /// True when `secret` shows its plain value now.
     public func isRevealed(_ secret: NoteSecret, privacyActive: Bool) -> Bool {
         PrivacyReveal.isAvailable(privacyActive: privacyActive) && revealed.contains(secret.id)

@@ -100,6 +100,7 @@ struct SecretInlineRow: View {
             ) { copy(secret) }
             Spacer(minLength: 0)
         }
+        .onChange(of: privacyActive) { reveals.privacyChanged(active: privacyActive) }
     }
 }
 
@@ -158,6 +159,7 @@ struct SecretBlockCard: View {
                     lineWidth: theme.a11y.hairlineWidth)
         }
         .accessibilityElement(children: .contain)
+        .onChange(of: privacyActive) { reveals.privacyChanged(active: privacyActive) }
     }
 
     private func lines(revealed: Bool) -> [String] {
