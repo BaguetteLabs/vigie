@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Story 6.2 (SPEC §12.3 step 7, AD-20 release hosting, A86): publish DIST as a GitHub Release of the public
-# releases-only repository. The private code repository gets nothing.
+# Story 6.2 (SPEC §12.3 step 7, AD-20 release hosting, A86): publish DIST as a GitHub Release of the repository
+# that holds the code (A86, superseded 2026-11-26: no separate releases repository).
 #   publish.sh --tag vX.Y.Z[-suffix] --repo OWNER/NAME --dist DIR [--prerelease true|false] [--dry-run]
-# GH_TOKEN (release secret RELEASE_REPO_TOKEN) must be allowed to write releases of OWNER/NAME only.
+# GH_TOKEN (the workflow's GITHUB_TOKEN, `contents: write` on the release job) must be able to write releases.
 # Every regular file of DIST is attached (DMG, zip, SHA256SUMS.txt; appcast.xml from Story 6.3).
 # Notes come from notes.sh. A pre-release (tag with a suffix) is marked --prerelease and never "latest", so the
 # releases/latest/download/appcast.xml URL of SPEC §12.4 keeps serving the newest stable release.
 # Re-runs: the release is created as a draft, the assets uploaded (--clobber), then published. A draft left by a
-# failed run is reused; an already published release stops the script (delete it on the host first).
+# failed run is reused; an already published release stops the script (delete it first).
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -24,12 +24,12 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$tag" ] && [ -n "$dist" ] || die "--tag and --dist are required"
 [[ "$repo" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] \
-  || die "release repository '$repo' is not OWNER/NAME (set the RELEASE_REPO variable, docs/release-setup.md)"
+  || die "release repository '$repo' is not OWNER/NAME"
 if [ -z "$prerelease" ]; then
   if [[ "$tag" == *-* ]]; then prerelease=true; else prerelease=false; fi
 fi
 [ "$prerelease" = true ] || [ "$prerelease" = false ] || die "--prerelease must be true or false"
-[ "$DRY_RUN" = 1 ] || [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is not set (release secret RELEASE_REPO_TOKEN)"
+[ "$DRY_RUN" = 1 ] || [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is not set (the workflow's GITHUB_TOKEN)"
 [ "$DRY_RUN" = 1 ] || [ -d "$dist" ] || die "$dist not found"
 
 version="${tag#v}"
@@ -60,7 +60,7 @@ if [ "$DRY_RUN" != 1 ]; then
   fi
 fi
 case "$state" in
-  published) die "$repo already has a published release $tag; delete it there to publish again" ;;
+  published) die "$repo already has a published release $tag; delete it first to publish again" ;;
   draft) say "reusing the draft left by an earlier run"; run gh release edit "$tag" --repo "$repo" "${flags[@]}" ;;
   missing) run gh release create "$tag" --repo "$repo" --draft "${flags[@]}" ;;
 esac

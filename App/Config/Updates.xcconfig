@@ -1,11 +1,11 @@
 // Sparkle updater settings of the Vigie app target (Story 6.3, SPEC §12.4, AD-16, AD-20). Info.plist reads them as
 // SUFeedURL and SUPublicEDKey. Not secrets: both are public by design. Maintainer steps: docs/release-setup.md
-// (step 6 for the key, step 7 for the release repository).
+// (step 6 for the key).
 
-// OWNER/NAME of the public releases-only repository (A49, A86): the same value as the `RELEASE_REPO` variable of
-// the `release` environment; release.yml stops when they differ. `OWNER/…` is the placeholder while A49 is open:
-// the app then treats the feed as unconfigured and never checks.
-VIGIE_RELEASE_REPO = OWNER/vigie-releases
+// OWNER/NAME of the repository that publishes the releases: this code repository (A86, superseded 2026-11-26). It
+// must equal `github.repository`; release.yml stops when they differ. An `OWNER/…` value would make the app treat
+// the feed as unconfigured and never check.
+VIGIE_RELEASE_REPO = BaguetteLabs/vigie
 
 // The stable appcast (A63: no beta feed before the public release). GitHub redirects releases/latest to the
 // newest non-pre-release. `$()` keeps xcconfig from reading `//` as a comment.

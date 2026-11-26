@@ -1,9 +1,9 @@
 # Tag-driven release (Story 6.2, SPEC section 12.2-12.3, AD-20 release hosting, A86).
 # Pushing a vX.Y.Z (or vX.Y.Z-suffix) tag on a master commit builds, signs (Developer ID), notarizes and staples
 # Vigie, packages Vigie-X.Y.Z.dmg + Vigie-X.Y.Z.zip + SHA256SUMS.txt, and publishes them as a GitHub Release of
-# the public releases-only repository (repository variable RELEASE_REPO). Nothing is published in this private
-# repository. The shell logic lives in Scripts/release/*.sh (testable locally, each with --dry-run); maintainer
-# setup and how to release: docs/release-setup.md.
+# this same public repository (A86, superseded 2026-11-26: no separate releases repository). The shell logic lives
+# in Scripts/release/*.sh (testable locally, each with --dry-run); maintainer setup and how to release:
+# docs/release-setup.md.
 #
 # Secrets exist only in the `release` environment (required reviewer, tags v*.*.* only). Pull requests and forks
 # cannot trigger this workflow, and only the `release` job, on a tag ref, enters that environment.
@@ -77,14 +77,13 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     environment: release
-    # Publishing goes to RELEASE_REPO with RELEASE_REPO_TOKEN, so this repository's token stays read-only.
+    # Publishing uses this workflow's own GITHUB_TOKEN: write access to releases of this repository, for this job only.
     permissions:
-      contents: read
+      contents: write
     env:
       VERSION: ${{ needs.check.outputs.version }}
       MARKETING_VERSION: ${{ needs.check.outputs.marketing_version }}
       PRERELEASE: ${{ needs.check.outputs.prerelease }}
-      RELEASE_REPO: ${{ vars.RELEASE_REPO }}
       OUT: ${{ github.workspace }}/build/release
       DIST: ${{ github.workspace }}/build/dist
     steps:
@@ -96,19 +95,12 @@ jobs:
       - name: Fetch the annotated tag
         run: git fetch --force --no-tags origin "+refs/tags/${TAG}:refs/tags/${TAG}"
 
-      - name: Release host is set
-        run: |
-          if ! [[ "$RELEASE_REPO" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]]; then
-            echo "::error::set the RELEASE_REPO variable (OWNER/NAME of the public releases-only repository, docs/release-setup.md)"
-            exit 1
-          fi
-
-      - name: Updater configured for this release host
-        # Story 6.3: the app's feed (App/Config/Updates.xcconfig) must name RELEASE_REPO and carry the public key
+      - name: Updater configured for this repository
+        # Story 6.3: the app's feed (App/Config/Updates.xcconfig) must name this repository and carry the public key
         # of SPARKLE_PRIVATE_KEY, or the released app could never update itself. Checked before anything is built.
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
-        run: Scripts/release/sign-update.sh check-config --repo "$RELEASE_REPO"
+        run: Scripts/release/sign-update.sh check-config --repo "$GITHUB_REPOSITORY"
 
       - name: Select Xcode from .xcode-version
         run: |
@@ -165,16 +157,16 @@ jobs:
         run: |
           Scripts/release/sign-update.sh sign --file "$DIST/Vigie-$VERSION.zip" --out "$OUT/Vigie-$VERSION.zip.sparkle"
           Scripts/release/appcast.sh --tag "$TAG" --build "$GITHUB_RUN_NUMBER" --zip "$DIST/Vigie-$VERSION.zip" \
-            --signature "$OUT/Vigie-$VERSION.zip.sparkle" --repo "$RELEASE_REPO" --dist "$DIST"
+            --signature "$OUT/Vigie-$VERSION.zip.sparkle" --repo "$GITHUB_REPOSITORY" --dist "$DIST"
           Scripts/release/prices.sh sign --dist "$DIST"
 
       - name: Checksums
         run: Scripts/release/package.sh checksums --dist "$DIST"
 
-      - name: Publish on the public release host
+      - name: Publish the GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN }}
-        run: Scripts/release/publish.sh --tag "$TAG" --repo "$RELEASE_REPO" --dist "$DIST" --prerelease "$PRERELEASE"
+          GH_TOKEN: ${{ github.token }}
+        run: Scripts/release/publish.sh --tag "$TAG" --repo "$GITHUB_REPOSITORY" --dist "$DIST" --prerelease "$PRERELEASE"
 
       - name: Remove keychain, profile and key
         if: always()
@@ -191,7 +183,6 @@ jobs:
       VERSION: ${{ needs.check.outputs.version }}
       MARKETING_VERSION: ${{ needs.check.outputs.marketing_version }}
       PRERELEASE: ${{ needs.check.outputs.prerelease }}
-      RELEASE_REPO: ${{ vars.RELEASE_REPO || 'OWNER/vigie-releases' }}
       OUT: ${{ github.workspace }}/build/release
       DIST: ${{ github.workspace }}/build/dist
     steps:
@@ -204,7 +195,7 @@ jobs:
 
       - name: Release commands (dry run)
         run: |
-          Scripts/release/sign-update.sh check-config --repo "$RELEASE_REPO" --dry-run
+          Scripts/release/sign-update.sh check-config --repo "$GITHUB_REPOSITORY" --dry-run
           Scripts/release/import-signing.sh import
           Scripts/release/archive-export.sh --marketing-version "$MARKETING_VERSION" --build "$GITHUB_RUN_NUMBER" --out "$OUT"
           Scripts/release/notarize.sh --file "$OUT/export/Vigie.app"
@@ -213,8 +204,8 @@ jobs:
           Scripts/release/notarize.sh --file "$DIST/Vigie-$VERSION.dmg"
           Scripts/release/sign-update.sh sign --file "$DIST/Vigie-$VERSION.zip" --out "$OUT/Vigie-$VERSION.zip.sparkle" --dry-run
           Scripts/release/appcast.sh --tag "$TAG" --build "$GITHUB_RUN_NUMBER" --zip "$DIST/Vigie-$VERSION.zip" \
-            --signature "$OUT/Vigie-$VERSION.zip.sparkle" --repo "$RELEASE_REPO" --dist "$DIST" --dry-run
+            --signature "$OUT/Vigie-$VERSION.zip.sparkle" --repo "$GITHUB_REPOSITORY" --dist "$DIST" --dry-run
           Scripts/release/prices.sh sign --dist "$DIST"
           Scripts/release/package.sh checksums --dist "$DIST"
-          Scripts/release/publish.sh --tag "$TAG" --repo "$RELEASE_REPO" --dist "$DIST" --prerelease "$PRERELEASE"
+          Scripts/release/publish.sh --tag "$TAG" --repo "$GITHUB_REPOSITORY" --dist "$DIST" --prerelease "$PRERELEASE"
           Scripts/release/import-signing.sh cleanup

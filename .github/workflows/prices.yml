@@ -1,8 +1,10 @@
 # Price table between releases (Story 6.5, AD-16). When prices/ changes on master, sign prices/prices.json with the
-# Sparkle key and replace prices.json and prices.json.sig on the latest release of the public releases-only
-# repository (RELEASE_REPO), the fixed location the app reads (releases/latest/download/prices.json). Tag releases
-# publish the table themselves (release.yml). Logic and dry run: Scripts/release/prices.sh; setup:
-# docs/release-setup.md "Price table".
+# Sparkle key and replace prices.json and prices.json.sig on the latest release of this repository (A86, superseded
+# 2026-11-26: no separate releases repository), the fixed location the app reads
+# (releases/latest/download/prices.json). Tag releases publish the table themselves (release.yml). Logic and dry
+# run: Scripts/release/prices.sh; setup: docs/release-setup.md "Price table". The job uses the workflow's own
+# GITHUB_TOKEN. "Latest" is never a draft or a pre-release, so a master push only replaces these two files on the
+# newest stable release and creates nothing.
 #
 # Pushes to master only: pull requests and forks never trigger it and never reach the `release` environment's
 # secrets (the environment must admit the master branch besides v*.*.* tags, docs/release-setup.md step 8).
@@ -26,18 +28,13 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 15
     environment: release
+    # The workflow's own GITHUB_TOKEN uploads the two files to the latest release of this repository.
+    permissions:
+      contents: write
     env:
-      RELEASE_REPO: ${{ vars.RELEASE_REPO }}
       DIST: ${{ github.workspace }}/build/prices
     steps:
       - uses: actions/checkout@v4
-
-      - name: Release host is set
-        run: |
-          if ! [[ "$RELEASE_REPO" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]]; then
-            echo "::error::set the RELEASE_REPO variable (OWNER/NAME of the public releases-only repository, docs/release-setup.md)"
-            exit 1
-          fi
 
       - name: Sign the price table
         env:
@@ -46,5 +43,5 @@ jobs:
 
       - name: Replace it on the latest release
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN }}
-        run: Scripts/release/prices.sh publish-latest --repo "$RELEASE_REPO" --dist "$DIST"
+          GH_TOKEN: ${{ github.token }}
+        run: Scripts/release/prices.sh publish-latest --repo "$GITHUB_REPOSITORY" --dist "$DIST"

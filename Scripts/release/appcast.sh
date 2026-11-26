@@ -5,8 +5,8 @@
 # - A pre-release tag (vX.Y.Z-suffix) writes nothing: no beta feed before the public release (A63, Story 19.3).
 # - One <item> per stable release, newest first: sparkle:version = build number (CFBundleVersion, Story 6.4),
 #   sparkle:shortVersionString = X.Y.Z, sparkle:minimumSystemVersion = the deployment target of App/project.yml,
-#   the enclosure on the release host (A86) with sparkle:edSignature and length from SIG (`sign-update.sh sign
-#   --out`), and the notes of notes.sh as Markdown (<description sparkle:format="markdown">).
+#   the enclosure on the GitHub Release of this repository (A86) with sparkle:edSignature and length from
+#   SIG (`sign-update.sh sign --out`), and the notes of notes.sh as Markdown (<description sparkle:format="markdown">).
 # - Earlier items are kept: --previous names the current feed (default: the releases/latest/download/appcast.xml of
 #   REPO, the URL the app reads). A 404 means a first release; any other failure stops, so history is never
 #   dropped silently. An item with the same build number or version as the new one is replaced (re-runs).

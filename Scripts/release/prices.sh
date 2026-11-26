@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Story 6.5 (AD-16, SPEC §11 `[updates] prices`): the signed price table on the public release host.
+# Story 6.5 (AD-16, SPEC §11 `[updates] prices`): the signed price table on the latest release of this repository.
 #   prices.sh sign --dist DIR [--source FILE] [--dry-run]
 #       check FILE (default prices/prices.json: schema 2, integer version, a providers map, the bundled copy in
 #       AgentsUsage identical), copy it to DIR/prices.json and EdDSA-sign it with the Sparkle key
@@ -8,9 +8,9 @@
 #   prices.sh publish-latest --repo OWNER/NAME --dist DIR [--dry-run]
 #       upload DIR/prices.json and DIR/prices.json.sig to the latest release of OWNER/NAME, replacing the old ones
 #       (prices.yml: the prices/ folder changed on master between releases).
-# The app fetches https://github.com/<RELEASE_REPO>/releases/latest/download/prices.json and .sig, verifies the
+# The app fetches https://github.com/<OWNER/NAME>/releases/latest/download/prices.json and .sig, verifies the
 # signature with SUPublicEDKey and keeps a table only when its version is above the one in use.
-# SPARKLE_PRIVATE_KEY (sign) and GH_TOKEN = RELEASE_REPO_TOKEN (publish-latest) are release secrets.
+# SPARKLE_PRIVATE_KEY (sign) is a release secret; GH_TOKEN (publish-latest) is the workflow's GITHUB_TOKEN.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -78,8 +78,8 @@ case "$cmd" in
     ;;
   publish-latest)
     [[ "$repo" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] \
-      || die "release repository '$repo' is not OWNER/NAME (set the RELEASE_REPO variable, docs/release-setup.md)"
-    [ "$DRY_RUN" = 1 ] || [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is not set (release secret RELEASE_REPO_TOKEN)"
+      || die "release repository '$repo' is not OWNER/NAME"
+    [ "$DRY_RUN" = 1 ] || [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is not set (the workflow's GITHUB_TOKEN)"
     [ "$DRY_RUN" = 1 ] || { [ -f "$dist/prices.json" ] && [ -f "$dist/prices.json.sig" ]; } || die "run prices.sh sign first"
     if [ "$DRY_RUN" = 1 ]; then
       tag="<latest>"

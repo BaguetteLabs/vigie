@@ -86,8 +86,8 @@ if [ -n "$OSSL" ]; then
   o="$("$FAKE/Scripts/release/sign-update.sh" check-config --repo BaguetteLabs/vigie-releases 2>&1)" && fail "mismatched key accepted"
   has "$o" "does not match" "key mismatch message"
 fi
-# The committed placeholder fails a real release, warns in a dry run.
-"$REL/sign-update.sh" check-config --repo BaguetteLabs/vigie-releases >/dev/null 2>&1 && fail "placeholder config accepted for a release"
+# The committed config names the main repository: another repository fails a real release, warns in a dry run.
+"$REL/sign-update.sh" check-config --repo BaguetteLabs/vigie-releases >/dev/null 2>&1 && fail "other repository accepted for a release"
 o="$("$REL/sign-update.sh" check-config --repo OWNER/vigie-releases --dry-run)" || fail "dry-run check-config failed"
 has "$o" "::warning::" "dry-run check-config warns"
 

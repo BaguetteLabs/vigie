@@ -15,7 +15,7 @@
 #                                                      otherwise with sign_update --verify and the private key
 #   sign-update.sh verify-feed --file appcast.xml      check an appcast's embedded signature (private key)
 #   sign-update.sh public-key                          the base64 public key of SPARKLE_PRIVATE_KEY (openssl)
-#   sign-update.sh check-config --repo OWNER/NAME      App/Config/Updates.xcconfig names that release repository
+#   sign-update.sh check-config --repo OWNER/NAME      App/Config/Updates.xcconfig names the repository (github.repository)
 #                                                      and a public key, and that key matches SPARKLE_PRIVATE_KEY
 # SPARKLE_PRIVATE_KEY (release secret) is the base64 Ed25519 seed exported by `generate_keys -x`. It reaches
 # sign_update only on stdin (`--ed-key-file -`), never on a command line, in a file or in the log.
