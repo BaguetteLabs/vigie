@@ -79,9 +79,11 @@ Scripts/check-contrast.sh --quiet  # failures, exceptions and the summary only (
 - **ALLOWED**: a DESIGN-acknowledged exception (e.g. `c-light-gold` is never text, A light `filament-1` is
   the decorative rim only, dark alert-tinted rows use `ink-2` for the secondary line). Listed with the
   citation; never fails.
-- **ADVISORY**: a Twin Metal Tactical pair below its minimum; reported only until Story 18.1.
+- **ADVISORY**: a pair below its minimum on a variant that is not enforced (a custom theme); reported only.
+  Twin Metal Tactical is enforced like Chrome Hologram since Story 18.4, including its Increase contrast pairs.
 - A note lists ratios that differ from the value DESIGN states by more than 0.1 (documentation drift).
 
 CI runs it as the `contrast-check` step; `Scripts/ci-local.sh` runs it too. `ContrastAuditTests` runs the same
-table against the bundled themes. User-configured colors are not checked (DESIGN: the settings window shows
+table against the bundled themes. A custom theme is not checked in CI: Settings › Appearance › Theme contrast lists its failing pairs for the
+current look (`ContrastAudit.failures`), without blocking the theme. User-configured colors are not checked (DESIGN: the settings window shows
 the contrast of a custom color but does not block it); under Increase contrast the resolver raises them.

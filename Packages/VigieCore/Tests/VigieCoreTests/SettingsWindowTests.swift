@@ -111,6 +111,25 @@ import VigieUI
         await h.tearDown()
     }
 
+    @Test func customThemeContrastFailuresShowWithoutBlocking() async throws {
+        let h = try await SettingsHarness()
+        var library = try ThemeLoader.loadBundled()
+        let theme = ThemeController(library: library, mode: .dark)
+        h.controller.theme = theme
+        #expect(h.controller.customThemeContrastFailures.isEmpty)
+        var custom = ThemeFile(id: "dim", name: "Dim")
+        custom.looks["dark"] = LookTokens(colors: ["ink-3": "#303030"])
+        library.customs["dim"] = custom
+        let custom2 = ThemeController(library: library, variantID: "dim", mode: .dark)
+        h.controller.theme = custom2
+        let failures = h.controller.customThemeContrastFailures
+        #expect(failures.contains { $0.pair.foreground == .ink3 })
+        #expect(custom2.variantID == "dim")
+        let text = ThemeContrastSection.text(try #require(failures.first))
+        #expect(text.contains(" on ") && text.contains("needs"))
+        await h.tearDown()
+    }
+
     @Test func reduceMotionNoteFollowsMacOS() async throws {
         let h = try await SettingsHarness()
         h.controller.reduceMotion = { true }

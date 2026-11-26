@@ -335,7 +335,8 @@ import Testing
         let results = ContrastAudit.evaluate(library: Fixtures.library)
         let tactical = results.filter { $0.pair.variant == "twin-metal-tactical" }
         #expect(!tactical.isEmpty)
-        #expect(!tactical.contains { $0.status == .advisory || $0.status == .fail }, "\(ContrastAudit.report(tactical))")
+        let bad = tactical.filter { $0.status == .advisory || $0.status == .fail }
+        #expect(bad.isEmpty, "\(ContrastAudit.report(bad))")
     }
 
     @Test func aFailingTacticalTokenFailsTheBuild() {

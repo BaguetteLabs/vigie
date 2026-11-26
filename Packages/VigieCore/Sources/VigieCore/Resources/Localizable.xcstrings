@@ -37,6 +37,30 @@
         }
       }
     },
+    "settings.section.themeContrast": {
+      "comment": "Section heading in Settings \u203a Appearance listing the color pairs of the chosen custom theme that miss the contrast minimum.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme contrast"
+          }
+        }
+      }
+    },
+    "settings.themeContrast.pair": {
+      "comment": "One failing pair of a custom theme: foreground role, surface role, ratio, required minimum. Information only; it never blocks the theme.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ on %@: %@ (needs %@)"
+          }
+        }
+      }
+    },
     "settings.statusColors.reset": {
       "comment": "Button that removes a custom status color.",
       "extractionState": "manual",

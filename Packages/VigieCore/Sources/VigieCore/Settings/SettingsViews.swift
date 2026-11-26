@@ -78,7 +78,10 @@ struct SettingsPaneView: View {
                         if let title = section.title { Text(title) }
                     }
                 }
-                if pane.id == "appearance" { StatusColorsSection(controller: controller) }
+                if pane.id == "appearance" {
+                    ThemeContrastSection(controller: controller)
+                    StatusColorsSection(controller: controller)
+                }
                 // Focus detection setup and the Shortcuts recipe (Story 3.10), with the alert rules in General.
                 if pane.id == "general" { FocusSettingsSection(controller: controller) }
                 if pane.id == "updates" { UpdatesActionSection(controller: controller) }

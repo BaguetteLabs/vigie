@@ -94,6 +94,15 @@ extension SettingsController {
         }
     }
 
+    /// The color pairs of the chosen custom theme that miss the contrast minimum in the current look, worst first.
+    /// Empty for a built-in theme, without a theme controller or when every pair passes. Information only: the
+    /// theme is still applied (UX-DR94, Story 18.4).
+    public var customThemeContrastFailures: [ContrastResult] {
+        guard let controller = theme, controller.library.customs[controller.variantID] != nil else { return [] }
+        return ContrastAudit.failures(
+            library: controller.library, themeID: controller.variantID, look: controller.activeLook)
+    }
+
     /// Whether the Reduce motion note shows next to Presence: macOS Reduce motion is on (UX-DR64).
     public var showsReduceMotionNote: Bool { reduceMotion() }
 }
@@ -110,6 +119,35 @@ struct StatusColorsSection: View {
         } header: {
             Text(SettingsText.resource("settings.section.statusColors"))
         }
+    }
+}
+
+/// Settings › Appearance › Theme contrast (Story 18.4, UX-DR94): the failing color pairs of a custom theme.
+/// Shown only when there are some; it never blocks the theme.
+struct ThemeContrastSection: View {
+    let controller: SettingsController
+
+    var body: some View {
+        let failures = controller.customThemeContrastFailures
+        if !failures.isEmpty {
+            Section {
+                ForEach(Array(failures.enumerated()), id: \.offset) { _, failure in
+                    Text(verbatim: Self.text(failure))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text(SettingsText.resource("settings.section.themeContrast"))
+            }
+        }
+    }
+
+    static func text(_ failure: ContrastResult) -> String {
+        let pair = failure.pair
+        let ratio = (failure.ratio * 10).rounded(.down) / 10
+        return SettingsText.format(
+            "settings.themeContrast.pair", pair.foreground.rawValue, pair.surface.rawValue,
+            String(format: "%.1f:1", ratio), String(format: "%.1f:1", pair.minimum))
     }
 }
 
