@@ -8,6 +8,8 @@ import SwiftUI
 /// cannot nest in the card's own button).
 public struct SessionsHomeCardView: View {
     @Environment(\.vigieTheme) private var theme
+    /// The time the counters show under Reduce motion: they hold still instead of counting (Story 18.3).
+    @State private var openedAt = Date()
     private let fixedNow: Date?
     private let snapshot: @MainActor (Date) -> SessionsSnapshot
     private let onFocus: @MainActor (String) -> Void
@@ -43,6 +45,8 @@ public struct SessionsHomeCardView: View {
     public var body: some View {
         if let fixedNow {
             card(snapshot(fixedNow))
+        } else if !theme.countersTick {
+            card(snapshot(openedAt))
         } else {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 card(snapshot(context.date))

@@ -548,7 +548,7 @@ struct QuotaDialRing: View {
         AnyShapeStyle(theme.color(tactical ? .structure : .lineSilver))
     }
 
-    /// C dashed tick bezel, turning every `motion.dial-bezel` at full presence; static otherwise.
+    /// C dashed tick bezel, turning every `motion.dial-bezel` at full presence; static and dimmer at calm (UX-DR42).
     private var bezel: some View {
         let nested = model.isNested
         let radius: CGFloat = nested ? 11.6 : 11.2
@@ -557,6 +557,7 @@ struct QuotaDialRing: View {
         let animation = theme.loopAnimation(.dialBezel)
         return Circle().inset(by: (12 - radius) * unit)
             .stroke(theme.color(.ink3), style: StrokeStyle(lineWidth: width * unit, dash: dash))
+            .opacity(theme.presence == .calm ? 0.6 : 1)
             .rotationEffect(.degrees(bezelTurned ? 360 : 0))
             .animation(animation, value: bezelTurned)
             .onAppear {

@@ -6,11 +6,13 @@ import SwiftUI
 ///
 /// The only action is Focus: a click anywhere on a row, or `↵` on the keyboard selection (`↑↓`). A selected
 /// failed row whose process ended also offers `DISMISS` (`⌫`). The rows are rebuilt every second from
-/// `snapshot`, so `T+` and `STALE · 18M` keep counting.
+/// `snapshot`, so `T+` and `STALE · 18M` keep counting (they hold still under Reduce motion).
 public struct SessionsTabView: View {
     @Environment(\.vigieTheme) private var theme
     @State private var selection: String?
     @State private var hovered: String?
+    /// The time the counters show under Reduce motion: they hold still instead of counting (Story 18.3).
+    @State private var openedAt = Date()
 
     private let fixedNow: Date?
     /// False draws the rows in a plain stack (offscreen renders: `ImageRenderer` draws no `ScrollView` content).
@@ -47,6 +49,8 @@ public struct SessionsTabView: View {
         Group {
             if let fixedNow {
                 content(snapshot(fixedNow))
+            } else if !theme.countersTick {
+                content(snapshot(openedAt))
             } else {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     content(snapshot(context.date))

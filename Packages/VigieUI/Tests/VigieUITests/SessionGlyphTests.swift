@@ -48,11 +48,21 @@ import Testing
         #expect(SessionGlyphMotion.resolve(.failed, theme: calm) == .calmPulse)
     }
 
-    @Test func reduceMotionStopsEverything() {
-        let still = Self.theme(.dark, AccessibilityAdjustments(reduceMotion: true))
-        for status in SessionStatus.allCases {
-            #expect(SessionGlyphMotion.resolve(status, theme: still) == .none)
+    @Test func reduceMotionForcesCalmWithAnOpacityOnlyPulse() {
+        for variant in ThemeLoader.builtInIDs {
+            let still = Self.theme(.dark, variant: variant, AccessibilityAdjustments(reduceMotion: true))
+            #expect(still.presence == .calm)
+            for status in SessionStatus.allCases {
+                let expected: SessionGlyphMotion = status == .blocked || status == .failed ? .calmFade : .none
+                #expect(SessionGlyphMotion.resolve(status, theme: still) == expected)
+            }
         }
+    }
+
+    @Test func countersHoldStillUnderReduceMotionOnly() {
+        #expect(Self.theme(.dark).countersTick)
+        #expect(Self.theme(.dark, presence: .calm).countersTick)
+        #expect(!Self.theme(.dark, AccessibilityAdjustments(reduceMotion: true)).countersTick)
     }
 
     @Test func glyphShapesFollowTheVariant() {

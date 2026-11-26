@@ -16,23 +16,30 @@ public enum SessionGlyphMotion: Sendable, Equatable {
     case stutter
     /// Calm presence: blocked and failed show one slow halo every `motion.calm-pulse`; nothing else moves.
     case calmPulse
+    /// Reduce motion (forces calm): the calm pulse as an opacity change only, no scale (Story 18.3).
+    case calmFade
 
     /// The motion for a status in a theme. Idle, done and stale never move; stale is static in every
-    /// Presence mode (Story 1.7b). Reduce motion stops everything; Calm keeps only the blocked / failed pulse.
+    /// Presence mode (Story 1.7b). Calm keeps only the blocked / failed pulse; Reduce motion forces calm and
+    /// turns that pulse into an opacity change with no scale (Story 18.3).
     public static func resolve(_ status: SessionStatus, theme: Theme) -> SessionGlyphMotion {
-        guard theme.a11y.motionEnabled else { return .none }
+        let reduced = !theme.a11y.motionEnabled
         switch status {
         case .idle, .done, .stale:
             return .none
         case .working:
             return theme.loopsEnabled ? .spin : .none
         case .blocked:
-            guard theme.loopsEnabled else { return .calmPulse }
+            guard theme.loopsEnabled else { return reduced ? .calmFade : .calmPulse }
             return theme.usesTacticalGlyphs ? .breathe : .ripple
         case .failed:
-            return theme.loopsEnabled ? .stutter : .calmPulse
+            guard theme.loopsEnabled else { return reduced ? .calmFade : .calmPulse }
+            return .stutter
         }
     }
+
+    /// The calm halo, scaled (``calmPulse``) or faded in place (``calmFade``).
+    var isCalmPulse: Bool { self == .calmPulse || self == .calmFade }
 }
 
 extension Theme {
@@ -125,7 +132,7 @@ private struct SessionGlyphShape: View {
         case .spin: theme.loopAnimation(.workingCycle)
         case .ripple: theme.loopAnimation(.blockedCycle)
         case .breathe: halfCycle(.blockedCycle)
-        case .calmPulse: halfCycle(.calmPulse)
+        case .calmPulse, .calmFade: halfCycle(.calmPulse)
         }
     }
 
@@ -188,7 +195,7 @@ private struct SessionGlyphShape: View {
 
     private var cross: some View {
         ZStack {
-            if motion == .calmPulse { outline(Circle().inset(by: unit), rotated: false) }
+            if motion.isCalmPulse { outline(Circle().inset(by: unit), rotated: false) }
             CrossShape()
                 .stroke(color, style: StrokeStyle(lineWidth: 2.2 * unit, lineCap: .round))
                 .halo(color, opacity: 0.6, radius: 3.5 * unit, enabled: haloEnabled)
@@ -203,8 +210,8 @@ private struct SessionGlyphShape: View {
         switch motion {
         case .ripple:
             base.scaleEffect(phase ? 1.7 : 0.7).opacity(phase ? 0 : 0.9)
-        case .calmPulse:
-            base.scaleEffect(phase ? 1.45 : 1).opacity(phase ? 0.9 : 0)
+        case .calmPulse, .calmFade:
+            base.scaleEffect(phase && motion == .calmPulse ? 1.45 : 1).opacity(phase ? 0.9 : 0)
         default:
             base.opacity(0.45)
         }
@@ -248,10 +255,10 @@ private struct SessionGlyphShape: View {
             switch motion {
             case .breathe:
                 brackets.scaleEffect(phase ? 19 / 16 : 1).opacity(phase ? 0.4 : 0.75)
-            case .calmPulse:
+            case .calmPulse, .calmFade:
                 brackets.opacity(0.75)
                 Rectangle().strokeBorder(color, lineWidth: unit)
-                    .scaleEffect(phase ? 1.35 : 1).opacity(phase ? 0.6 : 0)
+                    .scaleEffect(phase && motion == .calmPulse ? 1.35 : 1).opacity(phase ? 0.6 : 0)
             default:
                 brackets.opacity(0.75)
             }
@@ -263,7 +270,7 @@ private struct SessionGlyphShape: View {
         ZStack {
             Rectangle().strokeBorder(color, lineWidth: 1.5 * unit)
                 .scaleEffect(motion == .calmPulse && phase ? 1.2 : 1)
-                .opacity(motion == .calmPulse && phase ? 0.6 : 1)
+                .opacity(motion.isCalmPulse && phase ? 0.6 : 1)
             CrossShape().stroke(color, lineWidth: 1.6 * unit)
         }
     }

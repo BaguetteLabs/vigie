@@ -85,6 +85,9 @@ extension Theme {
     /// on. Static in Calm presence and under Reduce motion (DESIGN "Presence mode", UX-DR96).
     public var loopsEnabled: Bool { presence == .full && a11y.motionEnabled }
 
+    /// Live counters (`T+`) count every second; under Reduce motion they show a static value (Story 18.3).
+    public var countersTick: Bool { a11y.motionEnabled }
+
     /// The animation for a motion token, or nil under Reduce motion (state changes instantly). With
     /// `reducedMotion: .crossFade` a short opacity cross-fade over `motion.exit` is returned instead of nil;
     /// pair it with ``transition(_:)`` so only opacity changes.
