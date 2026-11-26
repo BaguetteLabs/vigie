@@ -294,6 +294,18 @@
         }
       }
     },
+    "notes.search.placeholder": {
+      "comment": "Placeholder of the Notes tab search field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search notes"
+          }
+        }
+      }
+    },
     "notes.secret.a11y.hidden": {
       "comment": "VoiceOver label of a masked inline secret.",
       "extractionState": "manual",

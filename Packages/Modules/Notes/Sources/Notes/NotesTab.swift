@@ -2,7 +2,7 @@ import ModuleKit
 import SwiftUI
 import VigieUI
 
-/// What the Notes tab shows in Story 15.1 (the list and preview arrive with Story 15.5).
+/// What the Notes tab shows.
 public enum NotesTabContent: Hashable, Sendable {
     case checking
     /// The recovery key just created, shown once (`Copy`, `I saved it`).
@@ -13,7 +13,7 @@ public enum NotesTabContent: Hashable, Sendable {
     case setup
     /// `NOTES LOCKED` · "Waiting for iCloud Keychain, or enter your recovery key." and the recovery entry.
     case locked
-    /// Ready: `NO NOTES`, or `N NOTES` until Story 15.5's list.
+    /// Ready: `NO NOTES`, or the list and preview (Story 15.5).
     case ready
 }
 
@@ -79,20 +79,31 @@ struct NotesTabView: View {
                     NotesRecoveryEntry(module: module)
                 }
             case .ready:
-                VStack(spacing: theme.spacing(.rowGap)) {
-                    if module.noteCount > 0 {
-                        EmptyStateBlock(label: NotesText.noteCount(module.noteCount))
-                    } else {
-                        EmptyStateBlock(VigieCopy.noNotes)
+                if let store = module.store, !store.notes.isEmpty {
+                    VStack(spacing: 0) {
+                        NotesListTab(module: module, notes: store.notes)
+                        notices(locked: module.lockedNoteCount, downloading: store.downloadingFiles.count)
                     }
-                    countLine(NotesText.lockedCount(module.lockedNoteCount), when: module.lockedNoteCount > 0)
-                    let downloading = module.store?.downloadingFiles.count ?? 0
-                    countLine(NotesText.downloadingCount(downloading), when: downloading > 0)
+                } else {
+                    VStack(spacing: theme.spacing(.rowGap)) {
+                        EmptyStateBlock(VigieCopy.noNotes)
+                        notices(locked: module.lockedNoteCount, downloading: module.store?.downloadingFiles.count ?? 0)
+                    }
                 }
             }
         }
-        .padding(theme.spacing(.gridPaddingX))
+        .padding(showsList ? 0 : theme.spacing(.gridPaddingX))
         .task { await module.refresh() }
+    }
+
+    /// The ready tab with notes draws its own padding and fills the tab.
+    private var showsList: Bool {
+        module.tabContent == .ready && !(module.store?.notes.isEmpty ?? true)
+    }
+
+    @ViewBuilder private func notices(locked: Int, downloading: Int) -> some View {
+        countLine(NotesText.lockedCount(locked), when: locked > 0)
+        countLine(NotesText.downloadingCount(downloading), when: downloading > 0)
     }
 
     @ViewBuilder private func countLine(_ text: LocalizedStringResource, when shown: Bool) -> some View {

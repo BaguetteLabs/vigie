@@ -1,0 +1,278 @@
+import ModuleKit
+import SwiftUI
+import VigieUI
+
+/// The ready Notes tab (Story 15.5, DESIGN "Notes tab", mockup `key-notes.html`): a list on the left (search
+/// field and note count on top; title, last edit and a summary line per note) and the selected note's preview on
+/// the right with every secret masked. `↑↓` move the selection when the tab has focus. Privacy mode (AD-24) turns
+/// titles, summary text and the preview into fixed-width dots; the count, the edit times and `N SECRETS` stay.
+struct NotesListTab: View {
+    @Environment(\.vigieTheme) private var theme
+    let module: NotesModule
+    let notes: [Note]
+    @State private var query = ""
+    @State private var selection: UUID?
+
+    var body: some View {
+        let rows = NotesList.rows(notes, query: query)
+        let selected = NotesList.valid(selection, in: rows.map(\.id))
+        HStack(alignment: .top, spacing: theme.spacing(.gridGap)) {
+            VStack(spacing: theme.spacing(.rowGap)) {
+                NotesSearchField(query: $query, count: notes.count)
+                if rows.isEmpty {
+                    Spacer(minLength: 0)
+                } else {
+                    ScrollFadeList(showsHint: false) {
+                        VStack(spacing: NotesTabMetrics.rowSpacing) {
+                            ForEach(rows) { row in
+                                NotesListRowView(row: row, isSelected: row.id == selected) { selection = row.id }
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(width: theme.componentLength("notes-list", "width"))
+            .frame(maxHeight: .infinity, alignment: .top)
+            if let selected, let note = notes.first(where: { $0.id == selected }) {
+                NotePreviewCard(module: module, note: note)
+            } else {
+                WidgetCard {
+                    EmptyStateBlock(VigieCopy.noMatch)
+                }
+            }
+        }
+        .padding(.horizontal, theme.spacing(.gridPaddingX))
+        .padding(.top, theme.spacing(.cardPaddingY))
+        .padding(.bottom, theme.spacing(.gridPaddingX))
+        .focusable()
+        .focusEffectDisabled()
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            guard press.modifiers.isEmpty, !rows.isEmpty else { return .ignored }
+            selection = NotesList.move(selected, by: press.key == .upArrow ? -1 : 1, in: rows.map(\.id))
+            return .handled
+        }
+    }
+}
+
+/// The search pill: the field on the left, the note count on the right (`6 NOTES`).
+struct NotesSearchField: View {
+    @Environment(\.vigieTheme) private var theme
+    @Binding var query: String
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: theme.spacing(.glyphGap)) {
+            TextField(text: $query) { Text(NotesText.resource("notes.search.placeholder")) }
+                .textFieldStyle(.plain)
+                .font(theme.font(.body))
+                .foregroundStyle(theme.color(.ink1))
+                .accessibilityLabel(Text(NotesText.resource("notes.search.placeholder")))
+            Text(NotesText.noteCount(count))
+                .font(theme.font(.kicker))
+                .tracking(theme.tracking(.kicker))
+                .textCase(.uppercase)
+                .foregroundStyle(theme.color(.ink3))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.horizontal, theme.spacing(.cardPaddingX))
+        .frame(height: NotesTabMetrics.searchHeight)
+        .background(theme.color(.ink1).opacity(NotesTabMetrics.searchTint), in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(
+                theme.borderColor(.ink1, opacity: NotesTabMetrics.searchBorder), lineWidth: theme.a11y.hairlineWidth)
+        }
+    }
+}
+
+/// One note of the list: title and edit time on the first line, the summary under them.
+struct NotesListRowView: View {
+    @Environment(\.vigieTheme) private var theme
+    @Environment(\.locale) private var locale
+    let row: NotesListRow
+    let isSelected: Bool
+    let select: () -> Void
+
+    var body: some View {
+        Button(action: select) {
+            VStack(alignment: .leading, spacing: NotesTabMetrics.lineGap) {
+                HStack(spacing: theme.spacing(.glyphGap)) {
+                    title
+                        .font(theme.font(.body))
+                        .foregroundStyle(theme.color(.ink1))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: NotesList.editedLabel(row.edited, now: Date(), locale: locale))
+                        .font(theme.font(.kicker))
+                        .tracking(theme.tracking(.kicker))
+                        .textCase(.uppercase)
+                        .foregroundStyle(theme.color(.ink3))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                summary
+                    .font(theme.font(.code))
+                    .foregroundStyle(theme.color(.ink3))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, theme.spacing(.cardPaddingX))
+            .padding(.vertical, theme.spacing(.actionGap))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: theme.radius(.row), style: .continuous)
+                        .fill(theme.color(.ink1).opacity(NotesTabMetrics.selectedTint))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .rowHoverBrighten()
+        .keyboardSelectionRing(isSelected: isSelected)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder private var title: some View {
+        if row.title.isEmpty {
+            Text(NotesText.resource("notes.untitled")).sensitive()
+        } else {
+            Text(verbatim: row.title).sensitive()
+        }
+    }
+
+    /// The summary text (hidden by Privacy mode) and the secret count (kept): `<text> · N SECRETS`.
+    @ViewBuilder private var summary: some View {
+        HStack(spacing: 0) {
+            if !row.summaryText.isEmpty {
+                Text(verbatim: row.summaryText).sensitive()
+            }
+            if row.secretCount > 0 {
+                if !row.summaryText.isEmpty { Text(verbatim: NotesTabMetrics.separator) }
+                Text(NotesText.secretCount(row.secretCount)).textCase(.uppercase)
+            }
+        }
+    }
+}
+
+/// The selected note on the right: a card with its title and `EDITED 14:31`, the text with secrets masked and the
+/// secret rows (reveal, copy) under it.
+struct NotePreviewCard: View {
+    @Environment(\.vigieTheme) private var theme
+    @Environment(\.locale) private var locale
+    let module: NotesModule
+    let note: Note
+    @State private var reveals = SecretRevealState()
+
+    var body: some View {
+        let inline = NotePreviewBlock.inlineSecrets(of: note.body)
+        let title = NotesList.displayTitle(of: note)
+        WidgetCard {
+            VStack(alignment: .leading, spacing: theme.spacing(.rowGap)) {
+                HStack(spacing: theme.spacing(.glyphGap)) {
+                    Group {
+                        if title.isEmpty {
+                            Text(NotesText.resource("notes.untitled")).sensitive()
+                        } else {
+                            Text(verbatim: title).sensitive()
+                        }
+                    }
+                    .font(theme.font(.cardTitle))
+                    .tracking(theme.tracking(.cardTitle))
+                    .textCase(.uppercase)
+                    .foregroundStyle(theme.color(.ink2))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    Text(verbatim: NotesPanelText.edited(note.modified, locale: locale))
+                        .font(theme.font(.kicker))
+                        .tracking(theme.tracking(.kicker))
+                        .textCase(.uppercase)
+                        .foregroundStyle(theme.color(.ink3))
+                        .lineLimit(1)
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: theme.spacing(.actionGap)) {
+                        ForEach(Array(NotePreviewBlock.blocks(of: note.body).enumerated()), id: \.offset) { _, block in
+                            NotePreviewBlockView(block: block, reveals: reveals, module: module)
+                        }
+                        if !inline.isEmpty {
+                            NoteSecretsView(
+                                secrets: inline, reveals: reveals, copied: module.secretCopy,
+                                copy: { module.copySecret($0) })
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollIndicators(.never)
+            }
+        }
+        .id(note.id)
+        .onAppear { reveals.update(secrets: NoteSecretDocument(body: note.body).secrets) }
+        .onChange(of: note.body) { reveals.update(secrets: NoteSecretDocument(body: note.body).secrets) }
+    }
+}
+
+struct NotePreviewBlockView: View {
+    @Environment(\.vigieTheme) private var theme
+    let block: NotePreviewBlock
+    let reveals: SecretRevealState
+    let module: NotesModule
+
+    var body: some View {
+        switch block {
+        case .blank:
+            Color.clear.frame(height: theme.spacing(.rowGap))
+        case .secretBlock(let secret):
+            SecretBlockCard(
+                secret: secret, reveals: reveals, copied: module.secretCopy, copy: { module.copySecret($0) })
+        case .line(let pieces, let heading, let isCode):
+            NotePreviewLine(pieces: pieces, heading: heading, isCode: isCode)
+        }
+    }
+}
+
+/// A text line of the preview: Markdown inline styling, inline secrets as fixed-width dots, one dots mask while
+/// Privacy mode is on.
+struct NotePreviewLine: View {
+    @Environment(\.vigieTheme) private var theme
+    let pieces: [NotePreviewBlock.Piece]
+    let heading: Int
+    let isCode: Bool
+
+    var body: some View {
+        text
+            .font(theme.font(isCode ? .code : .prose))
+            .foregroundStyle(theme.color(heading > 0 ? .ink1 : .ink2))
+            .fontWeight(heading > 0 ? .semibold : nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .sensitive()
+    }
+
+    private var text: Text {
+        pieces.reduce(Text(verbatim: "")) { result, piece in
+            switch piece {
+            case .text(let source):
+                return result + Text(NotePreviewLine.attributed(source))
+            case .secret:
+                return result + Text(verbatim: SecretMask.inline).font(theme.font(.code))
+            }
+        }
+    }
+
+    static func attributed(_ source: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(
+            interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: source, options: options)) ?? AttributedString(source)
+    }
+}
+
+enum NotesTabMetrics {
+    static let searchHeight: CGFloat = 26
+    static let rowSpacing: CGFloat = 2
+    static let lineGap: CGFloat = 5
+    static let searchTint = 0.035
+    static let searchBorder = 0.07
+    static let selectedTint = 0.07
+    static let separator = " \u{00B7} "
+}

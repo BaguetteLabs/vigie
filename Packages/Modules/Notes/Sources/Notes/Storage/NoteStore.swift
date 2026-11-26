@@ -347,7 +347,7 @@ public final class NoteStore {
     }
 
     /// `<title> (conflict)` (catalog format), `Untitled (conflict)` for an empty title.
-    static func conflictTitle(_ title: String) -> String {
+    nonisolated static func conflictTitle(_ title: String) -> String {
         NotesText.format("notes.conflict.title", title.isEmpty ? NotesText.string("notes.untitled") : title)
     }
 
