@@ -158,6 +158,16 @@ import VigieUI
         bridge.stop()
     }
 
+    @Test func aFullRoleKeyBeatsItsShortNameWhateverTheOrder() async throws {
+        // One pair per status role: a table's iteration order differs by key, so some pair puts the short name last.
+        let names = ["idle", "working", "done", "blocked", "failed"]
+        var lines = ["[appearance.colors]"]
+        for name in names { lines += ["\(name) = \"#FF0000\"", "status-\(name) = \"#123456\""] }
+        let (store, _) = try await fixture.makeStore(config: lines.joined(separator: "\n"))
+        let all = AppearanceConfigBridge.colorOverrides(from: store).all
+        for name in names { #expect(all[ColorRole(rawValue: "status-\(name)")!] == "#123456") }
+    }
+
     @Test func editingColorsAppliesLiveAndRemovingResetsThem() async throws {
         let (store, _) = try await fixture.makeStore()
         let themes = try makeThemes()

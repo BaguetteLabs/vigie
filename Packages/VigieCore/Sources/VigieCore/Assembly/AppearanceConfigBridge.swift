@@ -109,13 +109,19 @@ public final class AppearanceConfigBridge {
     static func colorOverrides(from store: ConfigStore) -> ColorOverrides {
         guard let table = store.rawTable(at: colorsPath) else { return .none }
         func roles(_ table: [String: ConfigValue]?) -> [ColorRole: String] {
-            var result: [ColorRole: String] = [:]
+            // `blocked` and `status-blocked` name one role: the full role key (the one Settings writes) wins, so
+            // the result does not depend on the table's iteration order.
+            var short: [ColorRole: String] = [:]
+            var full: [ColorRole: String] = [:]
             for (key, value) in table ?? [:] {
                 guard case .string(let hex) = value else { continue }
-                guard let role = ColorRole(rawValue: key) ?? ColorRole(rawValue: "status-\(key)") else { continue }
-                result[role] = hex
+                if let role = ColorRole(rawValue: key) {
+                    full[role] = hex
+                } else if let role = ColorRole(rawValue: "status-\(key)") {
+                    short[role] = hex
+                }
             }
-            return result
+            return short.merging(full) { _, exact in exact }
         }
         func subtable(_ name: String) -> [String: ConfigValue]? {
             if case .table(let sub) = table[name] { return sub }
