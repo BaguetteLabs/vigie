@@ -4,19 +4,20 @@ Stories 6.1, 6.2, 6.3 and 6.5 (AD-17, AD-20, SPEC §12, A49, A86). The build set
 `App/Config/Signing.xcconfig`; everything below lives in Apple's portals, the maintainer's keychain or GitHub and
 cannot be committed. Romain owns every step. Do them in order: later steps use what earlier ones create.
 
-Status is for Romain's Mac mini "Sirius" as of 2026-11-12.
+Status is for Romain's Mac mini "Sirius" as of 2026-11-26. Steps 2 to 5 are in progress by hand; the maintainer confirms each
+one here when it is done.
 
 | # | Step | Status |
 |---|------|--------|
 | 0 | Baguette Labs team (`BWMPMACCYZ`) signed in to Xcode, Apple Development certificate of that team in the login keychain | Done |
-| 1 | Register this Mac as a device, let Xcode create the `.dev` App ID and Development profile | To do |
-| 2 | Developer ID Application certificate (Account Holder only) | To do (account transfer in progress) |
-| 3 | Explicit App ID `fr.baguettelabs.vigie` | To do |
-| 4 | Developer ID provisioning profile `Vigie Developer ID` | To do (needs 2 and 3) |
+| 1 | Register this Mac as a device, let Xcode create the `.dev` App ID and Development profile | Done (2026-11-12) |
+| 2 | Developer ID Application certificate (Account Holder only) | In progress |
+| 3 | Explicit App ID `fr.baguettelabs.vigie` | Done (created) |
+| 4 | Developer ID provisioning profile `Vigie Developer ID` | To do (needs 2) |
 | 5 | App Store Connect API key for `notarytool` | To do |
-| 6 | Sparkle EdDSA key pair | To do |
-| 7 | GitHub organization name (A49), public releases-only repository and its token | To do |
-| 8 | GitHub `release` environment and its secrets | To do (needs 2 to 7) |
+| 6 | Sparkle EdDSA key pair | Public key committed in `App/Config/Updates.xcconfig` (2026-11-26); the private key goes to the `release` environment in step 8 |
+| 7 | GitHub organization (`BaguetteLabs`) and release repository | Done: nothing to create, releases come from `BaguetteLabs/vigie` (decided 2026-11-26) |
+| 8 | GitHub `release` environment and its secrets | To do (needs 2 to 6) |
 
 ## 0. Team and Apple Development identity (Done)
 
@@ -135,36 +136,25 @@ environment.
 
 With an empty `VIGIE_SPARKLE_PUBLIC_KEY` the app logs "updater off in this build" once, never starts Sparkle and
 makes no update request; Settings › Updates shows "Updates are not set up in this build." `release.yml` refuses to
-build a release in that state (step "Updater configured for this release host").
+build a release in that state (step "Updater configured for this repository").
 
-## 7. GitHub organization, public releases repository and its token (To do, A49, A86)
+## 7. Release repository (Done, nothing to create; A49, A86)
 
-Choose the organization that hosts the code repository (public since 2026-11-25), the public releases-only repository
-(`<org>/vigie-releases`, SPEC §12.1) and the Homebrew tap (`<org>/homebrew-vigie`). The appcast URL and the cask
-are built from it (Stories 6.2, 6.3).
+**Decided 2026-11-26 (Romain, supersedes the 2026-11-06 ruling of SPEC §12.1 and A86):** releases (DMG, update zip,
+checksums, `appcast.xml`, `prices.json`) are published as GitHub Releases of the code repository itself,
+`BaguetteLabs/vigie`. The project is open source and the repository is public (since 2026-11-25), so visitors can
+see the releases and no separate repository is needed. There is no `vigie-releases` repository, no token and no
+`RELEASE_REPO` variable: `release.yml` and `prices.yml` publish with the workflow's own `GITHUB_TOKEN`
+(`permissions: contents: write` on the publishing job only; the workflow default stays read-only).
 
-**Public release host (decided 2026-11-06, SPEC §12.1, AD-20):** a separate **public** GitHub repository that only
-holds releases. GitHub Releases of the code repository were ruled out because it was private (visitors without access to the
-code could not see them); it is public since 2026-11-25, so that reason no longer holds, and the hosting decision is
-unchanged. `release.yml` publishes there with a
-token, and the code repository's own `GITHUB_TOKEN` stays read-only.
-
-0. In `App/Config/Updates.xcconfig` replace the placeholder `VIGIE_RELEASE_REPO = OWNER/vigie-releases` with
-   `<org>/vigie-releases` and commit (the same value as the `RELEASE_REPO` variable, step 8). The app's feed is
-   `https://github.com/<org>/vigie-releases/releases/latest/download/appcast.xml` (`SUFeedURL`). While it reads
-   `OWNER/…` the app treats the feed as unconfigured and never checks, and `release.yml` stops.
-1. github.com › New repository › Owner `<org>`, name `vigie-releases` (any name works: it is the `RELEASE_REPO`
-   variable, step 8), **Public**, *Add a README* ticked (a release needs one commit for its tag to point at; the
-   README says "Releases of Vigie. The source code is not public."). No code ever goes in it. Settings › General:
-   untick Wikis, Issues (unless you want public bug reports there), Projects, Discussions.
-2. Token, scoped to that repository only: github.com › Settings › Developer settings › Fine-grained personal access
-   tokens › Generate new token: Name `Vigie release publish`, Resource owner `<org>` (the organization may need to
-   allow fine-grained tokens: Organization › Settings › Personal access tokens), Expiration the longest the
-   organization allows (calendar a renewal), Repository access **Only select repositories** › `<org>/vigie-releases`,
-   Permissions › Repository › **Contents: Read and write** (Metadata: read is added automatically), nothing else ›
-   Generate. Its value is `RELEASE_REPO_TOKEN` (step 8).
-   A GitHub App installed only on `vigie-releases` would avoid an expiring token; `release.yml` reads only
-   `RELEASE_REPO_TOKEN`, so switching later is a workflow change.
+- `App/Config/Updates.xcconfig` already holds `VIGIE_RELEASE_REPO = BaguetteLabs/vigie`. The app's feed is
+  `https://github.com/BaguetteLabs/vigie/releases/latest/download/appcast.xml` (`SUFeedURL`).
+- `release.yml` compares that value with `github.repository` (`sign-update.sh check-config`) and stops when they
+  differ, so renaming or transferring the repository needs the file changed first.
+- The repository holds tags that are not releases: only `v*.*.*` tags start `release.yml`, and `releases/latest`
+  is the newest published release that is not a draft or a pre-release, whatever other tags exist. A suffixed tag
+  (`v1.2.0-beta.1`) is published with `--prerelease --latest=false`, so it never becomes "latest".
+- The Homebrew tap (`BaguetteLabs/homebrew-vigie`) is its own repository, made by Story 19.1.
 
 ## 8. GitHub `release` environment and secrets (To do)
 
@@ -175,8 +165,6 @@ Code repository › Settings › Environments › New environment `release` › 
 - Deployment branches and tags › **Selected branches and tags** › Add deployment branch or tag rule › Ref type
   **Tag**, pattern `v*.*.*`; and a second rule › Ref type **Branch**, pattern `master`, for `prices.yml` (Story 6.5:
   it publishes the price table when `prices/` changes on `master`; pull requests never run it).
-- Environment variables › Add environment variable: `RELEASE_REPO` = `<org>/vigie-releases` (step 7; not a
-  secret, it appears in the release URLs). A repository variable of the same name works too.
 - Environment secrets › Add environment secret, one per name (names are what `release.yml`, Story 6.2, reads):
 
 | Secret | Value |
@@ -188,7 +176,6 @@ Code repository › Settings › Environments › New environment `release` › 
 | `ASC_ISSUER_ID` | Issuer ID (step 5) |
 | `ASC_KEY_P8` | contents of `AuthKey_<KEYID>.p8` (step 5) |
 | `SPARKLE_PRIVATE_KEY` | exported EdDSA private key, base64 seed from `generate_keys -x` (step 6; Story 6.3) |
-| `RELEASE_REPO_TOKEN` | fine-grained token with Contents read/write on `<org>/vigie-releases` only (step 7) |
 
 Only the release (Developer ID) profile is a secret. The `.dev` Development profile is Xcode-managed per Mac and
 lists only registered Macs; CI never signs Debug builds, so it is never stored in GitHub (AD-20, amended
@@ -196,9 +183,8 @@ lists only registered Macs; CI never signs Debug builds, so it is never stored i
 
 ## Releasing (Story 6.2)
 
-**CI minutes are currently off (2026-11-12): do not push release tags and do not push `prices/` changes expecting
-them to publish.** `release.yml` and `prices.yml` are checked with `actionlint` and dry runs only until minutes are
-back.
+**Nothing has been run for real yet.** `release.yml` and `prices.yml` are checked with `actionlint` and dry runs
+only. A real run needs steps 2 to 8 done. The first end-to-end test is a pre-release tag (`v0.1.0-rc.1`).
 
 `.github/workflows/release.yml` does the whole release on a GitHub macOS runner; the logic is in
 `Scripts/release/*.sh`, each runnable locally with `--dry-run`.
@@ -214,7 +200,7 @@ back.
    zip and the DMG, signs, notarizes and staples the DMG, signs the zip with the Sparkle key and (stable tags only)
    writes the signed `appcast.xml`, writes checksums and publishes. The keychain, profile and
    API key file are deleted at the end, also when a step fails.
-4. Result, on `https://github.com/<RELEASE_REPO>/releases/tag/vX.Y.Z`:
+4. Result, on `https://github.com/BaguetteLabs/vigie/releases/tag/vX.Y.Z`:
    - `Vigie-X.Y.Z.dmg`: signed, notarized and stapled, the app and an Applications link, for manual download;
    - `Vigie-X.Y.Z.zip`: the stapled app, for Sparkle (its EdDSA signature is in `appcast.xml`);
    - `appcast.xml` (stable tags only): the feed the app reads at `releases/latest/download/appcast.xml`, one item
@@ -225,7 +211,7 @@ back.
 5. Re-run: a failed job can be re-run from the run page (Re-run failed jobs). For a new run, Actions › release ›
    Run workflow › **Use workflow from › Tags › vX.Y.Z** and the same tag in the `tag` field. Publishing creates a
    draft first and reuses a draft left by an earlier failed run; if the release is already published, delete it
-   on `<RELEASE_REPO>` first (and its tag there) to publish again.
+   on GitHub first (and re-create its tag if needed) to publish again.
 6. Rehearsal without secrets: Run workflow with `dry_run` ticked (any ref, an existing tag in `tag`): the `check`
    job runs for real, then every release command is printed instead of run. Locally:
    `Scripts/release/check-tag.sh --tag vX.Y.Z` and the same scripts with `--dry-run`; tests in
@@ -262,7 +248,7 @@ codesign --verify --deep --strict --verbose=2 "$APP"
 
 ## Auto-update (Story 6.3)
 
-- **Feed:** `appcast.xml` of the newest stable release on `<RELEASE_REPO>` (GitHub redirects
+- **Feed:** `appcast.xml` of the newest stable release on `BaguetteLabs/vigie` (GitHub redirects
   `releases/latest/download/` to it). `Scripts/release/appcast.sh` writes it: `sparkle:version` = build number,
   `sparkle:shortVersionString` = `X.Y.Z`, `sparkle:minimumSystemVersion` = 15.0, the notes of `notes.sh` as
   Markdown, the zip's `sparkle:edSignature` and `length`. Pre-release tags get no item (A63; the beta feed is Story
@@ -301,7 +287,7 @@ alert. Test it with two stable tags in a row (for example `v0.1.0` then `v0.1.1`
   not applied yet). The app bundles a copy in `Packages/Modules/AgentsUsage/Sources/AgentsUsage/Resources/prices.json`;
   a Swift test and `prices.sh` refuse a copy that differs. To change prices: edit `prices/prices.json`, bump
   `version` by one, set the section's `updated`, copy the file over the bundled one, commit on `master`.
-- **Location:** `https://github.com/<RELEASE_REPO>/releases/latest/download/prices.json` and `prices.json.sig`,
+- **Location:** `https://github.com/BaguetteLabs/vigie/releases/latest/download/prices.json` and `prices.json.sig`,
   next to `appcast.xml`. The app derives it from `SUFeedURL`; while `VIGIE_RELEASE_REPO` is the `OWNER/…`
   placeholder or `VIGIE_SPARKLE_PUBLIC_KEY` is empty, the app logs "price table updates off in this build" once
   and never requests it.
@@ -312,8 +298,9 @@ alert. Test it with two stable tags in a row (for example `v0.1.0` then `v0.1.1`
   `modules/agents.usage/` of its Application Support folder.
 - **Publishing:** every release tag publishes both files (`release.yml`, step "Sparkle signature, appcast and price
   table"; `publish.sh` uploads all of `$DIST`). Between releases, a push to `master` that changes `prices/` runs
-  `prices.yml`: it signs the table and replaces both files on the latest release of `RELEASE_REPO`
-  (`prices.sh publish-latest`, `RELEASE_REPO_TOKEN`). A pre-release is never "latest", so it never serves the
+  `prices.yml`: it signs the table and replaces both files on the latest release of this repository
+  (`prices.sh publish-latest`, with the workflow's `GITHUB_TOKEN`). It only uploads these two files to an existing
+  release and creates no tag or release. A pre-release is never "latest", so it never serves the
   table. Test: `Scripts/tests/release-prices-test.sh` (dry runs, refusals, sign and verify round trip).
 - **In the app:** `[updates] prices` (default on, Settings › Updates) and `[updates] check_interval`; Settings ›
   Usage has `Check now`. Off or offline: no request, the newest table already on disk is used.

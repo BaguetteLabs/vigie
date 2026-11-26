@@ -57,7 +57,7 @@ A modular macOS notch companion. It works on Macs with a physical notch and on p
 - **No outside contributions to the app for now** (2026-11-06, not changed by the license). Community adapters and further terminals wait until contributions are accepted.
 - **Business model undecided:** paid or free at public release (§14). Until it is chosen, nothing in the app depends on it: no donation links, no support prompt, no paywall.
 - **Script repository:** public, with its own license (to choose, §14). Community contributions go there (§9.6).
-- **Public releases.** DMGs, update archives and the Sparkle appcast must be publicly downloadable (§12). The code repository was private from 2026-11-06 and is public since 2026-11-25; that was the original reason for a separate public releases host, and it no longer holds. The hosting decision is unchanged and open for the user to revisit.
+- **Public releases.** DMGs, update archives and the Sparkle appcast must be publicly downloadable (§12). The code repository was private from 2026-11-06 and is public since 2026-11-25; that was the original reason for a separate public releases host, and it no longer holds. Decided 2026-11-26 (user): releases are published from the main repository `BaguetteLabs/vigie` (§12.1).
 
 ---
 
@@ -655,7 +655,7 @@ v1 widget types: **status** (e.g. a website health check), **number** (stats), *
 - Community scripts live in a separate, curated, **public** GitHub repository (name TBD, e.g. `vigie-scripts`) with its own license (§14): one folder per script, pull requests reviewed by the maintainer, CI that validates front matter against the JSON schema and signs merged scripts (§9.4). Review policy is open (§14).
 - **Examples:** GitHub PRs, site up/down, CI or deploy status, revenue (Stripe-style), and a text widget. They live in the repository; the app bundles a small subset.
 - **Bundled subset** (Story 12.7): `github-prs.md` (number, secret token), `site-status.md` (status) and `uptime.md` (text, no network); Settings › Scripts › Add example… copies one into `<config folder>/modules/` (never over an existing file) and it then waits for confirmation like any new file.
-- **Settings link:** Settings › Scripts ends with "More examples in the Script repository", pointing at `https://github.com/<owner>/vigie-scripts` (A84: same owner as the releases host). While the owner is still the `OWNER` placeholder (A49), the link is shown disabled (Story 12.6).
+- **Settings link:** Settings › Scripts ends with "More examples in the Script repository", pointing at `https://github.com/<owner>/vigie-scripts` (A84: same owner as the main repository). While the owner is still the `OWNER` placeholder (A49), the link is shown disabled (Story 12.6).
 - **Later:** a public website (static, generated from the repository) with install buttons.
 
 ---
@@ -891,7 +891,7 @@ sha256 = "41ab…"              # declined on this Mac only; a byte change asks 
 
 The code repository is **public since 2026-11-25** (was private from 2026-11-06; §2.1); releases are **public**. All release builds run on **GitHub Actions macOS runners** in the code repository (written when it was private: macOS minutes there counted against the account's allowance, unlike public repositories). Nothing is built or signed on a developer's machine, so every release can be reproduced from a tagged commit.
 
-**Public releases host.** DMGs, update zips, checksums and the Sparkle appcast are published to a public location: a public, releases-only GitHub repository (decided 2026-11-06, e.g. `<org>/vigie-releases`). No source is published there. The 2026-11-06 reason, "the code repository is private", no longer holds since 2026-11-25; the hosting decision is unchanged. The Homebrew cask and the app's feed URL point only to it.
+**Public releases host.** DMGs, update zips, checksums and the Sparkle appcast are published as GitHub Releases of the main repository, `BaguetteLabs/vigie` (decided 2026-11-26 by the user; the project is open source and the repository is public). This replaces the 2026-11-06 decision of a separate public releases-only repository (e.g. `<org>/vigie-releases`), which was taken while the code repository was private. No second repository and no separate token: the release workflow uses its own `GITHUB_TOKEN`. The Homebrew cask and the app's feed URL point to these releases.
 
 | Workflow | Trigger | Does |
 |---|---|---|
@@ -914,7 +914,7 @@ A release is published when **a `vX.Y.Z` tag is pushed on a commit that is on `m
 4. **Notarize** with `xcrun notarytool submit --wait`, using an App Store Connect API key (stored as secrets), then `xcrun stapler staple`.
 5. Package two files: `Vigie-X.Y.Z.dmg` for people downloading by hand, and `Vigie-X.Y.Z.zip` for Sparkle updates. Notarize and staple the DMG too.
 6. Sign the zip with Sparkle's **EdDSA** key (`sign_update`, private key stored as a secret) and generate `appcast.xml` (`generate_appcast`), using release notes taken from the tag message or `CHANGELOG.md`.
-7. Create the release on the public releases host (a GitHub Release in the releases-only repository, using a token scoped to that repository and stored as a secret) and attach the DMG, the zip, `appcast.xml` and SHA-256 checksums (`Vigie-X.Y.Z.dmg`, `Vigie-X.Y.Z.zip`, `SHA256SUMS.txt`; release notes from the `CHANGELOG.md` section, else the tag message).
+7. Create the release on the public releases host (a GitHub Release of the main repository, created with the workflow's own `GITHUB_TOKEN`, `contents: write` on that job only) and attach the DMG, the zip, `appcast.xml` and SHA-256 checksums (`Vigie-X.Y.Z.dmg`, `Vigie-X.Y.Z.zip`, `SHA256SUMS.txt`; release notes from the `CHANGELOG.md` section, else the tag message).
 8. Open a pull request on the Homebrew tap (a `homebrew-vigie` repository, `brew tap <org>/vigie`, at first; the official homebrew-cask repository later) with the new version and checksum.
 
 **Secrets** are stored in a GitHub **environment** called `release`, which requires a maintainer's approval and only allows tags as the source. Workflows triggered by forks or pull requests can never read them.
@@ -922,7 +922,7 @@ A release is published when **a `vX.Y.Z` tag is pushed on a commit that is on `m
 ### 12.4 Auto-update (in the app)
 
 - Uses **Sparkle 2**, the standard update framework for Mac apps distributed outside the App Store. It handles checking, downloading, verifying the EdDSA signature, installing and relaunching.
-- **Appcast URL:** `https://github.com/<org>/<releases repo>/releases/latest/download/appcast.xml`, on the public releases-only repository (§12.1), not the code repository (private when decided, public since 2026-11-25). GitHub always redirects this URL to the newest stable release. The appcast is an asset of each stable release, written by `Scripts/release/appcast.sh` with every earlier stable item and signed as a whole (Story 6.3); the app reads it from `SUFeedURL`, set by `App/Config/Updates.xcconfig`.
+- **Appcast URL:** `https://github.com/BaguetteLabs/vigie/releases/latest/download/appcast.xml`, on the main repository (§12.1; a separate releases-only repository was planned until 2026-11-26). GitHub always redirects this URL to the newest stable release. The appcast is an asset of each stable release, written by `Scripts/release/appcast.sh` with every earlier stable item and signed as a whole (Story 6.3); the app reads it from `SUFeedURL`, set by `App/Config/Updates.xcconfig`.
 - **Beta channel** (from the public release, not in v0.1–v0.4 previews): pre-release tags publish a separate `appcast-beta.xml` that includes both betas and stable releases. Turning on "beta updates" in settings switches the feed URL. A GitHub Pages copy of the feed can replace this later if the redirect approach turns out to be limiting.
 - **Settings** (in `[updates]`): `auto_check = true`, `check_interval = "24h"`, `auto_install = false` (ask first by default), `channel = "stable" | "beta"`.
 - Updates are verified twice: the EdDSA signature (Sparkle) and the Developer ID signature plus notarization (macOS Gatekeeper). The public EdDSA key is built into the app's `Info.plist`.
@@ -972,4 +972,4 @@ A release is published when **a `vX.Y.Z` tag is pushed on a commit that is on `m
 20. ~~**Alerts suppressed by Do Not Disturb.**~~ Decided (2026-11-06): dropped by default; the user can choose to see the latest unresolved one per module when Focus ends (`[notify] after_focus`).
 21. **Privacy mode detection** (§10.3). Whether macOS 15+ lets Vigie reliably detect screen sharing and recording. Excluding Vigie's windows from capture is reportedly ignored by ScreenCaptureKit on recent macOS, so it can't be relied on alone. Candidates: the system recording indicator state, known conferencing apps sharing the screen, a CGWindow/ScreenCaptureKit query. Prefer a method needing no new permission; pick in a spike, fall back to the manual toggle.
 22. **Script repository review policy** (§9.6): what is accepted and who may merge, and its license. Decided (2026-11-06): named `vigie-scripts`, public from v0.3, no outside pull requests until the policy and license exist.
-23. **Paid or free at public release** (§2.1). The app is licensed under the GNU GPLv3 only (decided 2026-11-25, §2.1); the business model is open. The public releases host is decided: a releases-only GitHub repository (§12.1).
+23. **Paid or free at public release** (§2.1). The app is licensed under the GNU GPLv3 only (decided 2026-11-25, §2.1); the business model is open. The public releases host is decided: the main repository's GitHub Releases (§12.1, changed 2026-11-26).
