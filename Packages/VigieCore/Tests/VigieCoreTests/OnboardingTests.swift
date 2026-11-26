@@ -225,6 +225,58 @@ private func plainDisplay(_ name: String, id: CGDirectDisplayID) -> DisplayInfo 
         #expect(h.login.calls.isEmpty)
     }
 
+    @Test func skipKeepsAnExistingThemeAndSoundsValueOnAFirstRun() async throws {
+        let h = try await OnboardingHarness(
+            config: "[sounds]\nenabled = true\n[appearance]\ntheme = \"twin-metal-tactical\"\n")
+        defer { h.cleanUp() }
+        h.themes.variantID = "twin-metal-tactical"
+        let model = h.model()
+        #expect(model.isFirstRun)
+        for _ in model.steps { await model.skipStep() }
+        #expect(h.themeSetting == "twin-metal-tactical")
+        #expect(h.themes.variantID == "twin-metal-tactical")
+        #expect(h.soundsEnabled == true)
+        #expect(h.complete == true)
+    }
+
+    @Test func closingEarlyKeepsAnExistingThemeAndSoundsValueOnAFirstRun() async throws {
+        let h = try await OnboardingHarness(
+            config: "[sounds]\nenabled = true\n[appearance]\ntheme = \"twin-metal-tactical\"\n")
+        defer { h.cleanUp() }
+        h.themes.variantID = "twin-metal-tactical"
+        let model = h.model()
+        await model.finish()
+        #expect(h.themeSetting == "twin-metal-tactical")
+        #expect(h.themes.variantID == "twin-metal-tactical")
+        #expect(h.soundsEnabled == true)
+    }
+
+    @Test func skipWritesTheDefaultsOnAFreshConfig() async throws {
+        let h = try await OnboardingHarness()
+        defer { h.cleanUp() }
+        let model = h.model()
+        await model.finish()
+        #expect(h.store.rawValue(at: CoreSettings.path("appearance", "theme")) != nil)
+        #expect(h.themeSetting == "chrome-hologram")
+        #expect(h.soundsEnabled == false)
+    }
+
+    @Test func anExplicitChoiceOverwritesExistingValues() async throws {
+        let h = try await OnboardingHarness(
+            config: "[sounds]\nenabled = true\n[appearance]\ntheme = \"chrome-hologram\"\n")
+        defer { h.cleanUp() }
+        let model = h.model()
+        model.previewTheme("twin-metal-tactical")
+        await model.continueStep()  // theme
+        await model.skipStep()  // accessibility
+        await model.skipStep()  // displays
+        model.soundsEnabled = false
+        await model.continueStep()  // sounds
+        await model.skipStep()  // launch at login
+        #expect(h.themeSetting == "twin-metal-tactical")
+        #expect(h.soundsEnabled == false)
+    }
+
     // MARK: Choices
 
     @Test func continuedChoicesAreApplied() async throws {

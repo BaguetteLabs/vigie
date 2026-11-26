@@ -41,8 +41,9 @@ public enum OnboardingOutcome: Equatable, Sendable {
 /// ends with Continue or Skip. Nothing is written until ``finish()``, which runs when the last step ends or the
 /// window closes early: a step that was continued is applied, a step that was not reached counts as skipped.
 /// On the first run a skipped theme means Chrome Hologram, a skipped sounds step means `[sounds] enabled = false`
-/// (A31) and a skipped display step records the one-time display prompt as answered (A60). When setup runs again
-/// from Settings, a skipped step changes nothing. The end sets `[onboarding] complete` in `local.toml`.
+/// (A31) and a skipped display step records the one-time display prompt as answered (A60); a key the user already
+/// set in a file is never overwritten by a skip. When setup runs again from Settings, a skipped step changes
+/// nothing. The end sets `[onboarding] complete` in `local.toml`.
 @MainActor @Observable
 public final class OnboardingModel {
     /// The steps, in order.
@@ -152,7 +153,9 @@ public final class OnboardingModel {
         guard !isFinished else { return }
         outcomes[currentStep.id] = outcome
         if currentStep == .theme, outcome == .skipped {
-            themes.variantID = isFirstRun ? ThemeLibrary.defaultVariantID : initialTheme
+            themes.variantID =
+                isFirstRun && !isSet(CoreSettings.path("appearance", "theme"))
+                ? ThemeLibrary.defaultVariantID : initialTheme
         }
         if isLastStep {
             await finish()
@@ -217,7 +220,7 @@ public final class OnboardingModel {
         if outcome(of: .theme) == .continued {
             themes.variantID = themeChoice
             await write(path, .string(themeChoice))
-        } else if isFirstRun {
+        } else if isFirstRun, !isSet(path) {
             themes.variantID = ThemeLibrary.defaultVariantID
             await write(path, .string(ThemeLibrary.defaultVariantID))
         } else {
@@ -229,8 +232,8 @@ public final class OnboardingModel {
         let path = CoreSettings.path("sounds", "enabled")
         if outcome(of: .sounds) == .continued {
             await write(path, .bool(soundsEnabled))
-        } else if isFirstRun {
-            // A31: the sounds step skipped means sounds off.
+        } else if isFirstRun, !isSet(path) {
+            // A31: the sounds step skipped means sounds off, unless the user already has a value.
             await write(path, .bool(false))
         }
     }
@@ -252,6 +255,14 @@ public final class OnboardingModel {
     private func applyLaunchAtLogin() async {
         guard outcome(of: .launchAtLogin) == .continued else { return }
         await setLaunchAtLogin(launchAtLogin)
+    }
+
+    /// True when the user already has a value for the key: a file holds it explicitly (a schema default does not
+    /// count) and this launch did not create `config.toml` from the template, whose values are not the user's.
+    /// `[onboarding] complete` is a local key, so an upgraded install or a second Mac that syncs `config.toml`
+    /// runs this as a first run with its values already set: a skip must not overwrite them.
+    private func isSet(_ path: ConfigKeyPath) -> Bool {
+        !configStore.didCreateConfigThisLaunch && configStore.rawValue(at: path) != nil
     }
 
     private func write(_ path: ConfigKeyPath, _ value: ConfigResolvedValue) async {
