@@ -30,6 +30,11 @@ import VigieUI
         #expect(document.textWithoutSecrets.contains("after"))
     }
 
+    @Test func aLabelNeverHoldsAnEarlierSecretOnTheSameLine() {
+        let document = NoteSecretDocument(body: "user ||first-value|| pass ||second-value||")
+        #expect(document.secrets.map(\.leadingText) == ["user", "user  pass"])
+    }
+
     @Test func secretsAreListedInSourceOrder() {
         let document = NoteSecretDocument(body: "a ||one||\n\n```secret\ntwo\n```\n\nb ||three||")
         #expect(document.secrets.map(\.kind) == [.inline, .block, .inline])

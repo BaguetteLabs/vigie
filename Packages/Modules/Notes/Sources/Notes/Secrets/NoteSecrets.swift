@@ -81,13 +81,15 @@ public struct NoteSecretDocument: Hashable, Sendable {
         var segments: [Segment] = []
         var secrets: [NoteSecret] = []
         var cursor = 0
-        for item in found {
+        for (position, item) in found.enumerated() {
             if item.range.lowerBound > cursor {
                 segments.append(.text(Self.string(bytes, cursor..<item.range.lowerBound)))
             }
             let lineStart = bytes[..<item.range.lowerBound].lastIndex(of: 0x0A).map { $0 + 1 } ?? 0
+            let before = found[..<position].map(\.range)
             let leading =
-                item.kind == .inline ? Self.label(Self.string(bytes, lineStart..<item.range.lowerBound)) : ""
+                item.kind == .inline
+                ? Self.label(Self.string(bytes, lineStart..<item.range.lowerBound, excluding: before)) : ""
             let secret = NoteSecret(id: secrets.count, kind: item.kind, value: item.value, leadingText: leading)
             secrets.append(secret)
             segments.append(.secret(secret))
@@ -104,6 +106,12 @@ public struct NoteSecretDocument: Hashable, Sendable {
 
     private static func string(_ bytes: [UInt8], _ range: Range<Int>) -> String {
         String(decoding: bytes[range], as: UTF8.self)
+    }
+
+    /// The bytes of `range` that lie outside `excluded`, as text.
+    private static func string(_ bytes: [UInt8], _ range: Range<Int>, excluding excluded: [Range<Int>]) -> String {
+        let kept = range.filter { offset in !excluded.contains { $0.contains(offset) } }.map { bytes[$0] }
+        return String(decoding: kept, as: UTF8.self)
     }
 
     /// The text before a secret on its line, without the secrets that come before it, trimmed to its last
