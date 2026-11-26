@@ -1,6 +1,24 @@
 {
-  "originHash" : "f8f242749a1cd90f78b552cb0efc0f79b733fb693d3d6661835c1f99bf4649a2",
+  "originHash" : "76e15ccaca2cc1aefcfc17d5749d30f68bdaa0614321c0d3701d2f8a82861a38",
   "pins" : [
+    {
+      "identity" : "swift-cmark",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-cmark.git",
+      "state" : {
+        "revision" : "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+        "version" : "0.9.0"
+      }
+    },
+    {
+      "identity" : "swift-markdown",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-markdown",
+      "state" : {
+        "revision" : "3c6f9523da3a1ec2fd829673e472d95b8097a3b8",
+        "version" : "0.8.0"
+      }
+    },
     {
       "identity" : "swift-toml",
       "kind" : "remoteSourceControl",

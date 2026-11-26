@@ -12,6 +12,8 @@ let package = Package(
     dependencies: [
         .package(path: "../../ModuleKit"),
         .package(path: "../../VigieUI"),
+        // AD-16: note Markdown (secret syntax).
+        .package(url: "https://github.com/swiftlang/swift-markdown", .upToNextMinor(from: "0.8.0")),
     ],
     targets: [
         .target(
@@ -19,6 +21,7 @@ let package = Package(
             dependencies: [
                 .product(name: "ModuleKit", package: "ModuleKit"),
                 .product(name: "VigieUI", package: "VigieUI"),
+                .product(name: "Markdown", package: "swift-markdown"),
             ],
             resources: [.process("Resources")]
         ),
