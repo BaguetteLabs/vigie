@@ -72,7 +72,7 @@ public struct ContrastResult: Sendable, Equatable {
         case fail
         /// Below the minimum on a DESIGN-acknowledged exception: reported only.
         case allowed
-        /// Below the minimum in Twin Metal Tactical: reported only until Story 18.1.
+        /// Below the minimum on a variant that is not enforced (a custom theme): reported only.
         case advisory
     }
 
@@ -83,8 +83,9 @@ public struct ContrastResult: Sendable, Equatable {
 
 /// The CI contrast check (`Scripts/check-contrast.sh` → `contrastcheck`) and its unit test share this table.
 public enum ContrastAudit {
-    /// Variants whose failures fail the build. Twin Metal Tactical is reported but non-fatal until Story 18.1.
-    public static let enforcedVariants: Set<String> = [ThemeLibrary.defaultVariantID]
+    /// Variants whose failures fail the build: the two built-in looks (Story 18.4 enforces Twin Metal Tactical).
+    /// Custom themes are never enforced: Appearance shows their failing pairs (``failures(library:themeID:look:)``).
+    public static let enforcedVariants: Set<String> = [ThemeLibrary.defaultVariantID, tactical]
     static let tactical = "twin-metal-tactical"
 
     // MARK: Pair table
@@ -282,7 +283,7 @@ public enum ContrastAudit {
         return pairs
     }()
 
-    // Twin Metal Tactical (non-fatal until Story 18.1).
+    // Twin Metal Tactical (enforced since Story 18.4).
     static let twinMetal: [ContrastPair] = {
         let c = tactical
         let contrastTable = "DESIGN Colors › Contrast table"
@@ -342,8 +343,49 @@ public enum ContrastAudit {
                     variant: c, look: .light, foreground: .quotaWarning, surface: surface, kind: .nonText,
                     source: "DESIGN Contrast table, row C light quota-warning fill 4.0 (non-text)"))
         }
+
+        // Increase contrast in C (UX-DR95, Story 18.4): struct borders and tracks solid ink-3, the Ask AI dashed
+        // border at 100 % gold, other decorative roles raised to 3:1.
+        let ic = "DESIGN Components › Increase contrast table (Twin Metal Tactical, Story 18.4)"
+        for look in Look.allCases {
+            for surface in [ColorRole.surfacePanel, .surfaceCard] {
+                for role in [ColorRole.ink3, .gold, .structure, .lineSilver, .line] {
+                    let what =
+                        role == .ink3
+                        ? "solid ink-3 borders and tracks" : role == .gold ? "Ask AI border at 100% gold" : "decorative"
+                    pairs.append(
+                        ContrastPair(
+                            variant: c, look: look, increaseContrast: true, foreground: role, surface: surface,
+                            kind: .nonText, source: "\(ic): \(what)"))
+                }
+            }
+        }
         return pairs
     }()
+
+    // MARK: Custom themes
+
+    /// The pairs that apply to the theme `themeID` in `look`, without Increase contrast and without the pairs
+    /// DESIGN itself excepts. A theme that defines `structure` (the Twin Metal Tactical skin) uses the C table,
+    /// any other the A table; the pairs are re-pointed at `themeID` (Story 18.4).
+    static func pairs(forThemeID themeID: String, look: Look, library: ThemeLibrary) -> [ContrastPair] {
+        let probe = library.resolve(themeID: themeID, look: look).theme
+        let table = probe.defines(.structure) ? twinMetal : chromeHologram
+        return table.filter { $0.look == look && !$0.increaseContrast && $0.exception == nil }
+            .map { pair in
+                var copy = pair
+                copy.variant = themeID
+                return copy
+            }
+    }
+
+    /// The pairs of theme `themeID` below their minimum in `look`, worst first. Information for Appearance: a
+    /// failing custom theme is shown, never blocked (UX-DR94, Story 17.2).
+    public static func failures(library: ThemeLibrary, themeID: String, look: Look) -> [ContrastResult] {
+        evaluate(library: library, pairs: pairs(forThemeID: themeID, look: look, library: library))
+            .filter { $0.ratio < $0.pair.minimum }
+            .sorted { $0.ratio < $1.ratio }
+    }
 
     // MARK: Evaluation
 

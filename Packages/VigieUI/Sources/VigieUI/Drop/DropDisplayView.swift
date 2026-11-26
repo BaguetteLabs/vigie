@@ -97,7 +97,7 @@ struct DropDisplayRim: View {
             if theme.usesCornerMarks {
                 ZStack {
                     IslandRimShape(radius: radius, lineWidth: ComponentMetrics.hairline)
-                        .fill(theme.color(.structure).opacity(DropMetrics.structBorder), style: FillStyle(eoFill: true))
+                        .fill(theme.borderColor(.structure, opacity: DropMetrics.structBorder), style: FillStyle(eoFill: true))
                     CornerMarks()
                         .stroke(theme.color(.structure), lineWidth: ComponentMetrics.hairline)
                         .padding(.top, theme.spacing(.bandHeight))

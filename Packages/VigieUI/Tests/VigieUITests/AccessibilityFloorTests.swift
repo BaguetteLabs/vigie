@@ -327,4 +327,75 @@ import Testing
         #expect(!allowed.isEmpty)
         #expect(allowed.allSatisfy { $0.pair.exception != nil })
     }
+
+    // MARK: Story 18.4: Twin Metal Tactical and custom themes
+
+    @Test func tacticalIsEnforcedAndItsPairsPass() {
+        #expect(ContrastAudit.enforcedVariants.contains("twin-metal-tactical"))
+        let results = ContrastAudit.evaluate(library: Fixtures.library)
+        let tactical = results.filter { $0.pair.variant == "twin-metal-tactical" }
+        #expect(!tactical.isEmpty)
+        #expect(!tactical.contains { $0.status == .advisory || $0.status == .fail }, "\(ContrastAudit.report(tactical))")
+    }
+
+    @Test func aFailingTacticalTokenFailsTheBuild() {
+        var library = Fixtures.library
+        library.builtIns["twin-metal-tactical"]?.looks["dark"]?.colors["ink-3"] = "#303030"
+        let failures = ContrastAudit.evaluate(library: library).filter { $0.status == .fail }
+        #expect(failures.contains { $0.pair.variant == "twin-metal-tactical" && $0.pair.foreground == .ink3 })
+    }
+
+    @Test(arguments: Look.allCases)
+    func tacticalIncreaseContrastPairsAreChecked(look: Look) {
+        let pairs = ContrastAudit.pairs.filter {
+            $0.variant == "twin-metal-tactical" && $0.look == look && $0.increaseContrast
+        }
+        for surface in [ColorRole.surfacePanel, .surfaceCard] {
+            for role in [ColorRole.ink3, .gold, .structure] {
+                #expect(pairs.contains { $0.foreground == role && $0.surface == surface })
+            }
+        }
+        let t = Fixtures.library.resolve(
+            themeID: "twin-metal-tactical", look: look, accessibility: AccessibilityAdjustments(increaseContrast: true)
+        ).theme
+        // Struct borders become solid ink-3, the Ask AI border full gold, tracks at least 40 % ink-3.
+        #expect(t.a11y.solidHairlines)
+        #expect(t.a11y.fullStrengthAccentBorders)
+        #expect(t.a11y.flatSurfaces)
+        #expect(t.a11y.focusRingWidth == 2)
+        #expect(t.a11y.minTrackOpacity >= 0.4)
+    }
+
+    @Test func aCustomThemeThatPassesReportsNothing() {
+        var library = Fixtures.library
+        library.customs["mine"] = ThemeFile(id: "mine", name: "Mine")
+        for look in Look.allCases {
+            #expect(ContrastAudit.failures(library: library, themeID: "mine", look: look).isEmpty)
+        }
+    }
+
+    @Test func aCustomThemeShowsItsFailingPairsWithoutBlocking() {
+        var library = Fixtures.library
+        var custom = ThemeFile(id: "mine", name: "Mine")
+        custom.looks["dark"] = LookTokens(colors: ["ink-3": "#303030"])
+        library.customs["mine"] = custom
+        let failures = ContrastAudit.failures(library: library, themeID: "mine", look: .dark)
+        #expect(failures.contains { $0.pair.foreground == .ink3 && $0.ratio < 4.5 })
+        #expect(failures.allSatisfy { $0.ratio < $0.pair.minimum && $0.pair.variant == "mine" })
+        #expect(failures == failures.sorted { $0.ratio < $1.ratio })
+        // The theme still resolves and applies.
+        let resolved = library.resolve(themeID: "mine", look: .dark)
+        #expect(resolved.theme.themeColor(.ink3).hex == "#303030")
+        // The light look is untouched.
+        #expect(ContrastAudit.failures(library: library, themeID: "mine", look: .light).isEmpty)
+    }
+
+    @Test func aCustomThemeOnTheTacticalSkinUsesTheCTable() {
+        var library = Fixtures.library
+        var custom = ThemeFile(id: "mine", name: "Mine", extends: "twin-metal-tactical")
+        custom.looks["dark"] = LookTokens(colors: ["gold-text": "#303030"])
+        library.customs["mine"] = custom
+        let failures = ContrastAudit.failures(library: library, themeID: "mine", look: .dark)
+        #expect(failures.contains { $0.pair.foreground == .goldText })
+    }
 }
