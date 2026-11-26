@@ -23,6 +23,21 @@ enum NotesText {
         LocalizedStringResource("notes.count.downloading \(count)", bundle: bundle)
     }
 
+    /// `N SECRETS` (plural).
+    static func secretCount(_ count: Int) -> LocalizedStringResource {
+        LocalizedStringResource("notes.secret.count \(count)", bundle: bundle)
+    }
+
+    /// `SECRET · N LINES` (plural).
+    static func secretBlockHeader(_ lines: Int) -> LocalizedStringResource {
+        LocalizedStringResource("notes.secret.block.header \(lines)", bundle: bundle)
+    }
+
+    /// `COPIED · CLEARS IN 30S`.
+    static func copiedClears(seconds: Int) -> LocalizedStringResource {
+        LocalizedStringResource("notes.secret.copied.clears \(seconds)", bundle: bundle)
+    }
+
     /// "N notes in this folder." (plural).
     static func folderCount(_ count: Int) -> LocalizedStringResource {
         LocalizedStringResource("notes.settings.count \(count)", bundle: bundle)

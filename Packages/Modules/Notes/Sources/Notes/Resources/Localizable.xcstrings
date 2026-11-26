@@ -294,6 +294,150 @@
         }
       }
     },
+    "notes.secret.a11y.hidden": {
+      "comment": "VoiceOver label of a masked inline secret.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret, hidden. Click to reveal."
+          }
+        }
+      }
+    },
+    "notes.secret.a11y.revealed": {
+      "comment": "VoiceOver label of a revealed inline secret.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret, revealed. Click to hide."
+          }
+        }
+      }
+    },
+    "notes.secret.block.header %lld": {
+      "comment": "Header of a secret block card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "SECRET · %lld LINE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "SECRET · %lld LINES"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "notes.secret.copied": {
+      "comment": "Action label right after a secret was copied.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "notes.secret.copied.clears %lld": {
+      "comment": "Panel footer after a secret copy; %lld is the seconds left.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COPIED · CLEARS IN %lldS"
+          }
+        }
+      }
+    },
+    "notes.secret.copy": {
+      "comment": "Action: copy a secret without revealing it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "notes.secret.count %lld": {
+      "comment": "Note summary: how many secrets a note holds.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SECRET"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SECRETS"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "notes.secret.hide": {
+      "comment": "Action: mask a revealed secret block.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        }
+      }
+    },
+    "notes.secret.reveal": {
+      "comment": "Action: reveal a secret block.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal"
+          }
+        }
+      }
+    },
+    "notes.secret.summary": {
+      "comment": "Note summary: text, then the secret count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "notes.setting.clipboardClear": {
       "comment": "Setting label: delay before the clipboard is cleared after a copy.",
       "extractionState": "manual",
