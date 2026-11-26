@@ -204,7 +204,9 @@ private struct SecretWalker: MarkupWalker {
 
     mutating func visitCodeBlock(_ codeBlock: CodeBlock) {
         guard let range = byteRange(of: codeBlock) else { return }
-        if codeBlock.language?.trimmingCharacters(in: .whitespaces).lowercased() == "secret" {
+        // The language is the first word of the info string (CommonMark): ```` ```secret prod ```` is a secret block.
+        let language = codeBlock.language?.split(whereSeparator: \.isWhitespace).first.map { $0.lowercased() }
+        if language == "secret" {
             var value = codeBlock.code
             if value.hasSuffix("\n") { value.removeLast() }
             blocks.append(FoundSecret(kind: .block, range: range, value: value))

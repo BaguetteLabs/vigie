@@ -47,6 +47,12 @@ import VigieUI
         #expect(NoteSecretDocument(body: body).count == 0)
     }
 
+    @Test func aSecretFenceMayCarryWordsAfterTheLanguage() {
+        let document = NoteSecretDocument(body: "```secret prod\nhunter2\n```")
+        #expect(document.secrets.map(\.value) == ["hunter2"])
+        #expect(!NoteSummary.line(of: "Title\n```secret prod\nhunter2\n```").contains("hunter2"))
+    }
+
     @Test func otherFencedBlocksAreNotSecrets() {
         let document = NoteSecretDocument(body: "```text\nplain\n```")
         #expect(document.count == 0)
