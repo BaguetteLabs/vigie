@@ -62,6 +62,9 @@ max-dots = "4"
 nav-size = "20px"
 weekday-height = "16px"
 
+[components.notes-list]
+width = "232px"
+
 [components.notes-panel]
 height = "372px"
 radius = "{rounded.notes-panel}"

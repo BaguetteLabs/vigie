@@ -434,6 +434,9 @@ components:
     max-width: 380px
     padding: '18px 20px'
     a-radius: '{rounded.a-setup-card}'
+  # Story 15.5 (from the Notes tab spec, list 232px)
+  notes-list:
+    width: 232px
   month-grid:
     card-width: 300px
     columns: '22px repeat(7, 36px)'
