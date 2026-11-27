@@ -14,7 +14,7 @@ Resumable project state. Read this first. Story definitions live in `docs/epics.
 ## Environment
 
 - Mac: macOS 26.5.2, Xcode 26.6, Swift 6.3.3 (spine floor Xcode 26.4 OK; CI pins Xcode 27.1 / Swift 6.4).
-- Installed: Warp, Claude Code CLI. Not installed: iTerm2, Ghostty, Terminal spikes targets, Codex CLI, Gemini CLI, gh.
+- Installed: Warp, Claude Code CLI. Ghostty 1.3.1 (installed 2026-11-27). Not installed: iTerm2, Terminal spikes targets, Codex CLI, Gemini CLI, gh.
 
 ## Story status
 
