@@ -204,11 +204,28 @@ struct NotePreviewCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollIndicators(.never)
+                if let copy = module.secretCopy {
+                    NotesTabCopyFooter(copy: copy)
+                }
             }
         }
         .id(note.id)
         .onAppear { reveals.update(secrets: NoteSecretDocument(body: note.body).secrets) }
         .onChange(of: note.body) { reveals.update(secrets: NoteSecretDocument(body: note.body).secrets) }
+    }
+}
+
+/// After a secret copy: `COPIED · CLEARS IN 30S` under the preview, over a 1px line that drains across the
+/// clipboard clear delay (Story 15.4). Same views and `SecretCopy` state as the panel footer.
+struct NotesTabCopyFooter: View {
+    @Environment(\.vigieTheme) private var theme
+    let copy: SecretCopy
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing(.glyphGap)) {
+            SecretDrainLine(copy: copy)
+            SecretCopyFooter(copy: copy)
+        }
     }
 }
 

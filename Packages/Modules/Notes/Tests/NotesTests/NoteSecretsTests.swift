@@ -200,6 +200,18 @@ import VigieUI
         return (module, context)
     }
 
+    @Test func copyingATableSecretFromTheTabSetsTheSharedCopyStateForTheFooter() async throws {
+        let (module, context) = try await start(sleep: { _ in try await Task.sleep(for: .seconds(60)) })
+        let secret = NoteSecretDocument(body: "| user | pass |\n|---|---|\n| root | ||k7-value|| |\n").secrets[0]
+        module.copySecret(secret)
+        #expect(context.fakeClipboard.copies.first?.text == "k7-value")
+        let copy = try #require(module.secretCopy)
+        #expect(copy.isCopy(of: secret))
+        #expect(copy.remaining(at: opened) == 30)
+        #expect(String(localized: NotesText.copiedClears(seconds: 30)).uppercased() == "COPIED · CLEARS IN 30S")
+        await module.stop()
+    }
+
     @Test func copyPutsThePlainValueOnTheClipboardWithTheClearDelay() async throws {
         let (module, context) = try await start(sleep: { _ in try await Task.sleep(for: .seconds(60)) })
         let secret = NoteSecretDocument(body: "password ||k7-value||").secrets[0]
