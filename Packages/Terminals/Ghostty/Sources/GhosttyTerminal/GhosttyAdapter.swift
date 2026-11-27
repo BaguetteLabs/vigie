@@ -1,0 +1,264 @@
+import AgentKit
+import Foundation
+
+/// Ghostty support (SPEC §7.1.1, Story 5.5, `docs/decisions/spike-ghostty-focus.md`). Ghostty puts no terminal id
+/// in the child env, so the session is found over Ghostty's AppleScript dictionary by its working directory; the
+/// terminal id found is then cached. Not verified against a running Ghostty (see `MANUAL-TEST.md`).
+public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
+    public static let bundleID = "com.mitchellh.ghostty"
+
+    /// Whether the manual check in the spike record confirmed the behavior. Set to true once it passes.
+    public static let decisionConfirmed = false
+
+    /// The Settings › Agents line describing Ghostty's focus level.
+    public static var focusLevelStatement: LocalizedStringResource {
+        decisionConfirmed
+            ? L10n.resource("ghostty.focus.statement") : L10n.resource("ghostty.focus.statementUnverified")
+    }
+
+    /// Locator field keys (spike record, "What `capture` stores").
+    public enum Field {
+        public static let bundleID = "bundleID"
+        /// The session's working directory: the lookup key.
+        public static let cwd = "cwd"
+        /// Diagnostic only; also keys the terminal id cache.
+        public static let tty = "tty"
+    }
+
+    public let id: TerminalID = "ghostty"
+    public var name: LocalizedStringResource { L10n.resource("ghostty.adapter.name") }
+    public let bundleIDs = [GhosttyAdapter.bundleID]
+    public var requiredPermissions: Set<Permission> { [.automation(bundleID: Self.bundleID)] }
+
+    private let scripts: any AppleScriptRunning
+    private let activator: any AppActivating
+    private let cache = TerminalIDCache()
+
+    public init(
+        scripts: any AppleScriptRunning = NSAppleScriptRunner(),
+        activator: any AppActivating = WorkspaceAppActivator()
+    ) {
+        self.scripts = scripts
+        self.activator = activator
+    }
+
+    public func matches(env: [String: String]) -> Bool {
+        if env["TERM_PROGRAM"] == "ghostty" { return true }
+        if let dir = env["GHOSTTY_RESOURCES_DIR"], !dir.isEmpty { return true }
+        return false
+    }
+
+    public func capture(env: [String: String], pid: Int32?, tty: String?) -> TerminalLocator? {
+        capture(env: env, pid: pid, tty: tty, cwd: nil)
+    }
+
+    /// Pure: stores the session cwd (the event's, else `PWD`), the bundle id and the tty. nil without a cwd.
+    public func capture(env: [String: String], pid: Int32?, tty: String?, cwd: URL?) -> TerminalLocator? {
+        guard matches(env: env) else { return nil }
+        let directory = cwd?.path ?? env["PWD"]
+        guard let directory, !directory.isEmpty else { return nil }
+        var fields: [String: String] = [Field.cwd: directory]
+        fields[Field.bundleID] = env["__CFBundleIdentifier"].flatMap(Self.validBundleID) ?? Self.bundleID
+        if let tty = tty.flatMap(TTY.normalized) { fields[Field.tty] = tty }
+        return TerminalLocator(terminalID: id, fields: fields)
+    }
+
+    // MARK: Focus
+
+    /// What the scripts return.
+    enum Output {
+        static let ok = "ok"
+        static let notRunning = "notrunning"
+        static let found = "found"
+    }
+
+    /// One Ghostty terminal (split pane) from the listing script.
+    struct Terminal: Equatable {
+        let id: String
+        let windowID: String
+        let workingDirectory: String
+    }
+
+    public func attemptFocus(_ locator: TerminalLocator, context: any AdapterContext) async throws(TerminalFocusError)
+        -> FocusResult
+    {
+        let bundle = locator.fields[Field.bundleID].flatMap(Self.validBundleID) ?? Self.bundleID
+        let wanted = locator.fields[Field.cwd].map(Self.normalizedDirectory)
+        let key = locator.fields[Field.tty].flatMap(TTY.normalized) ?? wanted
+        let cachedID = await key.asyncFlatMap { await cache.id(for: $0) }
+        guard wanted != nil || cachedID != nil else { return await activateApp(bundle) }
+
+        let listing: String?
+        do {
+            listing = try await scripts.run(source: Self.listScript(bundleID: bundle))
+        } catch let error as AppleScriptError where error.isPermissionDenied {
+            context.log.notice("Ghostty refused Apple Events (\(error.number))")
+            _ = await activateApp(bundle)
+            throw .permissionRequired(.automation(bundleID: Self.bundleID))
+        } catch {
+            // Includes AppleScript turned off (`macos-applescript = false`) and Ghostty before 1.3.
+            context.log.error("Ghostty listing script failed: \(String(describing: error), privacy: .public)")
+            return await activateApp(bundle)
+        }
+        guard let listing else { return await activateApp(bundle) }
+        if listing == Output.notRunning { return .failed(reason: "Ghostty is not running") }
+        guard let (frontWindow, terminals) = Self.parseListing(listing) else { return await activateApp(bundle) }
+
+        let target: Terminal
+        let exact: Bool
+        if let cachedID, let hit = terminals.first(where: { $0.id == cachedID }) {
+            (target, exact) = (hit, true)
+        } else {
+            let hits = terminals.filter { Self.normalizedDirectory($0.workingDirectory) == wanted }
+            switch hits.count {
+            case 0:
+                if let key { await cache.forget(key) }
+                return await activateApp(bundle)
+            case 1:
+                (target, exact) = (hits[0], true)
+            default:
+                // Ambiguous: the window of the frontmost match, else of the first.
+                (target, exact) = (hits.first { $0.windowID == frontWindow } ?? hits[0], false)
+            }
+        }
+
+        do {
+            let source =
+                exact
+                ? Self.focusScript(bundleID: bundle, terminalID: target.id)
+                : Self.windowScript(bundleID: bundle, windowID: target.windowID)
+            let output = try await scripts.run(source: source)
+            guard output == Output.found else { return await activateApp(bundle) }
+        } catch let error as AppleScriptError where error.isPermissionDenied {
+            context.log.notice("Ghostty refused Apple Events (\(error.number))")
+            _ = await activateApp(bundle)
+            throw .permissionRequired(.automation(bundleID: Self.bundleID))
+        } catch {
+            context.log.error("Ghostty focus script failed: \(String(describing: error), privacy: .public)")
+            if let key { await cache.forget(key) }
+            return await activateApp(bundle)
+        }
+        if exact, let key { await cache.store(target.id, for: key) }
+        _ = await activateApp(bundle)  // safety net: the script may not raise the app
+        return exact ? .exact : .appOnly
+    }
+
+    private func activateApp(_ bundle: String) async -> FocusResult {
+        let ids = bundle == Self.bundleID ? bundleIDs : [bundle] + bundleIDs
+        return await activator.activate(bundleIDs: ids) ? .appOnly : .failed(reason: "Ghostty is not available")
+    }
+
+    // MARK: Scripts
+
+    /// Lists every terminal: `ok<TAB>front window id`, then one `terminal id<TAB>window id<TAB>working directory`
+    /// line each. Returns `notrunning` without sending an Apple Event when Ghostty is closed (never launches it).
+    static func listScript(bundleID: String) -> String {
+        """
+        if application id "\(bundleID)" is not running then return "\(Output.notRunning)"
+        tell application id "\(bundleID)"
+            set frontID to ""
+            try
+                set frontID to id of front window
+            end try
+            set out to "\(Output.ok)" & tab & frontID
+            repeat with w in windows
+                set wid to id of w
+                repeat with t in terminals of w
+                    set out to out & linefeed & (id of t) & tab & wid & tab & (working directory of t)
+                end repeat
+            end repeat
+            return out
+        end tell
+        """
+    }
+
+    static func focusScript(bundleID: String, terminalID: String) -> String {
+        """
+        tell application id "\(bundleID)"
+            focus terminal id \(AppleScriptText.literal(terminalID))
+            return "\(Output.found)"
+        end tell
+        """
+    }
+
+    static func windowScript(bundleID: String, windowID: String) -> String {
+        """
+        tell application id "\(bundleID)"
+            activate window (first window whose id is \(AppleScriptText.literal(windowID)))
+            return "\(Output.found)"
+        end tell
+        """
+    }
+
+    static func parseListing(_ text: String) -> (frontWindow: String, terminals: [Terminal])? {
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        guard let header = lines.first else { return nil }
+        let head = header.split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: false)
+        guard head.first.map(String.init) == Output.ok else { return nil }
+        let front = head.count > 1 ? String(head[1]) : ""
+        let terminals = lines.dropFirst().compactMap { line -> Terminal? in
+            let parts = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 3, !parts[0].isEmpty else { return nil }
+            return Terminal(id: parts[0], windowID: parts[1], workingDirectory: parts[2])
+        }
+        return (front, terminals)
+    }
+
+    // MARK: Helpers
+
+    /// A path, or a `file://` URL as Ghostty may report it: symlinks resolved (`/var` vs `/private/var`), no
+    /// trailing slash.
+    static func normalizedDirectory(_ raw: String) -> String {
+        let url: URL
+        if raw.hasPrefix("file://"), let parsed = URL(string: raw) {
+            url = URL(fileURLWithPath: parsed.path)
+        } else {
+            url = URL(fileURLWithPath: raw)
+        }
+        return url.standardizedFileURL.resolvingSymlinksInPath().path
+    }
+
+    /// Only a plausible bundle id reaches a script.
+    static func validBundleID(_ raw: String) -> String? {
+        guard raw.lowercased().hasPrefix("com.mitchellh.ghostty"), raw.count <= 64,
+            raw.unicodeScalars.allSatisfy({
+                $0.properties.isASCIIHexDigit || ("a"..."z").contains($0) || ("A"..."Z").contains($0)
+                    || ("0"..."9").contains($0) || $0 == "." || $0 == "-"
+            })
+        else { return nil }
+        return raw
+    }
+}
+
+/// Remembers the terminal id found for a session (keyed by tty, else cwd) so the next Focus tries it first. The
+/// locator is persisted by the session store and has no write-back path for adapters, so the cache lives in memory.
+actor TerminalIDCache {
+    private var ids: [String: String] = [:]
+    func id(for key: String) -> String? { ids[key] }
+    func store(_ id: String, for key: String) { ids[key] = id }
+    func forget(_ key: String) { ids[key] = nil }
+}
+
+extension Optional {
+    fileprivate func asyncFlatMap<T>(_ transform: (Wrapped) async -> T?) async -> T? {
+        guard let self else { return nil }
+        return await transform(self)
+    }
+}
+
+/// tty path validation.
+enum TTY {
+    static func normalized(_ raw: String) -> String? {
+        let name = raw.hasPrefix("/dev/") ? String(raw.dropFirst("/dev/".count)) : raw
+        guard !name.isEmpty, name.count <= 32,
+            name.unicodeScalars.allSatisfy({ ("a"..."z").contains($0) || ("0"..."9").contains($0) })
+        else { return nil }
+        return "/dev/\(name)"
+    }
+}
+
+enum L10n {
+    static func resource(_ key: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(key, bundle: .atURL(Bundle.module.bundleURL))
+    }
+}

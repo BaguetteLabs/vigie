@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ghostty.adapter.name" : {
+      "comment" : "Name of the Ghostty terminal adapter (product name, not translated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty"
+          }
+        }
+      }
+    },
+    "ghostty.focus.statement" : {
+      "comment" : "Settings › Agents: Ghostty focus level (confirmed by a manual check).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty: exact terminal when the directory is unique, otherwise window or app level"
+          }
+        }
+      }
+    },
+    "ghostty.focus.statementUnverified" : {
+      "comment" : "Settings › Agents: Ghostty focus level while the AppleScript lookup is not yet confirmed by a manual check.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty: exact terminal when the directory is unique, otherwise window or app level (unverified)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
