@@ -143,7 +143,7 @@ import Wire
         let arguments: [[String]] = [["hook", "claude"], ["hook"], ["hook", ""], ["hook", "claude", "extra"]]
         for args in arguments {
             var lines: [String] = []
-            let status = CLI.run(arguments: args, hookRunner: { _, _ in }, output: { lines.append($0) })
+            let status = CLI.run(arguments: args, hookRunner: { _, _, _ in }, output: { lines.append($0) })
             #expect(status == 0)
             #expect(lines.isEmpty)
         }
@@ -155,7 +155,7 @@ import Wire
         let command = Self.command(stdin: Data([0xFF, 0x00, 0x7B]), in: folder)
         var lines: [String] = []
         let status = CLI.run(
-            arguments: ["hook", "claude"], hookRunner: { _, _ in command.run() }, output: { lines.append($0) })
+            arguments: ["hook", "claude"], hookRunner: { _, _, _ in command.run() }, output: { lines.append($0) })
         #expect(status == 0)
         #expect(lines.isEmpty)
         #expect(try Self.spoolLines(in: folder).count == 1)
@@ -241,5 +241,48 @@ final class TestServer: Sendable {
             if data.last == 0x0A { break }
         }
         return data
+    }
+}
+
+// MARK: - Arguments and chain (Story 8.1)
+
+@Suite struct HookArgumentsTests {
+    static let json = #"{"type":"agent-turn-complete","thread-id":"t1"}"#
+
+    @Test func lastArgumentIsThePayload() {
+        #expect(HookArguments.parse([Self.json]) == HookArguments(payload: Self.json))
+        #expect(HookArguments.parse([]) == HookArguments())
+    }
+
+    @Test func chainTakesTheOriginalArgvAndKeepsTheLastAsPayload() {
+        let parsed = HookArguments.parse(["--chain", "/usr/bin/python3", "/x/notify.py", Self.json])
+        #expect(parsed.chainArgv == ["/usr/bin/python3", "/x/notify.py"])
+        #expect(parsed.payload == Self.json)
+        #expect(HookArguments.parse(["--chain", Self.json]) == HookArguments(payload: Self.json))
+        #expect(HookArguments.parse(["--chain"]) == HookArguments())
+    }
+
+    @Test func chainRunsTheOriginalProgramWithTheSameArguments() throws {
+        let folder = try HookCommandTests.scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let out = folder.appendingPathComponent("seen.txt").path
+        // `sh -c 'for l; do :; done; printf %s "$l" > out' sh <payload>`: writes the last argument it got.
+        let script = "for l; do :; done; printf %s \"$l\" > '\(out)'"
+        HookArguments(chainArgv: ["/bin/sh", "-c", script, "sh"], payload: Self.json).runChain()
+        #expect(try String(contentsOfFile: out, encoding: .utf8) == Self.json)
+    }
+
+    @Test func aChainThatCannotStartDoesNotThrow() {
+        HookArguments(chainArgv: ["/nonexistent/program"], payload: Self.json).runChain()
+        HookArguments(chainArgv: [], payload: Self.json).runChain()
+    }
+
+    @Test func payloadBecomesTheNativeEventWhenStdinIsEmpty() {
+        let arguments = HookArguments(payload: Self.json)
+        #expect(arguments.nativeInput(stdin: Data()) == Data(Self.json.utf8))
+        #expect(arguments.nativeInput(stdin: Data("{}".utf8)) == Data("{}".utf8))
+        #expect(HookArguments().nativeInput(stdin: Data()).isEmpty)
+        let raw = HookCommand.parseRaw(arguments.nativeInput(stdin: Data()))
+        #expect(raw["type"] == .string("agent-turn-complete"))
     }
 }

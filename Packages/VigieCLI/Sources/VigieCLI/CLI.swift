@@ -5,7 +5,8 @@ import Wire
 /// Entry logic for the `vigie` command-line tool.
 public enum CLI {
     /// Runs `vigie hook <agent>` for this process.
-    public typealias HookRunner = @Sendable (_ agent: String, _ startedAt: ContinuousClock.Instant) -> Void
+    public typealias HookRunner =
+        @Sendable (_ agent: String, _ startedAt: ContinuousClock.Instant, _ extra: [String]) -> Void
 
     /// Exit status for a command-line usage error (bad topic, bad JSON, extra arguments).
     public static let usageErrorStatus: Int32 = 2
@@ -24,8 +25,8 @@ public enum CLI {
     }
 
     /// The production hook runner: live stdin, environment, ancestors and paths.
-    public static let liveHookRunner: HookRunner = { agent, start in
-        HookCommand.live(agent: agent, startedAt: start).run()
+    public static let liveHookRunner: HookRunner = { agent, start, extra in
+        HookCommand.live(agent: agent, startedAt: start, arguments: HookArguments.parse(extra)).run()
     }
 
     /// Writes one line to stderr.
@@ -59,7 +60,7 @@ public enum CLI {
         switch arguments.first {
         case "hook":
             if arguments.count >= 2, !arguments[1].isEmpty {
-                hookRunner(arguments[1], startedAt)
+                hookRunner(arguments[1], startedAt, Array(arguments.dropFirst(2)))
             }
             return 0
         case "agent":

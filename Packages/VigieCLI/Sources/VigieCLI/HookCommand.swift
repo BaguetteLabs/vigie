@@ -53,12 +53,23 @@ public struct HookCommand: Sendable {
     }
 
     /// The command wired to this process: stdin, environment, TTY, ancestors and `AppEnvironment.current`.
-    public static func live(agent: String, startedAt start: ContinuousClock.Instant) -> HookCommand {
+    ///
+    /// With `arguments` (Story 8.1, Codex `notify`): the chained program, if any, runs first and the hook budget starts
+    /// after it; the event JSON passed as the last argument is the payload when stdin holds none.
+    public static func live(
+        agent: String, startedAt start: ContinuousClock.Instant, arguments: HookArguments = HookArguments()
+    ) -> HookCommand {
+        var start = start
+        if !arguments.chainArgv.isEmpty {
+            arguments.runChain()
+            start = .now
+        }
         let env = AppEnvironment.current
         let ancestors = ProcessInspector.ancestors(of: getppid())
+        let stdin = arguments.nativeInput(stdin: ProcessInspector.readStandardInput())
         return HookCommand(
             agent: agent,
-            stdin: ProcessInspector.readStandardInput(),
+            stdin: stdin,
             environment: ProcessInfo.processInfo.environment,
             tty: ProcessInspector.ttyPath(ancestors: ancestors),
             ancestors: ancestors,
