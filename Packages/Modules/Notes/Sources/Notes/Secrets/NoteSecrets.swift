@@ -50,9 +50,10 @@ public struct NoteSecret: Identifiable, Hashable, Sendable, CustomStringConverti
 /// The result of reading a note body for secrets (Story 15.4).
 ///
 /// Parsed with swift-markdown (AD-16): fenced ```` ```secret ```` blocks come from the Markdown tree; `||…||` is
-/// then read from the source, outside code blocks, inline code, HTML and tables, so the value keeps its exact
+/// then read from the source, outside code blocks, inline code and HTML, so the value keeps its exact
 /// characters (`*`, `_`, `#`, `\` are not Markdown-interpreted). A `||…||` spans one line only and holds at
-/// least one non-blank character.
+/// least one non-blank character. In a table, `||` with nothing or only spaces between is an empty cell, and a
+/// value never holds an unescaped `|` (it would cross cells).
 public struct NoteSecretDocument: Hashable, Sendable {
     /// A piece of the body in source order.
     public enum Segment: Hashable, Sendable {
@@ -126,11 +127,14 @@ public struct NoteSecretDocument: Hashable, Sendable {
         let document = Document(parsing: source)
         var walker = SecretWalker(bytes: bytes)
         walker.visit(document)
-        let inline = Self.inlineSecrets(bytes: bytes, excluded: walker.excluded + walker.blocks.map(\.range))
+        let inline = Self.inlineSecrets(
+            bytes: bytes, excluded: walker.excluded + walker.blocks.map(\.range), tables: walker.tables)
         return (walker.blocks + inline).sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
-    fileprivate static func inlineSecrets(bytes: [UInt8], excluded: [Range<Int>]) -> [FoundSecret] {
+    fileprivate static func inlineSecrets(
+        bytes: [UInt8], excluded: [Range<Int>], tables: [Range<Int>]
+    ) -> [FoundSecret] {
         var result: [FoundSecret] = []
         let bar = UInt8(ascii: "|")
         var index = 0
@@ -155,7 +159,8 @@ public struct NoteSecretDocument: Hashable, Sendable {
                 continue
             }
             let value = string(bytes, (index + 2)..<closing)
-            if value.allSatisfy(\.isWhitespace) {
+            let crossesCells = isExcluded(index, tables) && hasCellBar(bytes, (index + 2)..<closing)
+            if value.allSatisfy(\.isWhitespace) || crossesCells {
                 index += 2
                 continue
             }
@@ -163,6 +168,11 @@ public struct NoteSecretDocument: Hashable, Sendable {
             index = closing + 2
         }
         return result
+    }
+
+    /// Whether the range holds a `|` that is not escaped: a table cell boundary.
+    private static func hasCellBar(_ bytes: [UInt8], _ range: Range<Int>) -> Bool {
+        range.contains { bytes[$0] == UInt8(ascii: "|") && ($0 == 0 || bytes[$0 - 1] != UInt8(ascii: "\\")) }
     }
 
     private static func isExcluded(_ offset: Int, _ ranges: [Range<Int>]) -> Bool {
@@ -177,12 +187,14 @@ private struct FoundSecret {
     var value: String
 }
 
-/// Collects the ```` ```secret ```` blocks and the source ranges where `||` is not a secret.
+/// Collects the ```` ```secret ```` blocks, the source ranges where `||` is not a secret and the table ranges
+/// (where `||` can be an empty cell).
 private struct SecretWalker: MarkupWalker {
     let bytes: [UInt8]
     let lineStarts: [Int]
     var blocks: [FoundSecret] = []
     var excluded: [Range<Int>] = []
+    var tables: [Range<Int>] = []
 
     init(bytes: [UInt8]) {
         self.bytes = bytes
@@ -228,6 +240,7 @@ private struct SecretWalker: MarkupWalker {
     }
 
     mutating func visitTable(_ table: Markdown.Table) {
-        if let range = byteRange(of: table) { excluded.append(range) }
+        if let range = byteRange(of: table) { tables.append(range) }
+        descendInto(table)
     }
 }

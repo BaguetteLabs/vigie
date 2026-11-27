@@ -43,8 +43,37 @@ import VigieUI
     }
 
     @Test func barsInCodeAreNotSecrets() {
-        let body = "inline `a ||no|| b`\n\n```swift\nlet x = a || b || c\n```\n\n| a | b |\n|---|---|\n| ||x|| | y |\n"
+        let body = "inline `a ||no|| b`\n\n```swift\nlet x = a || b || c\n```"
         #expect(NoteSecretDocument(body: body).count == 0)
+    }
+
+    @Test func aSecretInATableCellIsFoundAndMaskedInTheSummary() {
+        let body = "Title\n\n| user | password |\n|---|---|\n| root | ||hunter2*_#|| |\n"
+        let document = NoteSecretDocument(body: body)
+        #expect(document.secrets.map(\.value) == ["hunter2*_#"])
+        #expect(!document.textWithoutSecrets.contains("hunter2"))
+        let line = NoteSummary.line(of: body)
+        #expect(!line.contains("hunter2"))
+        #expect(line.contains("| root |"))
+        #expect(NoteSummary.secretCount(in: body) == 1)
+    }
+
+    @Test func anEmptyCellBarIsNotASecret() {
+        #expect(NoteSecretDocument(body: "| a || b |\n|---|---|\n| c || d |\n").count == 0)
+        #expect(NoteSecretDocument(body: "| a ||  || b |\n|---|---|---|\n| c |||| d |\n").count == 0)
+    }
+
+    @Test func twoSecretsInTwoTableCells() {
+        let body = "| a | b |\n|---|---|\n| ||one|| | ||two|| |\n"
+        let document = NoteSecretDocument(body: body)
+        #expect(document.secrets.map(\.value) == ["one", "two"])
+        #expect(document.secrets.map(\.leadingText) == ["|", "|  |"])
+        #expect(!NoteSummary.line(of: "T\n" + body).contains("one"))
+    }
+
+    @Test func aTableSecretNeverCrossesCells() {
+        #expect(NoteSecretDocument(body: "| a || b | c || d |\n|---|---|---|---|---|---|\n").count == 0)
+        #expect(NoteSecretDocument(body: "| a | `||x||` |\n|---|---|\n").count == 0)
     }
 
     @Test func aSecretFenceMayCarryWordsAfterTheLanguage() {
