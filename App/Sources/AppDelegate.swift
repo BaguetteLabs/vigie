@@ -5,6 +5,7 @@ import AppIntents
 import AppKit
 import Calendar
 import ClaudeAdapter
+import CodexAdapter
 import GenericTerminal
 import GhosttyTerminal
 import ITermTerminal
@@ -133,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Built once and shared by the agent modules (AD-4). Terminal.app, iTerm2, Warp and Ghostty focus their tab or
         // window; any other terminal goes to the generic fallback, which activates the app without a tab (A16).
-        let agentAdapters = AgentAdapters([ClaudeAdapter()])
+        let agentAdapters = AgentAdapters([ClaudeAdapter(), CodexAdapter()])
         let terminalAdapters = TerminalAdapters(
             [TerminalAppAdapter(), ITermAdapter(), WarpAdapter(), GhosttyAdapter()], fallback: GenericTerminalAdapter())
         // Filled once ConfigStore, the resolver and the secret store exist; read when the modules are built.

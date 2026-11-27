@@ -35,6 +35,8 @@ packages:
     path: ../Packages/Modules/Integrations
   ClaudeAdapter:
     path: ../Packages/Adapters/Claude
+  CodexAdapter:
+    path: ../Packages/Adapters/Codex
   GenericTerminal:
     path: ../Packages/Terminals/Generic
   TerminalAppTerminal:
@@ -98,6 +100,7 @@ targets:
       - package: Notes
       - package: Integrations
       - package: ClaudeAdapter
+      - package: CodexAdapter
       - package: GenericTerminal
       - package: TerminalAppTerminal
       - package: ITermTerminal
