@@ -43,6 +43,8 @@ packages:
     path: ../Packages/Terminals/ITerm
   WarpTerminal:
     path: ../Packages/Terminals/Warp
+  GhosttyTerminal:
+    path: ../Packages/Terminals/Ghostty
   # Auto-update (Story 6.3, AD-16 allowlist): App target only (AD-2), never a package dependency. Pinned exactly;
   # Scripts/release/sparkle.sh downloads the same version's command-line tools (sign_update) by checksum.
   Sparkle:
@@ -100,6 +102,7 @@ targets:
       - package: TerminalAppTerminal
       - package: ITermTerminal
       - package: WarpTerminal
+      - package: GhosttyTerminal
       - package: Sparkle
     # Feed URL and public EdDSA key of the updater (Story 6.3), read by Info.plist. Target level, so it stays out of
     # Config/Signing.xcconfig.
