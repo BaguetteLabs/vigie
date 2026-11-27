@@ -20,6 +20,7 @@ final class CountingTerminal: PermissionReportingTerminalAdapter, @unchecked Sen
     private let lock = NSLock()
     private var outcomes: [Outcome]
     private var _captures = 0
+    private var _capturedCwds: [URL?] = []
     private var _focused: [TerminalLocator] = []
 
     init(id: TerminalID, program: String?, outcomes: [Outcome] = [.result(.exact)]) {
@@ -29,6 +30,7 @@ final class CountingTerminal: PermissionReportingTerminalAdapter, @unchecked Sen
     }
 
     var captures: Int { lock.withLock { _captures } }
+    var capturedCwds: [URL?] { lock.withLock { _capturedCwds } }
     var focused: [TerminalLocator] { lock.withLock { _focused } }
     var name: LocalizedStringResource { LocalizedStringResource(stringLiteral: "Term \(id.rawValue)") }
     var bundleIDs: [String] { [] }
@@ -41,6 +43,11 @@ final class CountingTerminal: PermissionReportingTerminalAdapter, @unchecked Sen
         var fields = ["program": env["TERM_PROGRAM"] ?? ""]
         if let tty { fields["tty"] = tty }
         return TerminalLocator(terminalID: id, fields: fields)
+    }
+
+    func capture(env: [String: String], pid: Int32?, tty: String?, cwd: URL?) -> TerminalLocator? {
+        lock.withLock { _capturedCwds.append(cwd) }
+        return capture(env: env, pid: pid, tty: tty)
     }
 
     func attemptFocus(_ locator: TerminalLocator, context: any AdapterContext) async throws(TerminalFocusError)
@@ -135,6 +142,12 @@ struct DeniedPermissions: PermissionsService {
         _ = await setup.module.focus(Self.key)
         #expect(setup.iterm.captures == 1, "focus uses the stored locator")
         #expect(setup.iterm.focused == [session?.terminalLocator, session?.terminalLocator].compactMap { $0 })
+    }
+
+    @Test func sessionCwdReachesCapture() {
+        let setup = Self.setup()
+        setup.module.apply([.sessionStart(Self.context(program: "iTerm.app"), model: nil)], now: Self.now)
+        #expect(setup.iterm.capturedCwds == [URL(fileURLWithPath: "/Users/me/www/a")])
     }
 
     @Test func envWithoutTerminalUsesTheTerminalSetting() {

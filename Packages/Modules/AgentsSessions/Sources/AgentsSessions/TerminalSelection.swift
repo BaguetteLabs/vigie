@@ -57,7 +57,7 @@ extension AgentsSessionsModule {
         if !force, session.terminalAdapterID != nil, !(hinted && unhintedSelections.contains(key)) { return false }
         let env = session.terminal?.environment ?? [:]
         guard let adapter = terminals.select(env: env, preferred: preferredTerminal) else { return false }
-        let locator = adapter.capture(env: env, pid: session.agentProcess?.pid, tty: session.tty)
+        let locator = adapter.capture(env: env, pid: session.agentProcess?.pid, tty: session.tty, cwd: session.cwd)
         if hinted { unhintedSelections.remove(key) } else { unhintedSelections.insert(key) }
         return store.setTerminal(key, adapter: adapter.id, locator: locator)
     }

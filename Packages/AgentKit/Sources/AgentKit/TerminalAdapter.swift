@@ -41,6 +41,10 @@ public protocol TerminalAdapter: Sendable {
     /// nil when the env does not identify a tab (focus then falls back to the app).
     func capture(env: [String: String], pid: Int32?, tty: String?) -> TerminalLocator?
 
+    /// Like ``capture(env:pid:tty:)`` with the session's working directory, for terminals that find a session by
+    /// directory (Ghostty, Story 5.5). Default: ignores `cwd` and calls ``capture(env:pid:tty:)``.
+    func capture(env: [String: String], pid: Int32?, tty: String?, cwd: URL?) -> TerminalLocator?
+
     /// Brings the session's tab to the front; falls back to activating the app (SPEC §14.1).
     func focus(_ locator: TerminalLocator, context: any AdapterContext) async -> FocusResult
 
@@ -78,6 +82,10 @@ extension TerminalAdapter {
     }
 
     public var supportsTypedText: Bool { false }
+
+    public func capture(env: [String: String], pid: Int32?, tty: String?, cwd: URL?) -> TerminalLocator? {
+        capture(env: env, pid: pid, tty: tty)
+    }
 
     public func openTab(argv: [String], cwd: URL?, typedText: String?, context: any AdapterContext) async throws
         -> OpenTabOutcome
