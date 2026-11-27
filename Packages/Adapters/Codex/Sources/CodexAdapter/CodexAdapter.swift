@@ -1,0 +1,146 @@
+import AgentKit
+import Foundation
+
+/// The Codex CLI adapter (SPEC §8.3, FR83, AD-23). Tier 1 through the single `notify` program of
+/// `~/.codex/config.toml`, which Codex runs with one JSON argument at the end of each turn. Version-gated by
+/// `supportMatrix`. Transcript watching and usage come in Stories 8.2 and 8.3.
+public struct CodexAdapter: AgentAdapter {
+    public static let agentID: AgentID = "codex"
+    /// The executable name resolved through `ExecutableResolver` when the `executable` setting is unset.
+    public static let executableName = "codex"
+    /// How long `codex --version` may take before the version counts as unreadable.
+    public static let versionTimeout: Duration = .seconds(3)
+
+    /// Fixture-tested Codex CLI versions (AD-23). Every tested range's upper bound has a folder under
+    /// `Tests/Fixtures/<version>/` (checked by `FixtureCatalogTests`). A newer patch of a tested `major.minor` is
+    /// `assumed`; any other version is `unsupported` (no events).
+    public static let supportMatrix = VersionSupportMatrix(
+        testedRanges: [AgentVersion.Semver(0, 167, 0)...AgentVersion.Semver(0, 167, 0)],
+        assumesNewerPatches: true)
+
+    /// Setting keys at `[modules."agents.sessions".adapter.codex]` (SPEC §11).
+    public enum SettingKey {
+        /// Absolute path (or `~/…`) of the `codex` executable; unset → resolved by name. Local (per Mac).
+        public static let executable = "executable"
+        /// What Connect does when another program already holds `notify`: ``NotifyConflict``.
+        public static let notifyConflict = "notify_conflict"
+    }
+
+    /// `notify_conflict` values (A71).
+    public enum NotifyConflict: String, CaseIterable, Sendable {
+        /// Change nothing and explain (default).
+        case ask
+        /// Plan the wrapper that runs the other program first, then Vigie.
+        case runBoth = "run_both"
+    }
+
+    private let runner: any ProcessRunner
+    private let fileReader: any ConfigFileReader
+
+    public init(
+        runner: any ProcessRunner = SystemProcessRunner(),
+        fileReader: any ConfigFileReader = FileSystemConfigFileReader()
+    ) {
+        self.runner = runner
+        self.fileReader = fileReader
+    }
+
+    public var id: AgentID { Self.agentID }
+
+    public var name: LocalizedStringResource { L10n.resource("codex.adapter.name") }
+
+    /// `notify` only: no `needs.input` and no `session.error` (Story 8.2 reports this in Settings).
+    public var capabilities: Set<AgentCapability> { [.hooks] }
+
+    public var settings: [SettingDescriptor] {
+        [
+            SettingDescriptor(
+                key: SettingKey.executable, label: L10n.resource("codex.settings.executable.label"),
+                kind: .path(default: nil), scope: .local, help: L10n.resource("codex.settings.executable.help")),
+            SettingDescriptor(
+                key: SettingKey.notifyConflict, label: L10n.resource("codex.settings.notifyConflict.label"),
+                kind: .enumeration(
+                    options: NotifyConflict.allCases.map(\.rawValue), default: NotifyConflict.ask.rawValue),
+                help: L10n.resource("codex.settings.notifyConflict.help")),
+        ]
+    }
+
+    // MARK: Version gate (AD-23)
+
+    /// Resolves `codex` and runs `<path> --version` off the main actor with a 3 s timeout. nil when the CLI is not
+    /// found; a CLI that fails or times out reports an empty version, which `support(for:)` classifies
+    /// `unsupported`. Output such as `codex-cli 0.167.0`.
+    public func detectVersion(context: any AdapterContext) async -> AgentVersion? {
+        guard let url = await executableURL(context: context) else { return nil }
+        do {
+            let output = try await runner.run(
+                executableURL: url, arguments: ["--version"], timeout: Self.versionTimeout)
+            return AgentVersion(raw: output)
+        } catch {
+            context.log.error("codex --version failed: \(String(describing: error), privacy: .public)")
+            return AgentVersion(raw: "")
+        }
+    }
+
+    public func support(for version: AgentVersion?) -> AdapterSupport {
+        Self.supportMatrix.support(for: version)
+    }
+
+    func executableURL(context: any AdapterContext) async -> URL? {
+        if let configured = context.settings.value(SettingKey.executable, as: String.self)?
+            .trimmingCharacters(in: .whitespaces), !configured.isEmpty
+        {
+            let expanded = (configured as NSString).expandingTildeInPath
+            guard expanded.hasPrefix("/") else { return nil }
+            return URL(fileURLWithPath: expanded)
+        }
+        return await context.executables.resolve(Self.executableName)
+    }
+
+    // MARK: Integration (AD-22)
+
+    public func integrationPlan(context: any AdapterContext, inputs: IntegrationInputs) async throws -> [ConfigDiff] {
+        try notifyPlan(context: context, inputs: inputs).install()
+    }
+
+    public func removalPlan(context: any AdapterContext, inputs: IntegrationInputs) async throws -> [ConfigDiff] {
+        try notifyPlan(context: context, inputs: inputs).remove()
+    }
+
+    /// `~/.codex/config.toml`.
+    static func configURL(inputs: IntegrationInputs) -> URL {
+        inputs.homeDirectory.appendingPathComponent(".codex/config.toml")
+    }
+
+    private func notifyPlan(context: any AdapterContext, inputs: IntegrationInputs) -> CodexNotifyPlan {
+        let raw = context.settings.value(SettingKey.notifyConflict, as: String.self) ?? NotifyConflict.ask.rawValue
+        return CodexNotifyPlan(
+            configURL: Self.configURL(inputs: inputs), cliPath: inputs.cliPath,
+            runBoth: NotifyConflict(rawValue: raw) == .runBoth, reader: fileReader)
+    }
+}
+
+public enum CodexAdapterError: Error, Equatable, Sendable, LocalizedError {
+    /// `config.toml` is not text this adapter can read safely. Vigie never rewrites a file it cannot read.
+    case invalidConfig(path: String)
+    /// Another program already holds `notify`. Nothing was changed. `manualLine` is the `notify` line that runs
+    /// both.
+    case notifyConflict(program: String, manualLine: String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .invalidConfig(let path):
+            String(
+                format: String(localized: "codex.error.invalidConfig", bundle: .module),
+                (path as NSString).abbreviatingWithTildeInPath)
+        case .notifyConflict(let program, let manualLine):
+            String(format: String(localized: "codex.error.notifyConflict", bundle: .module), program, manualLine)
+        }
+    }
+}
+
+enum L10n {
+    static func resource(_ key: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(key, bundle: .atURL(Bundle.module.bundleURL))
+    }
+}

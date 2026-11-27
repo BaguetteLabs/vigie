@@ -1,0 +1,138 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "codex.adapter.name" : {
+      "comment" : "Name of the Codex CLI agent adapter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        }
+      }
+    },
+    "codex.error.invalidConfig" : {
+      "comment" : "Connect error: the Codex config file cannot be read safely. %@ = file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie cannot read %@ safely, so it changed nothing. Fix the file, or add the notify line by hand."
+          }
+        }
+      }
+    },
+    "codex.error.notifyConflict" : {
+      "comment" : "Connect error: another program already holds Codex's single notify entry. %1$@ = that program's file name, %2$@ = the notify line that runs both.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex already runs %1$@ as its notify program, so Vigie changed nothing. To run both, set \"If notify is taken\" to \"Run both\" in this adapter's settings and connect again. Or set this line in ~/.codex/config.toml yourself: %2$@"
+          }
+        }
+      }
+    },
+    "codex.plan.install.summary" : {
+      "comment" : "Integration diff summary. %@ = config file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Vigie as the notify program in %@"
+          }
+        }
+      }
+    },
+    "codex.plan.remove.summary" : {
+      "comment" : "Integration diff summary. %@ = config file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Vigie's notify program from %@"
+          }
+        }
+      }
+    },
+    "codex.plan.restore.summary" : {
+      "comment" : "Integration diff summary. %@ = config file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the previous notify program in %@"
+          }
+        }
+      }
+    },
+    "codex.plan.runBoth.summary" : {
+      "comment" : "Integration diff summary. %@ = config file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run the existing notify program and Vigie together in %@"
+          }
+        }
+      }
+    },
+    "codex.settings.executable.help" : {
+      "comment" : "Help for the codex executable path setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave empty to find codex on your login shell's PATH."
+          }
+        }
+      }
+    },
+    "codex.settings.executable.label" : {
+      "comment" : "Settings › Agents › Codex: label of the codex executable path setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Executable"
+          }
+        }
+      }
+    },
+    "codex.settings.notifyConflict.help" : {
+      "comment" : "Help for the notify conflict setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex runs one notify program. Ask: change nothing and explain. Run both: Vigie runs the existing program first, then reports; Disconnect restores it."
+          }
+        }
+      }
+    },
+    "codex.settings.notifyConflict.label" : {
+      "comment" : "Settings › Agents › Codex: label of the notify conflict setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If notify is taken"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "agent-turn-complete",
+  "thread-id": "019a8b3c-2f4e-7c10-9d55-3a6e1b7f0c21",
+  "turn-id": "019a8b3c-9a02-7e44-8b17-5c0d2e9a4f60",
+  "cwd": "/Users/romain/www/project",
+  "client": "codex-tui",
+  "input-messages": ["Rename the helper and update its callers"],
+  "last-assistant-message": "Done: renamed the helper and updated 3 callers."
+}

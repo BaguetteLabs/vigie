@@ -1,0 +1,8 @@
+{
+  "type": "agent-turn-complete",
+  "thread-id": "019a8b3c-2f4e-7c10-9d55-3a6e1b7f0c21",
+  "turn-id": "019a8b3c-c611-7a03-a2de-71b4f8e05d92",
+  "cwd": "/Users/romain/www/project",
+  "input-messages": [],
+  "last-assistant-message": null
+}
