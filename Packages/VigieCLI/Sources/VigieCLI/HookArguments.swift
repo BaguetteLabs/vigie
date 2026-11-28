@@ -39,18 +39,28 @@ public struct HookArguments: Equatable, Sendable {
         return stdin
     }
 
+    /// An absolute program as is; a bare name is looked up in `PATH` (what Codex itself would do), then in the usual
+    /// install folders. nil when nothing executable is found.
+    static func resolve(
+        _ program: String, path: String = ProcessInfo.processInfo.environment["PATH"] ?? ""
+    ) -> URL? {
+        if program.contains("/") { return URL(fileURLWithPath: program) }
+        let folders = path.split(separator: ":").map(String.init) + ["/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"]
+        for folder in folders where folder.hasPrefix("/") {
+            let candidate = URL(fileURLWithPath: folder, isDirectory: true).appendingPathComponent(program)
+            if FileManager.default.isExecutableFile(atPath: candidate.path) { return candidate }
+        }
+        return nil
+    }
+
     /// Runs the chained program (stdio closed) and waits for it up to `chainTimeout`. Never throws: a program
     /// that cannot start or fails must not stop the event from being forwarded.
     public func runChain() {
         guard let program = chainArgv.first, !program.isEmpty else { return }
+        guard let executable = Self.resolve(program) else { return }
         let process = Process()
-        if program.contains("/") {
-            process.executableURL = URL(fileURLWithPath: program)
-            process.arguments = Array(chainArgv.dropFirst()) + (payload.map { [$0] } ?? [])
-        } else {
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-            process.arguments = chainArgv + (payload.map { [$0] } ?? [])
-        }
+        process.executableURL = executable
+        process.arguments = Array(chainArgv.dropFirst()) + (payload.map { [$0] } ?? [])
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

@@ -272,6 +272,23 @@ final class TestServer: Sendable {
         #expect(try String(contentsOfFile: out, encoding: .utf8) == Self.json)
     }
 
+    @Test func aBareProgramNameIsFoundInPath() throws {
+        #expect(HookArguments.resolve("sh", path: "/nonexistent:/bin")?.path == "/bin/sh")
+        #expect(
+            HookArguments.resolve("sh", path: "")?.path == "/usr/bin/sh" || HookArguments.resolve("sh", path: "") == nil
+        )
+        #expect(HookArguments.resolve("definitely-not-a-program-xyz", path: "/bin") == nil)
+        #expect(HookArguments.resolve("/opt/x/prog")?.path == "/opt/x/prog")
+        let folder = try HookCommandTests.scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let out = folder.appendingPathComponent("seen.txt").path
+        HookArguments(
+            chainArgv: ["sh", "-c", "for l; do :; done; printf %s \"$l\" > '\(out)'", "sh"], payload: Self.json
+        )
+        .runChain()
+        #expect(try String(contentsOfFile: out, encoding: .utf8) == Self.json)
+    }
+
     @Test func aChainThatCannotStartDoesNotThrow() {
         HookArguments(chainArgv: ["/nonexistent/program"], payload: Self.json).runChain()
         HookArguments(chainArgv: [], payload: Self.json).runChain()
