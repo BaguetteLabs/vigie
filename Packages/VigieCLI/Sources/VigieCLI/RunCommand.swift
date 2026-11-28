@@ -85,13 +85,7 @@ public struct RunCommand: Sendable {
     /// An absolute program as is; a bare name is looked up in `path`, then in the usual install folders. Never through
     /// `/usr/bin/env` (AD-19 guard). nil when nothing executable is found.
     public static func resolve(_ program: String, path: String) -> String? {
-        if program.contains("/") { return program }
-        let folders = path.split(separator: ":").map(String.init) + ["/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"]
-        for folder in folders where folder.hasPrefix("/") {
-            let candidate = URL(fileURLWithPath: folder, isDirectory: true).appendingPathComponent(program).path
-            if FileManager.default.isExecutableFile(atPath: candidate) { return candidate }
-        }
-        return nil
+        HookArguments.resolve(program, path: path)?.path
     }
 
     /// The command line as the session's last action.
