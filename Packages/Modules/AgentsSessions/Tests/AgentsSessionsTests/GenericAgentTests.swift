@@ -211,4 +211,57 @@ import Wire
         #expect(replayed == live)
         #expect(live.map(\.status) == [.blocked, .failed, .done])
     }
+
+    // MARK: vigie run (Story 8.4)
+
+    @Test func workingMessageBecomesTheLastAction() {
+        let events = GenericAgentMapping.normalize(Self.payload(.working, message: "make deploy"), sentAt: Self.now)
+        #expect(events.map(\.name) == [.promptSubmit, .toolStart])
+        guard case .toolStart(_, let tool) = events[1] else {
+            Issue.record("no tool.start")
+            return
+        }
+        #expect(tool == "make deploy")
+    }
+
+    @Test func otherGenericEventsKeepTheirMapping() {
+        for status in [GenericStatus.blocked, .done, .failed, .idle] {
+            let events = GenericAgentMapping.normalize(Self.payload(status, message: "m"), sentAt: Self.now)
+            #expect(events.count == 1)
+        }
+        #expect(GenericAgentMapping.normalize(Self.payload(.working, message: ""), sentAt: Self.now).count == 1)
+    }
+
+    @Test func runSessionShowsTheCommandThenFailedExitOnRowAndKicker() async throws {
+        let module = try await run([
+            try Self.message(Self.payload(.working, agent: "run", session: "r1", message: "make deploy"), at: Self.now),
+            try Self.message(
+                Self.payload(.failed, agent: "run", session: "r1", message: "FAILED · EXIT 2"), at: Self.now + 1),
+        ])
+        let key = SessionKey(agentID: AgentID(generic: "run")!, sessionID: "r1")
+        let working = try await run([
+            try Self.message(Self.payload(.working, agent: "run", session: "r1", message: "make deploy"), at: Self.now)
+        ])
+        let workingRow = try #require(working.tabSnapshot(now: Self.now + 1).rows.first)
+        #expect(workingRow.lastAction == "make deploy")
+        #expect(workingRow.agentName == "run")
+
+        let row = try #require(module.tabSnapshot(now: Self.now + 2).rows.first { $0.id == key.description })
+        #expect(row.statusLabel == "FAILED · EXIT 2")
+        #expect(row.lastAction == "make deploy")
+        await module.stop()
+        await working.stop()
+    }
+
+    @Test func otherAgentsKeepTheTimedFailedKickerAndMessageRow() async throws {
+        let module = try await run([
+            try Self.message(Self.payload(.working), at: Self.now),
+            try Self.message(Self.payload(.failed, message: "boom"), at: Self.now + 1),
+        ])
+        let row = try #require(module.tabSnapshot(now: Self.now + 2).rows.first)
+        #expect(row.statusLabel.hasPrefix("FAILED"))
+        #expect(!row.statusLabel.contains("EXIT"))
+        #expect(row.lastAction == "boom")
+        await module.stop()
+    }
 }

@@ -54,7 +54,7 @@ extension AgentsSessionsModule {
     func rowModel(_ session: Session, text: SessionRowText, now: Date) -> SessionRowModel {
         let status = session.displayStatus(now: now, staleAfter: text.staleAfter)
         let lastAction =
-            status == .failed
+            status == .failed && session.agentID.genericAgentName != GenericAgentMapping.runAgentName
             ? (session.failureReason == .hostSlept
                 ? text.interruptedLine(session)
                 : (session.lastMessage ?? text.lastActionLine(session, now: now)))

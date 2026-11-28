@@ -5,7 +5,8 @@ import Wire
 /// The generic path (AD-5, FR86): `agent.generic` reports from `vigie agent` (and later `vigie run`) become
 /// normalized agent events here, without an adapter and without the adapter support gate.
 ///
-/// - `--status working` → `prompt.submit`
+/// - `--status working` → `prompt.submit`, then `tool.start` carrying `--message` as the session's last action
+///   (`vigie run` sends the command line this way, Story 8.4)
 /// - `--status blocked` → `needs.input` (reason `.permissionPrompt`, so the alert reads `<agent> needs input`
 ///   unless `--message` gives the detail)
 /// - `--status done` → `turn.end`
@@ -15,6 +16,9 @@ import Wire
 ///
 /// Identity is `generic.<agent>:<session>`; the agent process is the first ancestor that is not a shell.
 enum GenericAgentMapping {
+    /// The generic agent name `vigie run` reports as (shown as `RUN`).
+    static let runAgentName = "run"
+
     /// Shell process names skipped when choosing the agent process (a leading `-` marks a login shell).
     static let shellNames: Set<String> = ["zsh", "bash", "sh", "fish", "nu", "dash", "ksh", "tcsh", "csh"]
 
@@ -45,7 +49,9 @@ enum GenericAgentMapping {
         let message = payload.message.flatMap { $0.isEmpty ? nil : $0 }
         if payload.end { return [.sessionEnd(context)] }
         switch payload.status {
-        case .working: return [.promptSubmit(context)]
+        case .working:
+            guard let message else { return [.promptSubmit(context)] }
+            return [.promptSubmit(context), .toolStart(context, tool: message)]
         case .blocked: return [.needsInput(context, reason: .permissionPrompt, message: message)]
         case .done: return [.turnEnd(context)]
         case .failed: return [.sessionError(context, message: message)]

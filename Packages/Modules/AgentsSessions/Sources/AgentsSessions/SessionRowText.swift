@@ -27,6 +27,12 @@ public struct SessionRowText: Sendable {
         if status == .failed, session.failureReason == .hostSlept {
             return Self.format("agentsSessions.row.hostSlept")
         }
+        // A failed `vigie run` carries `FAILED · EXIT <code>` as its message (UX-DR105): the kicker reads it as is.
+        if status == .failed, session.agentID.genericAgentName == GenericAgentMapping.runAgentName,
+            let message = session.lastMessage, !message.isEmpty
+        {
+            return message
+        }
         return StatusLabelFormatter(timeZone: timeZone).label(for: status, elapsed: elapsed(session, status, now))
     }
 
