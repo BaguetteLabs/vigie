@@ -217,6 +217,90 @@
         }
       }
     },
+    "cli.run.error.line" : {
+      "comment" : "Usage error of vigie run: %1$@ is the problem, %2$@ the synopsis.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run: %1$@\nUsage: %2$@"
+          }
+        }
+      }
+    },
+    "cli.run.error.missingCommand" : {
+      "comment" : "vigie run needs a command after --.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expected a command after --"
+          }
+        }
+      }
+    },
+    "cli.run.error.missingSeparator" : {
+      "comment" : "vigie run needs -- before the command.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expected -- before the command"
+          }
+        }
+      }
+    },
+    "cli.run.error.notExecutable" : {
+      "comment" : "vigie run: program cannot start; %@ is the program.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run: cannot execute: %@"
+          }
+        }
+      }
+    },
+    "cli.run.error.notFound" : {
+      "comment" : "vigie run: program not found; %@ is the program.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run: command not found: %@"
+          }
+        }
+      }
+    },
+    "cli.run.failedMessage" : {
+      "comment" : "Message of a failed vigie run session; %d is the exit code. Shown as the row and peek kicker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FAILED · EXIT %d"
+          }
+        }
+      }
+    },
+    "cli.run.synopsis" : {
+      "comment" : "One-line synopsis of vigie run, appended to its usage error. Command names are not translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run -- <command> [args]"
+          }
+        }
+      }
+    },
     "cli.usage" : {
       "comment" : "vigie CLI usage text. Command names and arguments are not translated.",
       "extractionState" : "manual",
@@ -224,7 +308,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usage: vigie <command> [options]\n\nCommands:\n  event <topic> [json]  Send an event to Vigie (payload from the argument, else stdin, else {})\n  reload                Ask Vigie to reload its config from disk\n  hook <agent>          Forward an agent hook event (called by agent hooks)\n  agent --agent <id> --session <id> (--status <status> | --end) [--cwd <path>] [--message <text>]\n                        Report a session of any other agent; status is working, blocked, done, failed or idle\n  version               Print the command name and bundle identifier"
+            "value" : "Usage: vigie <command> [options]\n\nCommands:\n  event <topic> [json]  Send an event to Vigie (payload from the argument, else stdin, else {})\n  reload                Ask Vigie to reload its config from disk\n  hook <agent>          Forward an agent hook event (called by agent hooks)\n  agent --agent <id> --session <id> (--status <status> | --end) [--cwd <path>] [--message <text>]\n                        Report a session of any other agent; status is working, blocked, done, failed or idle\n  run -- <command> [args]\n                        Run any command and report it as a session; exits with the command's status\n  version               Print the command name and bundle identifier"
           }
         }
       }

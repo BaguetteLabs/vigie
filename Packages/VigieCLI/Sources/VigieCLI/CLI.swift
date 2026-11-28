@@ -41,6 +41,9 @@ public enum CLI {
     /// socket and spool, with the hook budget from `startedAt`); they return 0 when the message was
     /// sent or spooled, 1 when both failed and 2 on a usage error.
     ///
+    /// `run` returns the command's own exit status (64 on a usage error, 127 when the program is not found) and writes
+    /// nothing to stdout or stderr itself.
+    ///
     /// `agent` returns 2 with one stderr line on a usage error, its only output; otherwise it delivers through
     /// the same path (or logs and drops a reserved agent id) and returns 0 with no output, also when the line
     /// could neither be sent nor spooled (AD-6).
@@ -51,6 +54,8 @@ public enum CLI {
         delivery: Delivery? = nil,
         readStdin: () -> Data? = ProcessInspector.pipedStandardInput,
         agentCaller: () -> AgentCommand.Caller = AgentCommand.Caller.live,
+        runCaller: () -> AgentCommand.Caller = RunCommand.liveCaller,
+        runSessionID: () -> String = { UUID().uuidString },
         log: (String) -> Void = AgentCommand.logLine,
         now: @escaping @Sendable () -> Date = { Date() },
         errorOutput: (String) -> Void = writeToStandardError,
@@ -74,6 +79,21 @@ public enum CLI {
             let command = AgentCommand(options: options, caller: agentCaller(), now: now)
             command.run(deliver: { resolvedDelivery().deliver($0) }, log: log)
             return 0
+        case "run":
+            let command: [String]
+            do {
+                command = try RunCommand.parse(arguments: Array(arguments.dropFirst()))
+            } catch {
+                errorOutput(message(for: error))
+                return RunCommand.usageStatus
+            }
+            return RunCommand(
+                command: command, caller: runCaller(), sessionID: runSessionID(), startedAt: startedAt, now: now
+            ).run(
+                deliver: { line, start in
+                    (delivery ?? Delivery.live(startedAt: start, budget: HookCommand.budget)).deliver(line)
+                },
+                errorOutput: errorOutput)
         case "event":
             let command: EventCommand
             do {
@@ -125,6 +145,16 @@ public enum CLI {
         case .unexpectedArgument(let argument):
             String(format: String(localized: "cli.error.unexpectedArgument", bundle: CLIResources.bundle), argument)
         }
+    }
+
+    static func message(for error: RunCommand.ArgumentError) -> String {
+        func text(_ key: String.LocalizationValue) -> String { String(localized: key, bundle: CLIResources.bundle) }
+        let problem =
+            switch error {
+            case .missingSeparator: text("cli.run.error.missingSeparator")
+            case .missingCommand: text("cli.run.error.missingCommand")
+            }
+        return String(format: text("cli.run.error.line"), problem, text("cli.run.synopsis"))
     }
 
     static func message(for error: AgentCommand.ArgumentError) -> String {
