@@ -278,6 +278,55 @@ final class Ticks: @unchecked Sendable {
         await module.stop()
     }
 
+    // MARK: Focus
+
+    @Test func theEditorIsAskedForKeyboardFocusWhenThePanelOpens() async throws {
+        let (module, context) = try await start()
+        let press = intent()
+        context.fakeHotkeys.press("open", intent: press)
+        // Opened by the shortcut: the host gets the live intent (it makes the panel key) and the editor is asked once.
+        #expect(context.fakeHost.panelRequests.first?.focus == press)
+        let session = try #require(module.panelSession)
+        #expect(session.focusRequests == 1)
+        session.requestFocus()
+        #expect(session.focusRequests == 2)
+        await module.stop()
+        // A panel opened again gets a fresh request, not the old count.
+        try await module.start(context: context)
+        module.togglePanel(focus: intent())
+        #expect(module.panelSession?.focusRequests == 1)
+        await module.stop()
+    }
+
+    @Test func aNewNoteAsksForFocusAgain() async throws {
+        let session = NotesPanelSession(store: nil, isSynced: false, sleep: { _ in })
+        #expect(session.focusRequests == 1)
+        await session.startNewNote()  // nothing to start: blank draft and no store
+        #expect(session.focusRequests == 1)
+    }
+
+    @Test func focusGoesToTheEditableTextViewOfTheWindow() throws {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.borderless], backing: .buffered,
+            defer: true)
+        let container = NSView(frame: window.contentRect(forFrameRect: window.frame))
+        let readOnly = NSTextView(frame: NSRect(x: 0, y: 0, width: 100, height: 50))
+        readOnly.isEditable = false
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 60, width: 300, height: 140))
+        let editor = NSTextView(frame: scroll.bounds)
+        scroll.documentView = editor
+        container.addSubview(readOnly)
+        container.addSubview(scroll)
+        window.contentView = container
+        #expect(EditorFocus.editor(in: container) === editor)
+        #expect(EditorFocus.focus(in: window))
+        #expect(window.firstResponder === editor)
+        let empty = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 10, height: 10), styleMask: [.borderless], backing: .buffered,
+            defer: true)
+        #expect(!EditorFocus.focus(in: empty))
+    }
+
     // MARK: Autosave
 
     @Test func autosaveWaitsForTheDebounceAndWritesTheLastDraftOnce() async throws {

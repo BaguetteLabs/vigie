@@ -37,6 +37,9 @@ public final class NotesPanelSession {
     /// `SYNCED · ENCRYPTED · ESC`.
     public let isSynced: Bool
     public private(set) var isClosed = false
+    /// How many times the editor was asked to take keyboard focus. The panel is opened deliberately (the shortcut),
+    /// so the editor is asked once at open (1); the view focuses the text field when this value is new to it.
+    public private(set) var focusRequests = 1
     /// True when an existing note was reopened at open.
     public let reusedNote: Bool
 
@@ -117,6 +120,11 @@ public final class NotesPanelSession {
         await task.value
     }
 
+    /// Asks the editor to take keyboard focus again.
+    public func requestFocus() {
+        focusRequests += 1
+    }
+
     /// False while the draft is blank (it is already a new note) or the store cannot write.
     public var canStartNewNote: Bool { canWrite && !Self.isBlank(draft) }
 
@@ -129,6 +137,7 @@ public final class NotesPanelSession {
         draft = ""
         debounce?.cancel()
         debounce = nil
+        requestFocus()
     }
 
     /// The panel closed: saves the draft, then deletes the note if it is blank. Later edits are ignored.

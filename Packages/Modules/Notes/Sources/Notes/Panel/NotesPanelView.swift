@@ -141,6 +141,7 @@ struct NotesPanelEditor: View {
             SensitiveTextEditor(text: $session.draft, font: .prose)
                 .disabled(!session.canWrite)
                 .focused($focused)
+                .background { EditorFocusRequest(token: session.focusRequests) }
                 .accessibilityLabel(Text(NotesText.resource("notes.panel.editor")))
             if !session.secretDocument.secrets.isEmpty {
                 ScrollView {
@@ -154,6 +155,7 @@ struct NotesPanelEditor: View {
         }
         .padding(.horizontal, theme.spacing(.expandedBarPaddingX))
         .onAppear { focused = true }
+        .onChange(of: session.focusRequests) { focused = true }
     }
 }
 
