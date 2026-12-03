@@ -23,7 +23,8 @@ struct NotesListTab: View {
         let selected = model.selected(in: rows)
         HStack(alignment: .top, spacing: theme.spacing(.gridGap)) {
             VStack(spacing: theme.spacing(.rowGap)) {
-                NotesSearchField(query: $model.query, count: notes.count)
+                NotesSearchField(
+                    query: $model.query, count: notes.count, press: { model.press($0, rows: rows) })
                 if rows.isEmpty {
                     Spacer(minLength: 0)
                 } else {
@@ -51,13 +52,9 @@ struct NotesListTab: View {
         .padding(.bottom, theme.spacing(.gridPaddingX))
         .focusable()
         .focusEffectDisabled()
-        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-            guard press.modifiers.isEmpty, !model.isEditing, !rows.isEmpty else { return .ignored }
-            model.select(NotesList.move(selected, by: press.key == .upArrow ? -1 : 1, in: rows.map(\.id)) ?? rows[0].id)
-            return .handled
-        }
-        .onKeyPress(.return) {
-            model.press(.enter, rows: rows) ? .handled : .ignored
+        .onKeyPress(keys: [.upArrow, .downArrow, .return, .escape]) { press in
+            guard press.modifiers.isEmpty, let key = NotesTabModel.Key(press.key) else { return .ignored }
+            return model.press(key, rows: rows) ? .handled : .ignored
         }
         .onChange(of: selected) { model.reconcile(shown: selected) }
         .onDisappear { model.leaveEditing() }
@@ -69,6 +66,8 @@ struct NotesSearchField: View {
     @Environment(\.vigieTheme) private var theme
     @Binding var query: String
     let count: Int
+    /// Sends a key to the tab model; true when it used the key.
+    let press: (NotesTabModel.Key) -> Bool
 
     var body: some View {
         HStack(spacing: theme.spacing(.glyphGap)) {
@@ -77,6 +76,13 @@ struct NotesSearchField: View {
                 .font(theme.font(.body))
                 .foregroundStyle(theme.color(.ink1))
                 .accessibilityLabel(Text(NotesText.resource("notes.search.placeholder")))
+                // The field keeps keyboard focus while the user types, so the arrows, Return and Esc are taken
+                // here: a parent's key handler does not see them while a text field has focus.
+                .onKeyPress(keys: [.upArrow, .downArrow, .escape]) { keyPress in
+                    guard keyPress.modifiers.isEmpty, let key = NotesTabModel.Key(keyPress.key) else { return .ignored }
+                    return press(key) ? .handled : .ignored
+                }
+                .onSubmit { _ = press(.enter) }
             Text(NotesText.noteCount(count))
                 .font(theme.font(.kicker))
                 .tracking(theme.tracking(.kicker))
@@ -337,6 +343,19 @@ struct NotePreviewLine: View {
         let options = AttributedString.MarkdownParsingOptions(
             interpretedSyntax: .inlineOnlyPreservingWhitespace)
         return (try? AttributedString(markdown: source, options: options)) ?? AttributedString(source)
+    }
+}
+
+extension NotesTabModel.Key {
+    /// The model key for a SwiftUI key, nil for keys the tab does not use.
+    init?(_ key: KeyEquivalent) {
+        switch key {
+        case .upArrow: self = .up
+        case .downArrow: self = .down
+        case .return: self = .enter
+        case .escape: self = .escape
+        default: return nil
+        }
     }
 }
 

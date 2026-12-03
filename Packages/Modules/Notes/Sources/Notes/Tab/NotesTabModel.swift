@@ -97,22 +97,35 @@ public final class NotesTabModel {
 
     /// Keys the tab reacts to besides typing.
     public enum Key: Hashable, Sendable {
+        case up
+        case down
         case enter
         case escape
     }
 
-    /// A key press in the tab. True when the model used it.
+    /// A key press in the tab, from the list or from the search field. True when the model used it.
     ///
+    /// - Up and Down move the selection through the rows (held at the ends); the editor keeps its own arrows.
     /// - Return opens the editor on the shown note; Esc in the editor returns to the preview.
+    /// - Esc with the editor closed clears the search text first; with no search text it is not used, so the host
+    ///   leaves.
     public func press(_ key: Key, rows: [NotesListRow]) -> Bool {
         switch key {
+        case .up, .down:
+            guard !isEditing, !rows.isEmpty else { return false }
+            selection = NotesList.move(selected(in: rows), by: key == .up ? -1 : 1, in: rows.map(\.id))
+            return true
         case .enter:
             guard !isEditing, let id = selected(in: rows) else { return false }
             startEditing(id)
             return true
         case .escape:
-            guard isEditing else { return false }
-            leaveEditing()
+            if isEditing {
+                leaveEditing()
+                return true
+            }
+            guard !query.isEmpty else { return false }
+            query = ""
             return true
         }
     }

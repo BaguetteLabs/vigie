@@ -118,4 +118,50 @@ import Testing
         await model.beginEditing(UUID())
         #expect(!model.isEditing)
     }
+
+    // MARK: Keys
+
+    @Test func arrowKeysMoveTheSelectionThroughTheResultsAndStopAtTheEnds() async throws {
+        let (store, _) = try await makeStore(["Alpha one", "Beta two", "Alpha three"])
+        let model = model(store)
+        model.query = "alpha"
+        let rows = model.rows(store.notes)
+        #expect(rows.map(\.title) == ["Alpha three", "Alpha one"])
+        #expect(model.selected(in: rows) == rows[0].id)
+        #expect(model.press(.up, rows: rows))
+        #expect(model.selected(in: rows) == rows[0].id)
+        #expect(model.press(.down, rows: rows))
+        #expect(model.selected(in: rows) == rows[1].id)
+        #expect(model.press(.down, rows: rows))
+        #expect(model.selected(in: rows) == rows[1].id)
+        #expect(model.press(.up, rows: rows))
+        #expect(model.selected(in: rows) == rows[0].id)
+        // No results: the keys are not used.
+        #expect(model.press(.down, rows: []) == false)
+        #expect(model.press(.enter, rows: []) == false)
+    }
+
+    @Test func returnFromTheSearchFieldEditsTheSelectedResult() async throws {
+        let (store, notes) = try await makeStore(["Alpha one", "Beta two"])
+        let model = model(store)
+        model.query = "alpha"
+        let rows = model.rows(store.notes)
+        #expect(model.press(.enter, rows: rows))
+        await model.settled()
+        #expect(model.session?.noteID == notes[0].id)
+        // The arrows now belong to the editor.
+        #expect(model.press(.down, rows: rows) == false)
+        #expect(model.press(.up, rows: rows) == false)
+    }
+
+    @Test func escapeClearsTheSearchFirstThenLeaves() async throws {
+        let (store, _) = try await makeStore(["Alpha one"])
+        let model = model(store)
+        model.query = "alp"
+        let rows = model.rows(store.notes)
+        #expect(model.press(.escape, rows: rows))
+        #expect(model.query.isEmpty)
+        // Nothing left to clear: the host gets the key and leaves.
+        #expect(model.press(.escape, rows: model.rows(store.notes)) == false)
+    }
 }
