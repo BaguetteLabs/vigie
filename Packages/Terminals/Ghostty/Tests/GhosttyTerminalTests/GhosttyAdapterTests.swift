@@ -33,12 +33,25 @@ actor FakeScripts: AppleScriptRunning {
 
 actor FakeActivator: AppActivating {
     private(set) var calls: [[String]] = []
+    private(set) var options: [AppActivationOptions] = []
+    /// How many scripts had run when each activation happened (proves activation comes after the script).
+    private(set) var scriptsRunAtActivation: [Int] = []
     let available: Bool
+    let scripts: FakeScripts?
 
-    init(available: Bool = true) { self.available = available }
+    init(available: Bool = true, watching scripts: FakeScripts? = nil) {
+        self.available = available
+        self.scripts = scripts
+    }
 
     func activate(bundleIDs: [String]) async -> Bool {
+        await activate(bundleIDs: bundleIDs, options: [])
+    }
+
+    func activate(bundleIDs: [String], options: AppActivationOptions) async -> Bool {
         calls.append(bundleIDs)
+        self.options.append(options)
+        scriptsRunAtActivation.append(await scripts?.sources.count ?? 0)
         return available
     }
 }
@@ -146,6 +159,39 @@ let denied = AppleScriptError(number: -1743, message: "Not authorized")
         #expect(actions.count == 1)
         #expect(actions.first?.contains("focus terminal id \"t2\"") == true)
         #expect(await activator.calls == [["com.mitchellh.ghostty"]])
+    }
+
+    @Test func exactFocusRunsTheScriptThenActivatesOnceCooperativelyWithoutRaisingAllWindows() async {
+        let scripts = FakeScripts(listing: .success(listing([("t2", "w2", "/Users/me/app")])))
+        let activator = FakeActivator(watching: scripts)
+        let adapter = GhosttyAdapter(scripts: scripts, activator: activator)
+
+        #expect(await adapter.focus(locator(), context: makeContext()) == .exact)
+        #expect(await scripts.sources.count == 2)
+        #expect(await activator.calls == [["com.mitchellh.ghostty"]])
+        #expect(await activator.options == [.cooperative])
+        #expect(await activator.scriptsRunAtActivation == [2])
+    }
+
+    @Test func appLevelFallbackActivatesCooperativelyAndRaisesAllWindows() async {
+        let scripts = FakeScripts(listing: .success(listing([("t1", "w1", "/Users/me/other")])))
+        let activator = FakeActivator(watching: scripts)
+        let adapter = GhosttyAdapter(scripts: scripts, activator: activator)
+        #expect(await adapter.focus(locator(), context: makeContext()) == .appOnly)
+        #expect(await activator.options == [[.cooperative, .raiseAllWindows]])
+        #expect(await activator.scriptsRunAtActivation == [1])
+    }
+
+    @Test func permissionDeniedActivatesThenThrows() async {
+        let scripts = FakeScripts(listing: .failure(denied))
+        let activator = FakeActivator(watching: scripts)
+        let adapter = GhosttyAdapter(scripts: scripts, activator: activator)
+        await #expect(throws: TerminalFocusError.permissionRequired(.automation(bundleID: "com.mitchellh.ghostty"))) {
+            try await adapter.attemptFocus(locator(), context: makeContext())
+        }
+        #expect(await activator.calls == [["com.mitchellh.ghostty"]])
+        #expect(await activator.options == [[.cooperative, .raiseAllWindows]])
+        #expect(await activator.scriptsRunAtActivation == [1])
     }
 
     @Test func cwdIsComparedAfterSymlinksTrailingSlashAndFileURL() async throws {

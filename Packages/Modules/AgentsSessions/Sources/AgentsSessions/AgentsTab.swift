@@ -134,6 +134,15 @@ extension AgentsSessionsModule {
             case .failed(let reason): .focusFailed(reason: reason)
             }
         activity?.record(.focus(module: manifest.id, adapter: adapter?.rawValue, outcome: outcome))
+        let category: String =
+            switch result {
+            case .exact: "exact"
+            case .appOnly: "appOnly"
+            case .failed: "failed"
+            }
+        log?.notice(
+            "focus recorded: adapter=\(adapter?.rawValue ?? "none", privacy: .public) result=\(category, privacy: .public)"
+        )
         if case .failed(let reason) = result {
             log?.notice("focus failed: \(reason, privacy: .public)")
         }

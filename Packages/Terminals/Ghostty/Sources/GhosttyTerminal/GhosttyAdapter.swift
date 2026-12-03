@@ -88,7 +88,12 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
         let wanted = locator.fields[Field.cwd].map(Self.normalizedDirectory)
         let key = locator.fields[Field.tty].flatMap(TTY.normalized) ?? wanted
         let cachedID = await key.asyncFlatMap { await cache.id(for: $0) }
-        guard wanted != nil || cachedID != nil else { return await activateApp(bundle) }
+        func fallback(_ script: String) async -> FocusResult {
+            let result = await activateApp(bundle)
+            Self.logOutcome(context, script: script, level: result, activation: "requested")
+            return result
+        }
+        guard wanted != nil || cachedID != nil else { return await fallback("no-key") }
 
         let listing: String?
         do {
@@ -96,15 +101,19 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
         } catch let error as AppleScriptError where error.isPermissionDenied {
             context.log.notice("Ghostty refused Apple Events (\(error.number))")
             _ = await activateApp(bundle)
+            Self.logOutcome(context, script: "denied", level: nil, activation: "requested")
             throw .permissionRequired(.automation(bundleID: Self.bundleID))
         } catch {
             // Includes AppleScript turned off (`macos-applescript = false`) and Ghostty before 1.3.
             context.log.error("Ghostty listing script failed: \(String(describing: error), privacy: .public)")
-            return await activateApp(bundle)
+            return await fallback("list-failed")
         }
-        guard let listing else { return await activateApp(bundle) }
-        if listing == Output.notRunning { return .failed(reason: "Ghostty is not running") }
-        guard let (frontWindow, terminals) = Self.parseListing(listing) else { return await activateApp(bundle) }
+        guard let listing else { return await fallback("list-empty") }
+        if listing == Output.notRunning {
+            Self.logOutcome(context, script: Output.notRunning, level: .failed(reason: ""), activation: "none")
+            return .failed(reason: "Ghostty is not running")
+        }
+        guard let (frontWindow, terminals) = Self.parseListing(listing) else { return await fallback("list-unparsed") }
 
         let target: Terminal
         let exact: Bool
@@ -115,7 +124,7 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             switch hits.count {
             case 0:
                 if let key { await cache.forget(key) }
-                return await activateApp(bundle)
+                return await fallback("no-match")
             case 1:
                 (target, exact) = (hits[0], true)
             default:
@@ -132,25 +141,54 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             let output = try await scripts.run(source: source)
             guard output == Output.found else {
                 if let key { await cache.forget(key) }
-                return await activateApp(bundle)
+                return await fallback(output ?? "no-output")
             }
         } catch let error as AppleScriptError where error.isPermissionDenied {
             context.log.notice("Ghostty refused Apple Events (\(error.number))")
             _ = await activateApp(bundle)
+            Self.logOutcome(context, script: "denied", level: nil, activation: "requested")
             throw .permissionRequired(.automation(bundleID: Self.bundleID))
         } catch {
             context.log.error("Ghostty focus script failed: \(String(describing: error), privacy: .public)")
             if let key { await cache.forget(key) }
-            return await activateApp(bundle)
+            return await fallback("script-failed")
         }
         if exact, let key { await cache.store(target.id, for: key) }
-        _ = await activateApp(bundle)  // safety net: the script may not raise the app
-        return exact ? .exact : .appOnly
+        // The script selected the tab and raised the window: one cooperative activation after it, without
+        // `raiseAllWindows`, so the app comes forward without reordering that window.
+        _ = await activateApp(bundle, options: [.cooperative])
+        let result: FocusResult = exact ? .exact : .appOnly
+        Self.logOutcome(context, script: Output.found, level: result, activation: "requested")
+        return result
     }
 
-    private func activateApp(_ bundle: String) async -> FocusResult {
+    /// Activation runs after the script finished. The default is the app-level fallback (all windows, cooperative).
+    private func activateApp(
+        _ bundle: String, options: AppActivationOptions = [.cooperative, .raiseAllWindows]
+    ) async -> FocusResult {
         let ids = bundle == Self.bundleID ? bundleIDs : [bundle] + bundleIDs
-        return await activator.activate(bundleIDs: ids) ? .appOnly : .failed(reason: "Ghostty is not available")
+        let activated = await activator.activate(bundleIDs: ids, options: options)
+        return activated ? .appOnly : .failed(reason: "Ghostty is not available")
+    }
+
+    /// One diagnostic line per focus attempt: no path, no id, only the script outcome, the level and whether the
+    /// app activation was requested (`log stream --predicate 'category == "ghostty" OR category == "agents.sessions"'`).
+    private static func logOutcome(
+        _ context: any AdapterContext, script: String, level: FocusResult?, activation: String
+    ) {
+        let category: String =
+            switch level {
+            case .exact: "exact"
+            case .appOnly: "appOnly"
+            case .failed: "failed"
+            case nil: "permission"
+            }
+        let (script, activation) = (script as String, activation as String)
+        context.log.notice(
+            """
+            ghostty focus: script=\(script, privacy: .public) level=\(category, privacy: .public) \
+            activation=\(activation, privacy: .public)
+            """)
     }
 
     // MARK: Scripts
