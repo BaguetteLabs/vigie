@@ -86,7 +86,7 @@ extension NotesModule {
     func preparePanelSession() {
         guard panelSession == nil, case .ready = keyState, let store else { return }
         panelSession = NotesPanelSession(
-            store: store, now: now(), isSynced: folder.map(isUbiquitous) ?? false, sleep: panelSleep)
+            store: store, isSynced: folder.map(isUbiquitous) ?? false, sleep: panelSleep)
     }
 
     /// Esc: save now; the host closes the panel next.

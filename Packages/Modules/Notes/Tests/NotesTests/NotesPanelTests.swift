@@ -28,6 +28,19 @@ final class ManualSleeper: @unchecked Sendable {
     }
 }
 
+/// A clock that moves one second per reading.
+final class Ticks: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    func next() -> Int {
+        lock.withLock {
+            count += 1
+            return count
+        }
+    }
+}
+
 /// Story 15.3: the floating notes panel.
 @MainActor @Suite struct NotesPanelTests {
     let temp = TempNotes()
@@ -42,7 +55,8 @@ final class ManualSleeper: @unchecked Sendable {
     }
 
     func start(
-        ready: Bool = true, settings: [String: any SettingValue] = [:], ubiquitous: Bool = false
+        ready: Bool = true, settings: [String: any SettingValue] = [:], ubiquitous: Bool = false,
+        storeClock: (@Sendable () -> Date)? = nil
     ) async throws -> (NotesModule, FakeModuleContext) {
         try temp.create()
         let storage = FakeStorage()
@@ -54,7 +68,8 @@ final class ManualSleeper: @unchecked Sendable {
         let module = NotesModule(
             makeStore: { folder, key, _ in
                 NoteStore(
-                    folder: folder, key: key, io: NoteFileIO(deletion: .remove), watcher: nil, now: { opened })
+                    folder: folder, key: key, io: NoteFileIO(deletion: .remove), watcher: nil,
+                    now: storeClock ?? { opened })
             },
             isUbiquitous: { _ in ubiquitous },
             now: { opened },
@@ -180,7 +195,7 @@ final class ManualSleeper: @unchecked Sendable {
 
     // MARK: Which note
 
-    @Test func aRecentEmptyNoteIsReusedAndDeletedWhenStillEmpty() async throws {
+    @Test func aBlankNoteReopensAndIsDeletedWhenStillBlank() async throws {
         let (module, context) = try await start()
         let store = try #require(module.store)
         let empty = try await store.create(body: "")
@@ -194,27 +209,73 @@ final class ManualSleeper: @unchecked Sendable {
         await module.stop()
     }
 
-    @Test func theReuseRule() {
+    @Test func theNoteToOpenIsTheMostRecentlyEdited() {
         let now = opened
-        let empty = Note(body: "", created: now.addingTimeInterval(-60), modified: now.addingTimeInterval(-60))
-        let old = Note(body: " ", created: now.addingTimeInterval(-121), modified: now)
-        let full = Note(body: "text", created: now.addingTimeInterval(-10), modified: now)
-        #expect(NotesPanelSession.reusableNote(in: [empty], now: now) == empty)
-        #expect(NotesPanelSession.reusableNote(in: [old], now: now) == nil)
-        // Only the most recently created note counts: a newer note with text means a new note.
-        #expect(NotesPanelSession.reusableNote(in: [empty, full], now: now) == nil)
-        #expect(NotesPanelSession.reusableNote(in: [], now: now) == nil)
+        func note(_ body: String, created: TimeInterval, modified: TimeInterval) -> Note {
+            Note(body: body, created: now.addingTimeInterval(created), modified: now.addingTimeInterval(modified))
+        }
+        let oldCreatedEditedLast = note("a", created: -1000, modified: -10)
+        let newCreatedEditedFirst = note("b", created: -100, modified: -500)
+        let middle = note("c", created: -500, modified: -200)
+        #expect(
+            NotesPanelSession.noteToOpen(in: [newCreatedEditedFirst, oldCreatedEditedLast, middle])
+                == oldCreatedEditedLast)
+        #expect(NotesPanelSession.noteToOpen(in: [middle]) == middle)
+        // Same modification time: the more recently created one.
+        let tieOld = note("d", created: -900, modified: -50)
+        let tieNew = note("e", created: -800, modified: -50)
+        #expect(NotesPanelSession.noteToOpen(in: [tieOld, tieNew]) == tieNew)
+        // No notes: a new note.
+        #expect(NotesPanelSession.noteToOpen(in: []) == nil)
     }
 
-    @Test func aRecentNoteWithTextGivesANewNote() async throws {
-        let (module, _) = try await start()
-        try await module.store?.create(body: "keep me")
+    @Test func thePanelReopensTheLastEditedNoteWithItsText() async throws {
+        let ticks = Ticks()
+        let opened = opened
+        let (module, _) = try await start(storeClock: { opened.addingTimeInterval(Double(ticks.next())) })
+        let store = try #require(module.store)
+        let first = try await store.create(body: "first note")
+        _ = try await store.create(body: "second note")
+        try await store.update(first.id, body: "first note, edited")
         module.togglePanel(focus: intent())
         let session = try #require(module.panelSession)
+        #expect(session.noteID == first.id)
+        #expect(session.draft == "first note, edited")
+        #expect(session.lastEdited == store.note(first.id)?.modified)
+        await module.stop()
+    }
+
+    @Test func withoutNotesThePanelStartsANewOne() async throws {
+        let (module, _) = try await start()
+        module.togglePanel(focus: intent())
+        let session = try #require(module.panelSession)
+        #expect(!session.reusedNote)
         #expect(session.noteID == nil)
         #expect(session.draft.isEmpty)
         await module.stop()
-        #expect(module.store == nil)
+    }
+
+    @Test func startNewNoteSavesTheCurrentNoteAndBeginsAnEmptyOne() async throws {
+        let (module, _) = try await start()
+        let store = try #require(module.store)
+        let existing = try await store.create(body: "keep me")
+        module.togglePanel(focus: intent())
+        let session = try #require(module.panelSession)
+        #expect(session.noteID == existing.id)
+        session.draft = "keep me, changed"
+        await session.startNewNote()
+        #expect(session.noteID == nil)
+        #expect(session.draft.isEmpty)
+        #expect(store.note(existing.id)?.body == "keep me, changed")
+        session.draft = "brand new"
+        await session.save()
+        #expect(store.notes.count == 2)
+        // A blank draft is already a new note: nothing changes.
+        session.draft = ""
+        let before = session.noteID
+        await session.startNewNote()
+        #expect(session.noteID == before)
+        await module.stop()
     }
 
     // MARK: Autosave
@@ -244,7 +305,7 @@ final class ManualSleeper: @unchecked Sendable {
     }
 
     @Test func theTitleFollowsTheFirstLineLive() async throws {
-        let session = NotesPanelSession(store: nil, now: opened, isSynced: false, sleep: { _ in })
+        let session = NotesPanelSession(store: nil, isSynced: false, sleep: { _ in })
         #expect(session.title.isEmpty)
         #expect(NotesPanelText.header(title: session.title) == "NOTES · UNTITLED")
         session.draft = "# Staging DB\nhost"
@@ -267,7 +328,7 @@ final class ManualSleeper: @unchecked Sendable {
         #expect(NotesPanelText.edited(date, locale: Locale(identifier: "en_GB"), timeZone: utc) == "EDITED 14:31")
         for key in [
             "notes.panel.kicker", "notes.panel.separator", "notes.panel.header", "notes.panel.meta",
-            "notes.panel.meta.synced", "notes.panel.edited", "notes.panel.editor",
+            "notes.panel.meta.synced", "notes.panel.edited", "notes.panel.editor", "notes.panel.newNote",
         ] {
             #expect(NotesText.string(key) != key, "missing catalog entry \(key)")
         }
@@ -302,7 +363,7 @@ final class ManualSleeper: @unchecked Sendable {
         let store = NoteStore(folder: temp.folder, key: key, io: NoteFileIO(deletion: .remove), watcher: nil)
         // Never loaded: `notLoaded` blocks writes.
         #expect(!store.canWrite)
-        let session = NotesPanelSession(store: store, now: opened, isSynced: false, sleep: { _ in })
+        let session = NotesPanelSession(store: store, isSynced: false, sleep: { _ in })
         #expect(!session.canWrite)
         session.draft = "text"
         await session.save()
@@ -314,7 +375,7 @@ final class ManualSleeper: @unchecked Sendable {
     // MARK: Privacy
 
     @Test func privacyDotsRenderAndTypingStillEdits() async throws {
-        let session = NotesPanelSession(store: nil, now: opened, isSynced: false, sleep: { _ in })
+        let session = NotesPanelSession(store: nil, isSynced: false, sleep: { _ in })
         session.draft = "Staging DB\n\npassword k7#Qe9"
         let masked = PrivacyLineMask.masked(session.draft)
         #expect(masked == "\(PrivacyMask.text)\n\n\(PrivacyMask.text)")

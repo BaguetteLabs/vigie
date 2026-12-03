@@ -211,6 +211,18 @@
         }
       }
     },
+    "notes.panel.newNote": {
+      "comment": "Floating panel footer button: save this note and start a new empty one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New note"
+          }
+        }
+      }
+    },
     "notes.panel.separator": {
       "extractionState": "manual",
       "localizations": {

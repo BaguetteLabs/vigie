@@ -70,6 +70,17 @@ struct NotesPanelView: View {
         HStack(spacing: theme.spacing(.glyphGap)) {
             if module.secretCopy != nil, let copy = module.secretCopy {
                 SecretCopyFooter(copy: copy)
+            } else if let session, session.canStartNewNote {
+                Button {
+                    Task { await session.startNewNote() }
+                } label: {
+                    Text(NotesText.resource("notes.panel.newNote"))
+                        .font(theme.font(.kicker))
+                        .tracking(theme.tracking(.kicker))
+                        .textCase(.uppercase)
+                        .foregroundStyle(theme.color(.ink2))
+                }
+                .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
             if let edited = session?.lastEdited {

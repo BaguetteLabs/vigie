@@ -3,11 +3,11 @@ import Observation
 
 /// One opening of the floating notes panel (Story 15.3): the note being written and its autosave.
 ///
-/// - **Which note.** "Jot a note": a new, empty note, unless the most recently created note was created less than
-///   ``reuseWindow`` (2 min) ago and is still empty, which is reused instead of piling up empty notes.
+/// - **Which note.** The most recently edited note (by modification time) opens again, so the panel picks up where
+///   the user left off; a new, empty note starts only when there are no notes, or through ``startNewNote()``.
 /// - **An empty note is never written.** The note file is created on the first save whose body has text; a blank
-///   draft never creates one. A note that is blank when the panel closes (a reused empty note, or one the user
-///   cleared) is deleted (Trash).
+///   draft never creates one. A note that is blank when the panel closes (an empty note found at open, or one the
+///   user cleared) is deleted (Trash).
 /// - **Autosave.** Each edit restarts a ``saveDelay`` (500 ms) debounce; Esc and close save at once. Saves run one
 ///   after the other, so a create is never doubled.
 /// - Nothing is written while the store cannot write (`canWrite == false`): the panel is then read-only.
@@ -15,10 +15,8 @@ import Observation
 public final class NotesPanelSession {
     /// The autosave debounce.
     public nonisolated static let saveDelay: Duration = .milliseconds(500)
-    /// How recent an empty note must be to be reused.
-    public nonisolated static let reuseWindow: TimeInterval = 120
 
-    /// The note written so far; nil until the first save with text (or the reused empty note).
+    /// The note written so far; nil until the first save with text (or the note reopened at open).
     public private(set) var noteID: UUID?
     /// The editor text (Markdown source). Each change schedules a save.
     public var draft: String {
@@ -39,7 +37,7 @@ public final class NotesPanelSession {
     /// `SYNCED · ENCRYPTED · ESC`.
     public let isSynced: Bool
     public private(set) var isClosed = false
-    /// True when the reused note was found at open (tests).
+    /// True when an existing note was reopened at open.
     public let reusedNote: Bool
 
     @ObservationIgnored private weak var store: NoteStore?
@@ -49,16 +47,15 @@ public final class NotesPanelSession {
 
     /// - Parameters:
     ///   - store: the module's store (nil: nothing is written).
-    ///   - now: the open time, for the reuse rule.
     ///   - sleep: the debounce wait (tests drive it).
     public init(
-        store: NoteStore?, now: Date, isSynced: Bool,
+        store: NoteStore?, isSynced: Bool,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.store = store
         self.isSynced = isSynced
         self.sleep = sleep
-        if let store, let note = Self.reusableNote(in: store.notes, now: now) {
+        if let store, let note = Self.noteToOpen(in: store.notes) {
             noteID = note.id
             draft = note.body
             lastEdited = note.modified
@@ -81,12 +78,10 @@ public final class NotesPanelSession {
     /// False while the store refuses writes (or there is none): the editor is read-only.
     public var canWrite: Bool { store?.canWrite ?? false }
 
-    /// The most recently created note when it is blank and was created less than ``reuseWindow`` before `now`.
-    static func reusableNote(in notes: [Note], now: Date) -> Note? {
-        guard let latest = notes.max(by: { $0.created < $1.created }) else { return nil }
-        let age = now.timeIntervalSince(latest.created)
-        guard age >= 0, age < reuseWindow, isBlank(latest.body) else { return nil }
-        return latest
+    /// The note the panel opens on: the most recently edited one (by modification time; the creation time breaks
+    /// a tie); nil when there are no notes, which means a new note.
+    static func noteToOpen(in notes: [Note]) -> Note? {
+        notes.max { ($0.modified, $0.created) < ($1.modified, $1.created) }
     }
 
     static func isBlank(_ body: String) -> Bool {
@@ -120,6 +115,20 @@ public final class NotesPanelSession {
         }
         lastSave = task
         await task.value
+    }
+
+    /// False while the draft is blank (it is already a new note) or the store cannot write.
+    public var canStartNewNote: Bool { canWrite && !Self.isBlank(draft) }
+
+    /// The explicit new-note action: saves the note being written, then starts an empty one.
+    public func startNewNote() async {
+        guard canStartNewNote else { return }
+        await save()
+        noteID = nil
+        lastEdited = nil
+        draft = ""
+        debounce?.cancel()
+        debounce = nil
     }
 
     /// The panel closed: saves the draft, then deletes the note if it is blank. Later edits are ignored.

@@ -266,7 +266,7 @@ import VigieUI
     }
 
     @Test func thePanelSessionTracksItsDraftSecrets() async throws {
-        let session = NotesPanelSession(store: nil, now: opened, isSynced: false)
+        let session = NotesPanelSession(store: nil, isSynced: false)
         #expect(session.secretDocument.count == 0)
         session.draft = "T\n||s1|| ```x```"
         #expect(session.secretDocument.count == 1)

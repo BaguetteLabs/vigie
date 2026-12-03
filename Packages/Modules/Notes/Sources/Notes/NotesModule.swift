@@ -186,7 +186,7 @@ public final class NotesModule: NotchModule {
     ///   - openSettings: opens a Settings pane by id (the tab's `Open settings`).
     ///   - makeStore: builds the note store for a folder and key (tests inject fakes); nil = ``defaultStore``.
     ///   - isUbiquitous: whether the notes folder is in iCloud Drive (`FileManager.isUbiquitousItem(at:)`).
-    ///   - now: the clock of the panel's reuse rule.
+    ///   - now: the clock of the copied-secret countdown.
     ///   - panelSleep: the panel's autosave wait (tests drive it).
     ///   - clipboardSleep: the wait before the copied-secret footer goes away (tests drive it).
     public init(
