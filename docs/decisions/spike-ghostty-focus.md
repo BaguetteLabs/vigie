@@ -16,6 +16,12 @@ Level of focus for Story 5.5: **exact terminal (split, tab and window)**, reache
 - **Permission:** Automation (Apple Events) for `com.mitchellh.ghostty`. No Accessibility, no Screen Recording. Vigie already carries `com.apple.security.automation.apple-events` and `NSAppleEventsUsageDescription` (Story 6.1), so this adds nothing to the entitlements.
 - **Confidence:** high on the API surface (read from the shipped sdef), medium on behavior until the live check below is done. The Mac running the spike was not inside Ghostty and Ghostty was not running, so no `osascript` call was made (see "What could not be verified").
 
+## Live test 2026-12-03: `focus` does not select the tab
+
+Romain tested Story 5.5 against a running Ghostty. `focus terminal id "<id>"` focuses the right pane, but when the terminal sits in another tab of the same window, the window stays on the current tab. The sdef only says `focus` brings the window to the front; it says nothing about selecting a tab. The sdef also has no tab-of-terminal relation, so the adapter now walks `tabs of window`, then `terminals of tab`.
+
+Sequence now used for exact focus (and for the cached terminal id path, which uses the same script): find the tab that holds the terminal id, then `select tab`, `activate window`, `focus terminal id`, in that order; the script returns `found`, or `notfound` when the terminal is gone. The window-level fallback (ambiguous directory) selects the frontmost match's tab, then activates its window. The listing rows are `terminal id<TAB>window id<TAB>tab id<TAB>working directory`. Not re-tested live after the change; `decisionConfirmed` stays false until `MANUAL-TEST.md` passes.
+
 ## Evidence
 
 ### AppleScript / Apple Events (supported, on by default)
