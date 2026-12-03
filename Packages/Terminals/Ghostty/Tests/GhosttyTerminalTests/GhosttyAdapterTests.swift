@@ -64,9 +64,24 @@ func makeContext() -> AdapterContextBox {
         http: NoHTTP(), log: Logger(subsystem: "fr.baguettelabs.vigie.tests", category: "ghostty"))
 }
 
-/// A listing: header with the front window id, then `terminal<TAB>window<TAB>directory` rows.
+/// A listing: header with the front window id, then `terminal<TAB>window<TAB>tab<TAB>directory` rows. The tab id
+/// is `<window>-tab` unless the row names it.
 func listing(front: String = "w1", _ rows: [(String, String, String)]) -> String {
-    (["ok\t\(front)"] + rows.map { "\($0.0)\t\($0.1)\t\($0.2)" }).joined(separator: "\n")
+    listing(front: front, tabbed: rows.map { ($0.0, $0.1, "\($0.1)-tab", $0.2) })
+}
+
+func listing(front: String = "w1", tabbed rows: [(String, String, String, String)]) -> String {
+    (["ok\t\(front)"] + rows.map { "\($0.0)\t\($0.1)\t\($0.2)\t\($0.3)" }).joined(separator: "\n")
+}
+
+/// True when `needles` occur in `text` in this order.
+func occurInOrder(_ text: String, _ needles: [String]) -> Bool {
+    var rest = text[...]
+    for needle in needles {
+        guard let found = rest.range(of: needle) else { return false }
+        rest = rest[found.upperBound...]
+    }
+    return true
 }
 
 func locator(cwd: String = "/Users/me/app", tty: String? = nil) -> TerminalLocator {
@@ -183,7 +198,47 @@ let denied = AppleScriptError(number: -1743, message: "Not authorized")
         #expect(actions.count == 1)
         #expect(actions.first?.contains("activate window") == true)
         #expect(actions.first?.contains("\"w2\"") == true)
+        #expect(actions.first?.contains("\"w2-tab\"") == true)
         #expect(actions.first?.contains("focus terminal") == false)
+        // The frontmost match's tab is selected before its window is activated.
+        #expect(occurInOrder(actions.first ?? "", ["select tab", "activate window"]))
+    }
+
+    @Test func terminalInANonSelectedTabSelectsTheTabBeforeRaisingTheWindowAndFocusing() async {
+        let scripts = FakeScripts(
+            listing: .success(
+                listing(tabbed: [("t1", "w1", "tab1", "/Users/me/other"), ("t2", "w1", "tab2", "/Users/me/app")])))
+        let adapter = GhosttyAdapter(scripts: scripts, activator: FakeActivator())
+
+        #expect(await adapter.focus(locator(), context: makeContext()) == .exact)
+        let source = await scripts.actions.first ?? ""
+        #expect(occurInOrder(source, ["select tab", "activate window", "focus terminal id \"t2\""]))
+        #expect(source.contains("tabs of"))
+        #expect(source.contains("notfound"))
+    }
+
+    @Test func cachedIDPathAlsoSelectsTheTab() async {
+        let scripts = FakeScripts(
+            listing: .success(listing(tabbed: [("t2", "w2", "tab5", "/Users/me/app")])))
+        let adapter = GhosttyAdapter(scripts: scripts, activator: FakeActivator())
+        let located = locator(tty: "/dev/ttys004")
+        #expect(await adapter.focus(located, context: makeContext()) == .exact)
+        await scripts.setListing(.success(listing(tabbed: [("t2", "w2", "tab6", "/Users/me/elsewhere")])))
+        #expect(await adapter.focus(located, context: makeContext()) == .exact)
+        let actions = await scripts.actions
+        #expect(actions.count == 2)
+        for action in actions {
+            #expect(occurInOrder(action, ["select tab", "activate window", "focus terminal id \"t2\""]))
+        }
+    }
+
+    @Test func terminalGoneBeforeTheFocusScriptActivatesTheApp() async {
+        let scripts = FakeScripts(
+            listing: .success(listing([("t2", "w2", "/Users/me/app")])), action: .success("notfound"))
+        let activator = FakeActivator()
+        let adapter = GhosttyAdapter(scripts: scripts, activator: activator)
+        #expect((try? await adapter.attemptFocus(locator(), context: makeContext())) == .appOnly)
+        #expect(await activator.calls == [["com.mitchellh.ghostty"]])
     }
 
     @Test func ambiguousCwdWithoutFrontMatchUsesTheFirst() async {
@@ -267,9 +322,11 @@ let denied = AppleScriptError(number: -1743, message: "Not authorized")
     }
 
     @Test func parseListingReadsRowsAndRejectsOtherText() {
-        let parsed = GhosttyAdapter.parseListing("ok\tw1\nt1\tw1\t/a b\nbad line\nt2\tw2\t/c")
+        let parsed = GhosttyAdapter.parseListing("ok\tw1\nt1\tw1\ttabA\t/a b\nbad line\nt2\tw2\ttabB\t/c")
         #expect(parsed?.frontWindow == "w1")
         #expect(parsed?.terminals.map(\.id) == ["t1", "t2"])
+        #expect(parsed?.terminals.map(\.windowID) == ["w1", "w2"])
+        #expect(parsed?.terminals.map(\.tabID) == ["tabA", "tabB"])
         #expect(parsed?.terminals.first?.workingDirectory == "/a b")
         #expect(GhosttyAdapter.parseListing("nope") == nil)
     }

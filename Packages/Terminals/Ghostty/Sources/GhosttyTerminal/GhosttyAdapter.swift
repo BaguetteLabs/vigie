@@ -70,12 +70,14 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
         static let ok = "ok"
         static let notRunning = "notrunning"
         static let found = "found"
+        static let notFound = "notfound"
     }
 
     /// One Ghostty terminal (split pane) from the listing script.
     struct Terminal: Equatable {
         let id: String
         let windowID: String
+        let tabID: String
         let workingDirectory: String
     }
 
@@ -126,9 +128,12 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             let source =
                 exact
                 ? Self.focusScript(bundleID: bundle, terminalID: target.id)
-                : Self.windowScript(bundleID: bundle, windowID: target.windowID)
+                : Self.windowScript(bundleID: bundle, windowID: target.windowID, tabID: target.tabID)
             let output = try await scripts.run(source: source)
-            guard output == Output.found else { return await activateApp(bundle) }
+            guard output == Output.found else {
+                if let key { await cache.forget(key) }
+                return await activateApp(bundle)
+            }
         } catch let error as AppleScriptError where error.isPermissionDenied {
             context.log.notice("Ghostty refused Apple Events (\(error.number))")
             _ = await activateApp(bundle)
@@ -150,8 +155,10 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
 
     // MARK: Scripts
 
-    /// Lists every terminal: `ok<TAB>front window id`, then one `terminal id<TAB>window id<TAB>working directory`
-    /// line each. Returns `notrunning` without sending an Apple Event when Ghostty is closed (never launches it).
+    /// Lists every terminal: `ok<TAB>front window id`, then one `terminal id<TAB>window id<TAB>tab id<TAB>working
+    /// directory` line each. The dictionary has no tab-of-terminal relation, so it walks the tabs of each window,
+    /// then the terminals of each tab. Returns `notrunning` without sending an Apple Event when Ghostty is closed
+    /// (never launches it).
     static func listScript(bundleID: String) -> String {
         """
         if application id "\(bundleID)" is not running then return "\(Output.notRunning)"
@@ -163,8 +170,11 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             set out to "\(Output.ok)" & tab & frontID
             repeat with w in windows
                 set wid to id of w
-                repeat with t in terminals of w
-                    set out to out & linefeed & (id of t) & tab & wid & tab & (working directory of t)
+                repeat with tb in tabs of w
+                    set tid to id of tb
+                    repeat with t in terminals of tb
+                        set out to out & linefeed & (id of t) & tab & wid & tab & tid & tab & (working directory of t)
+                    end repeat
                 end repeat
             end repeat
             return out
@@ -172,22 +182,41 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
         """
     }
 
+    /// Exact focus. `focus` alone focuses the pane but leaves its window on another tab (live test 2026-12-03), so
+    /// it finds the tab holding the terminal, selects it, raises its window, then focuses the pane, in that order.
+    /// Returns `notfound` when the terminal is gone. (Loop variables differ from the listing's: tests tell the two
+    /// scripts apart by `repeat with w in windows`.)
     static func focusScript(bundleID: String, terminalID: String) -> String {
-        """
-        tell application id "\(bundleID)"
-            focus terminal id \(AppleScriptText.literal(terminalID))
-            return "\(Output.found)"
-        end tell
-        """
+        let literal = AppleScriptText.literal(terminalID)
+        return """
+            tell application id "\(bundleID)"
+                repeat with aWindow in windows
+                    repeat with aTab in tabs of aWindow
+                        if (count of (terminals of aTab whose id is \(literal))) > 0 then
+                            select tab aTab
+                            activate window aWindow
+                            focus terminal id \(literal)
+                            return "\(Output.found)"
+                        end if
+                    end repeat
+                end repeat
+                return "\(Output.notFound)"
+            end tell
+            """
     }
 
-    static func windowScript(bundleID: String, windowID: String) -> String {
-        """
-        tell application id "\(bundleID)"
-            activate window (first window whose id is \(AppleScriptText.literal(windowID)))
-            return "\(Output.found)"
-        end tell
-        """
+    /// Window-level focus (ambiguous directory): selects the match's tab, then raises its window.
+    static func windowScript(bundleID: String, windowID: String, tabID: String) -> String {
+        let window = AppleScriptText.literal(windowID)
+        let tab = AppleScriptText.literal(tabID)
+        return """
+            tell application id "\(bundleID)"
+                set theWindow to first window whose id is \(window)
+                select tab (first tab of theWindow whose id is \(tab))
+                activate window theWindow
+                return "\(Output.found)"
+            end tell
+            """
     }
 
     static func parseListing(_ text: String) -> (frontWindow: String, terminals: [Terminal])? {
@@ -197,9 +226,9 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
         guard head.first.map(String.init) == Output.ok else { return nil }
         let front = head.count > 1 ? String(head[1]) : ""
         let terminals = lines.dropFirst().compactMap { line -> Terminal? in
-            let parts = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
-            guard parts.count == 3, !parts[0].isEmpty else { return nil }
-            return Terminal(id: parts[0], windowID: parts[1], workingDirectory: parts[2])
+            let parts = line.split(separator: "\t", maxSplits: 3, omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 4, !parts[0].isEmpty else { return nil }
+            return Terminal(id: parts[0], windowID: parts[1], tabID: parts[2], workingDirectory: parts[3])
         }
         return (front, terminals)
     }
