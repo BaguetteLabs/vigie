@@ -7,8 +7,14 @@ import VigieUI
 struct SettingsRootView: View {
     let controller: SettingsController
 
+    private var columnVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: { controller.sidebar.columnVisibility },
+            set: { controller.sidebar.columnVisibility = $0 })
+    }
+
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: columnVisibility) {
             SettingsSidebar(controller: controller)
                 .navigationSplitViewColumnWidth(
                     min: SettingsWindowMetrics.sidebarMinWidth, ideal: SettingsWindowMetrics.sidebarWidth)

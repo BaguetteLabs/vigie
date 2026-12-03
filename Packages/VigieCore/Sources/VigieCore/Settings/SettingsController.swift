@@ -29,6 +29,8 @@ public struct PermissionPrompt: Equatable, Sendable {
 public final class SettingsController {
     /// Sidebar entries: the core panes, then one per module (pane id = module id).
     public private(set) var panes: [SettingsPane]
+    /// Whether the sidebar column is shown (toggled by the titlebar button).
+    var sidebar = SettingsSidebarState()
     /// The pane shown in the detail column.
     public var selectedPaneID: String = "general"
     /// Real login-item state, re-read on window activation and after a change.
@@ -167,6 +169,9 @@ public final class SettingsController {
         window?.performClose(nil)
     }
 
+    /// Shows or hides the sidebar.
+    func toggleSidebar() { sidebar.toggle() }
+
     public var isOpen: Bool { window?.isVisible ?? false }
 
     private func makeWindow() -> NSWindow {
@@ -183,6 +188,12 @@ public final class SettingsController {
         let hosting = NSHostingController(rootView: root)
         hosting.sizingOptions = []
         window.contentViewController = hosting
+        // The sidebar toggle lives in a leading titlebar accessory: it stays right of the traffic lights whether
+        // the sidebar is shown or hidden (a toolbar item moved with the sidebar column).
+        let accessory = NSTitlebarAccessoryViewController()
+        accessory.layoutAttribute = .leading
+        accessory.view = NSHostingView(rootView: SettingsSidebarToggleButton(controller: self))
+        window.addTitlebarAccessoryViewController(accessory)
         window.setContentSize(SettingsWindowMetrics.size)
         window.center()
         let observer = SettingsWindowObserver { [weak self] in

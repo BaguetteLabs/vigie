@@ -1909,6 +1909,18 @@
         }
       }
     },
+    "settings.sidebar.toggle": {
+      "comment": "Help and accessibility label of the Settings window's button that shows or hides the sidebar.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or Hide Sidebar"
+          }
+        }
+      }
+    },
     "settings.window.title": {
       "comment": "Title of the Settings window.",
       "extractionState": "manual",
