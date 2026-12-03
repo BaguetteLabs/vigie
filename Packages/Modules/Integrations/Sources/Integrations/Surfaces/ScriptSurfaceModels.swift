@@ -6,16 +6,20 @@ import VigieUI
 public struct ScriptSurfaceSnapshot: Equatable, Sendable {
     public var frontMatter: ScriptFrontMatter
     public var local: ScriptLocalState
+    /// Enabled on this Mac (`[scripts.enabled]`): a disabled script contributes nothing to the closed notch.
+    public var isEnabled: Bool
     /// Nil while the runner does not run the script (not confirmed, disabled, or stopped).
     public var run: ScriptRunState?
     /// A newer version waits for review (Story 12.10): `UPDATE AVAILABLE` on the card and the page hero.
     public var updateAvailable: Bool
 
     public init(
-        frontMatter: ScriptFrontMatter, local: ScriptLocalState, run: ScriptRunState?, updateAvailable: Bool = false
+        frontMatter: ScriptFrontMatter, local: ScriptLocalState, run: ScriptRunState?, updateAvailable: Bool = false,
+        isEnabled: Bool = true
     ) {
         self.frontMatter = frontMatter
         self.local = local
+        self.isEnabled = isEnabled
         self.run = run
         self.updateAvailable = updateAvailable
     }
@@ -35,11 +39,13 @@ public enum ScriptSurfaces {
 
     // MARK: Arbitration state (SPEC §5.1, §9.3)
 
+    /// - Disabled on this Mac: `hidden` (nothing on the lane, no placeholder).
     /// - Awaiting confirmation: `ambient` (the surfaces show `NOT CONFIRMED`); declined: `hidden`.
     /// - Not run yet: `ambient` (`WAITING · FIRST RUN`).
     /// - Latest run good: the output's `state` (default `ambient`; `hidden` takes the script off the lane).
     /// - Latest run failed: the last good output's `state`, at least `ambient`, so the failure badge shows.
     public static func state(_ snapshot: ScriptSurfaceSnapshot) -> ModuleState {
+        guard snapshot.isEnabled else { return .hidden }
         switch snapshot.local {
         case .declined: return .hidden
         case .awaitingConfirmation: return .ambient

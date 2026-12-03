@@ -8,6 +8,8 @@ import VigieUI
 struct ScriptModuleSource {
     /// The script's state on this Mac (``IntegrationsModule/localState(for:)``).
     var localState: @MainActor (ScriptModuleDefinition) -> ScriptLocalState
+    /// Whether the script is enabled on this Mac (``IntegrationsModule/scripts``, observed); default true.
+    var isEnabled: @MainActor (ScriptModuleDefinition) -> Bool = { _ in true }
     /// The runner's state of the script, by file name; nil while it does not run.
     var runState: @MainActor (String) -> ScriptRunState?
     /// Performs an output's action for the script (by file name).
@@ -63,7 +65,7 @@ public final class ScriptModule: NotchModule {
     public var snapshot: ScriptSurfaceSnapshot {
         ScriptSurfaceSnapshot(
             frontMatter: frontMatter, local: source.localState(definition), run: source.runState(scriptID),
-            updateAvailable: source.updateAvailable(definition))
+            updateAvailable: source.updateAvailable(definition), isEnabled: source.isEnabled(definition))
     }
 
     /// Arbitration state (``ScriptSurfaces/state(_:)``), derived from observed state.
@@ -82,7 +84,7 @@ public final class ScriptModule: NotchModule {
     }
 
     public func leftWingItems() -> [LeftWingItem] {
-        guard surfaces.contains(.side) else { return [] }
+        guard surfaces.contains(.side), source.isEnabled(definition) else { return [] }
         let model = ScriptSurfaces.sideItem(snapshot)
         return [
             LeftWingItem(id: Self.sideItemID, priority: priority) { _ in AnyView(ScriptSideItem(model: model)) }

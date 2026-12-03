@@ -272,19 +272,46 @@ func goodRecord(_ output: ScriptOutput, at date: Date) -> ScriptRunRecord {
 
     static func module(
         _ fm: ScriptFrontMatter, local: ScriptLocalState = .confirmed, run: ScriptRunState? = nil,
+        isEnabled: @escaping @MainActor (ScriptModuleDefinition) -> Bool = { _ in true },
         performed: Box<[(ScriptAction, String)]> = Box([]), reviewed: Box<[String]> = Box([])
     ) -> ScriptModule {
         let definition = runnerDefinition(surfaceScript(id: fm.id.rawValue), name: "site.md")
         return ScriptModule(
             definition: definition, frontMatter: fm,
             source: ScriptModuleSource(
-                localState: { _ in local }, runState: { _ in run },
+                localState: { _ in local }, isEnabled: isEnabled, runState: { _ in run },
                 perform: { performed.value.append(($0, $1)) }, review: { reviewed.value.append($0.id) }))
     }
 
     final class Box<Value> {
         var value: Value
         init(_ value: Value) { self.value = value }
+    }
+
+    @Test func aDisabledScriptContributesNothingToTheWings() {
+        let fm = frontMatter()
+        for run in [nil, ScriptRunState(), ScriptRunState(phase: .ok(output(state: .alert), at: Self.t0))] {
+            let snapshot = ScriptSurfaceSnapshot(frontMatter: fm, local: .confirmed, run: run, isEnabled: false)
+            #expect(ScriptSurfaces.state(snapshot) == .hidden)
+        }
+        let module = Self.module(fm, isEnabled: { _ in false })
+        #expect(module.state == .hidden)
+        #expect(module.leftWingItems().isEmpty, "no item, no placeholder")
+        #expect(Self.module(fm).leftWingItems().count == 1, "enabled and waiting: the item shows")
+        #expect(Self.module(fm).state == .ambient)
+    }
+
+    @Test func enablingAtRuntimeUpdatesTheContribution() {
+        let enabled = Box(false)
+        let module = Self.module(frontMatter(), isEnabled: { _ in enabled.value })
+        #expect(module.leftWingItems().isEmpty)
+        #expect(module.state == .hidden)
+        enabled.value = true
+        #expect(module.leftWingItems().count == 1)
+        #expect(module.state == .ambient)
+        enabled.value = false
+        #expect(module.leftWingItems().isEmpty)
+        #expect(module.state == .hidden)
     }
 
     @Test func surfacesFollowTheFrontMatter() {

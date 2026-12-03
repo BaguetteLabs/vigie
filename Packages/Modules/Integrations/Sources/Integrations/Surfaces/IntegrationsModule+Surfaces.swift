@@ -70,6 +70,9 @@ extension IntegrationsModule {
     private func scriptModuleSource() -> ScriptModuleSource {
         ScriptModuleSource(
             localState: { [weak self] definition in self?.localState(for: definition) ?? .awaitingConfirmation },
+            isEnabled: { [weak self] definition in
+                self?.scripts.first { $0.id == definition.id }?.enabled ?? definition.enabled
+            },
             runState: { [weak self] id in self?.runner?.states[id] },
             perform: { [weak self] action, id in self?.perform(action, scriptID: id) },
             review: { [weak self] definition in self?.openConfirmation(for: definition) },
