@@ -230,14 +230,14 @@ public final class AlertCenter {
 
     // MARK: Lifecycle
 
-    /// Ends the alert: cancels its reminder and retracts its peek. Unknown or already resolved ids are ignored.
+    /// Ends the alert: cancels its reminder and drops its queued peek; a visible peek finishes its dwell. Unknown or already resolved ids are ignored.
     public func resolve(_ id: UUID) {
         guard let index = active.firstIndex(where: { $0.id == id }) else { return }
         let alert = active.remove(at: index)
         focusSuppressed.removeAll { $0 == id }
         reminders.removeValue(forKey: id)?.cancel()
         if let token = peekTokens.removeValue(forKey: id) {
-            sinks.peek.retract(token)
+            sinks.peek.alertResolved(token)
         }
         record(alert, .resolved, at: now())
     }

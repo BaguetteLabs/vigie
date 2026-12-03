@@ -34,6 +34,8 @@ public final class PeekPanel: NSPanel {
         contentView = hosting
     }
 
+    var hostingView: PeekHostingView? { contentView as? PeekHostingView }
+
     public override var canBecomeKey: Bool { false }
     public override var canBecomeMain: Bool { false }
 
@@ -43,9 +45,44 @@ public final class PeekPanel: NSPanel {
     }
 }
 
-/// Accepts the first click (on an action) without activating the app.
+/// Accepts the first click (on an action) without activating the app, and reports the pointer entering and
+/// leaving the peek itself (not its shadow margin). SwiftUI's `onHover` is unreliable in a non-activating panel
+/// of an inactive app, so the dwell pause reads an `.activeAlways` tracking area instead.
 final class PeekHostingView: NSHostingView<AnyView> {
+    /// The shadow margin around the peek on the sides and below.
+    var shadowMargin: CGFloat = 0 { didSet { updateTrackingAreas() } }
+    var onPointer: ((Bool) -> Void)?
+    private var pointerArea: NSTrackingArea?
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    /// The peek's rectangle in view coordinates: the view minus the margin on the sides and below.
+    var peekRect: NSRect {
+        let bottom = isFlipped ? bounds.maxY - shadowMargin : bounds.minY + shadowMargin
+        let top = isFlipped ? bounds.minY : bounds.maxY
+        return NSRect(
+            x: bounds.minX + shadowMargin, y: min(top, bottom), width: max(0, bounds.width - 2 * shadowMargin),
+            height: max(0, abs(bottom - top)))
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let pointerArea { removeTrackingArea(pointerArea) }
+        let area = NSTrackingArea(
+            rect: peekRect, options: [.mouseEnteredAndExited, .activeAlways], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        pointerArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { onPointer?(true) }
+    override func mouseExited(with event: NSEvent) { onPointer?(false) }
+
+    /// True when the pointer is inside ``peekRect`` now.
+    var containsPointer: Bool {
+        guard let window else { return false }
+        let local = convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        return peekRect.contains(local)
+    }
 }
 
 /// What the panel's root view reads.
@@ -99,11 +136,20 @@ public final class PeekPanelController: PeekPanelDriver {
                 contentRect: frame,
                 rootView: PeekRootView(model: model, themeController: themeController, privacy: privacy))
         self.panel = panel
+        if let hosting = panel.hostingView {
+            hosting.shadowMargin = margin
+            hosting.onPointer = { [weak model] inside in model?.handlers?.hover(inside) }
+        }
         panel.appearance = NSAppearance(named: theme.look == .dark ? .darkAqua : .aqua)
         panel.setFrame(frame, display: true)
         panel.orderFrontRegardless()
         // Grow on the next turn of the run loop, so the band-only frame is drawn first.
         Task { @MainActor [model] in model.isRevealed = true }
+    }
+
+    public var isPointerOverPanel: Bool {
+        guard let panel, panel.isVisible else { return false }
+        return panel.hostingView?.containsPointer ?? false
     }
 
     public func update(dwell: PeekDwellState) {
@@ -139,7 +185,6 @@ struct PeekRootView: View {
                 isRevealed: model.isRevealed,
                 onPrimary: { model.handlers?.primary() },
                 onSecondary: { model.handlers?.secondary() },
-                onHover: { model.handlers?.hover($0) },
                 onTertiary: { model.handlers?.tertiary() }
             )
             .id(model.presentation)

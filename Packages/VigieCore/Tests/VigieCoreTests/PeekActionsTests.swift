@@ -133,7 +133,11 @@ final class PeekActionHarness {
                 TemporaryShortcuts.secondaryName: TemporaryShortcuts.secondarySpec,
             ])
         #expect(h.shortcuts.isActive)
+        // A resolved alert keeps its peek (and its shortcuts) until the dwell ends or the user acts.
         handle.resolve()
+        #expect(h.presenter.visible != nil)
+        #expect(h.shortcuts.isActive)
+        h.presenter.performSecondary()
         #expect(h.presenter.visible == nil)
         #expect(h.backend.bound.isEmpty)
         #expect(!h.shortcuts.isActive)
@@ -176,7 +180,8 @@ final class PeekActionHarness {
         h.others = ["notes.quick": TemporaryShortcuts.primarySpec, "core.expand": try spec("cmd+shift+space")]
         let handle = h.post()
         #expect(h.backend.suspended == ["notes.quick"])
-        handle.resolve()
+        _ = handle
+        h.presenter.performSecondary()
         #expect(h.backend.suspended.isEmpty)
     }
 

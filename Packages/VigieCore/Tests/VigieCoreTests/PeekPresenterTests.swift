@@ -39,6 +39,9 @@ final class RecordingPeekDriver: PeekPanelDriver {
         presented.append(Presentation(content: content, dwell: dwell, anchor: anchor, handlers: handlers))
     }
 
+    var pointerOverPanel = false
+    var isPointerOverPanel: Bool { pointerOverPanel }
+
     func update(dwell: PeekDwellState) { dwellUpdates.append(dwell) }
     func retract() { retractCount += 1 }
 }
@@ -299,7 +302,90 @@ final class PeekHarness {
         _ = notifier
         #expect(h.visibleTitle == "api-refactor")
         center.resolve(handle.id)
+        // The alert resolved (the session moved on): the visible peek still finishes its dwell.
+        #expect(h.visibleTitle == "api-refactor")
+        await h.settle(sleepers: 1)
+        await h.advance(.milliseconds(4900))
+        #expect(h.presenter.visible != nil)
+        await h.advance(.milliseconds(100))
+        #expect(await eventually { h.presenter.visible == nil })
+    }
+
+    @Test func aResolvedAlertKeepsItsVisiblePeekForTheFullDwell() async {
+        let h = PeekHarness()
+        let token = h.presenter.show(PeekHarness.alert())
+        await h.settle(sleepers: 1)
+        await h.advance(.seconds(1))
+        h.presenter.alertResolved(token)
+        #expect(h.presenter.visible != nil)
+        #expect(h.driver.retractCount == 0)
+        await h.advance(.milliseconds(3900))
+        #expect(h.presenter.visible != nil)
+        await h.advance(.milliseconds(100))
+        #expect(await eventually { h.presenter.visible == nil })
+        #expect(h.driver.retractCount == 1)
+    }
+
+    @Test func aResolvedAlertDropsItsQueuedPeek() {
+        let h = PeekHarness()
+        _ = h.presenter.show(PeekHarness.alert(module: "m1", title: "one"))
+        let queued = h.presenter.show(PeekHarness.alert(module: "m2", title: "two"))
+        h.presenter.alertResolved(queued)
+        #expect(h.presenter.queuedAlerts.isEmpty)
+        #expect(h.visibleTitle == "one")
+    }
+
+    @Test func aSecondAlertDoesNotCutTheFirstShort() async {
+        let h = PeekHarness()
+        _ = h.presenter.show(PeekHarness.alert("session.done", severity: .info, title: "first"))
+        await h.settle(sleepers: 1)
+        await h.advance(.seconds(2))
+        _ = h.presenter.show(PeekHarness.alert("session.done", module: "m2", severity: .info, title: "second"))
+        #expect(h.visibleTitle == "first")
+        #expect(h.presenter.queuedAlerts.map(\.event.title) == ["second"])
+        await h.advance(.milliseconds(2900))
+        #expect(h.visibleTitle == "first")
+        await h.advance(.milliseconds(100))
+        #expect(await eventually { h.visibleTitle == "second" })
+    }
+
+    @Test func leavingTheHoverNeverRetractsBeforeTheRemainingDwell() async {
+        let h = PeekHarness()
+        _ = h.presenter.show(PeekHarness.alert())
+        await h.settle(sleepers: 1)
+        await h.advance(.seconds(1))
+        h.presenter.hoverChanged(true)
+        await h.advance(.seconds(60))
+        h.presenter.hoverChanged(false)
+        #expect(h.presenter.visible != nil)
+        #expect(h.driver.retractCount == 0)
+        await h.settle(sleepers: 1)
+        await h.advance(.milliseconds(3900))
+        #expect(h.presenter.visible != nil)
+    }
+
+    @Test func dwellEndWithThePointerOverThePanelPausesInsteadOfRetracting() async {
+        let h = PeekHarness()
+        _ = h.presenter.show(PeekHarness.alert())
+        await h.settle(sleepers: 1)
+        h.driver.pointerOverPanel = true  // the hover event was missed
+        await h.advance(.seconds(5))
+        #expect(await eventually { h.presenter.isHovered })
+        #expect(h.presenter.visible != nil)
+        #expect(h.driver.retractCount == 0)
+        h.driver.pointerOverPanel = false
+        h.presenter.hoverChanged(false)
+        await h.settle(sleepers: 1)
+        await h.advance(.seconds(5))
+        #expect(await eventually { h.presenter.visible == nil })
+    }
+
+    @Test func dismissingByActionStillRetractsAtOnce() {
+        let h = PeekHarness()
+        _ = h.presenter.show(PeekHarness.alert())
+        h.presenter.performSecondary()
         #expect(h.presenter.visible == nil)
+        #expect(h.driver.retractCount == 1)
     }
 }
 

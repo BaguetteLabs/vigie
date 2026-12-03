@@ -33,6 +33,13 @@ public protocol PeekPanelDriver: AnyObject {
     func update(dwell: PeekDwellState)
     /// Retracts the visible panel over `motion.exit`.
     func retract()
+    /// True while the pointer is physically over the visible peek (read from the pointer position, so it holds
+    /// when a hover event was missed).
+    var isPointerOverPanel: Bool { get }
+}
+
+extension PeekPanelDriver {
+    public var isPointerOverPanel: Bool { false }
 }
 
 /// The Notch Host's peek presenter (SPEC §5.2, AD-13, Story 3.2): the ``PeekSink`` given to `AlertCenter`.
@@ -50,6 +57,8 @@ public protocol PeekPanelDriver: AnyObject {
 ///   peek waits in the queue while other modules' peeks may show.
 /// - Each alert peeks once. A second `show` for the same alert id peeks again only when it is the reminder
 ///   replay (`ActiveAlert.isReminder`, set by `AlertCenter.fireReminder`), and only once.
+/// - A visible peek is never retracted because its alert resolved (the session moved on, for example the user
+///   typed in the terminal): it finishes its dwell. A queued peek whose alert resolved is dropped.
 /// - The dwell (`closed.peek_duration`, default 5 s) pauses while the pointer is over the panel and resumes
 ///   when it leaves; when it runs out the peek retracts.
 /// - With `closed.peek = false` (or the module's peek off) `show` returns an inert token and nothing shows;
@@ -205,6 +214,12 @@ public final class PeekPresenter: PeekSink {
         }
     }
 
+    /// The alert behind `token` was resolved: a queued peek is dropped, the visible one finishes its dwell.
+    public func alertResolved(_ token: PeekToken) {
+        guard token != visibleToken else { return }
+        retract(token)
+    }
+
     // MARK: Panel events
 
     /// The pointer entered or left the visible peek: pauses or resumes the dwell.
@@ -357,6 +372,11 @@ public final class PeekPresenter: PeekSink {
             }
             guard let self, self.visibleToken == token else { return }
             self.dwellTask = nil
+            // The pointer is over the peek but its hover event was missed: pause instead of retracting.
+            if !self.isHovered, self.driver.isPointerOverPanel {
+                self.hoverChanged(true)
+                return
+            }
             self.retractVisible()
         }
     }

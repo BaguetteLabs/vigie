@@ -43,8 +43,16 @@ public struct PeekToken: Hashable, Sendable {
     func show(_ alert: ActiveAlert) -> PeekToken
     /// Retracts the peek if it is still visible or queued; otherwise does nothing.
     func retract(_ token: PeekToken)
+    /// The alert behind `token` was resolved by its module. A queued peek is dropped; a visible peek finishes its
+    /// dwell (EXPERIENCE: a peek plays once and retracts after the dwell, never early because the state changed).
+    func alertResolved(_ token: PeekToken)
     /// Where the sink reports what the user did with a peek. `AlertCenter` sets itself here; hold it weakly.
     var events: (any PeekSinkEvents)? { get set }
+}
+
+extension PeekSink {
+    /// Sinks without a dwell retract at once.
+    public func alertResolved(_ token: PeekToken) { retract(token) }
 }
 
 /// What happened to a shown peek, reported by the ``PeekSink`` to `AlertCenter` (Story 3.3).
