@@ -128,6 +128,8 @@ struct NotesPanelEditor: View {
     @Environment(\.vigieTheme) private var theme
     @Bindable var session: NotesPanelSession
     let module: NotesModule
+    /// False when the host view already pads the editor (the Notes tab card).
+    var inset = true
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -153,7 +155,7 @@ struct NotesPanelEditor: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, theme.spacing(.expandedBarPaddingX))
+        .padding(.horizontal, inset ? theme.spacing(.expandedBarPaddingX) : 0)
         .onAppear { focused = true }
         .onChange(of: session.focusRequests) { focused = true }
     }

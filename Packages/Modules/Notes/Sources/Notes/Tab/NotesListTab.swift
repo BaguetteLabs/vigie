@@ -10,22 +10,27 @@ struct NotesListTab: View {
     @Environment(\.vigieTheme) private var theme
     let module: NotesModule
     let notes: [Note]
-    @State private var query = ""
-    @State private var selection: UUID?
+    @State private var model: NotesTabModel
+
+    init(module: NotesModule, notes: [Note]) {
+        self.module = module
+        self.notes = notes
+        _model = State(initialValue: module.makeTabModel())
+    }
 
     var body: some View {
-        let rows = NotesList.rows(notes, query: query)
-        let selected = NotesList.valid(selection, in: rows.map(\.id))
+        let rows = model.rows(notes)
+        let selected = model.selected(in: rows)
         HStack(alignment: .top, spacing: theme.spacing(.gridGap)) {
             VStack(spacing: theme.spacing(.rowGap)) {
-                NotesSearchField(query: $query, count: notes.count)
+                NotesSearchField(query: $model.query, count: notes.count)
                 if rows.isEmpty {
                     Spacer(minLength: 0)
                 } else {
                     ScrollFadeList(showsHint: false) {
                         VStack(spacing: NotesTabMetrics.rowSpacing) {
                             ForEach(rows) { row in
-                                NotesListRowView(row: row, isSelected: row.id == selected) { selection = row.id }
+                                NotesListRowView(row: row, isSelected: row.id == selected) { model.select(row.id) }
                             }
                         }
                     }
@@ -34,7 +39,7 @@ struct NotesListTab: View {
             .frame(width: theme.componentLength("notes-list", "width"))
             .frame(maxHeight: .infinity, alignment: .top)
             if let selected, let note = notes.first(where: { $0.id == selected }) {
-                NotePreviewCard(module: module, note: note)
+                NotePreviewCard(module: module, note: note, model: model, rows: rows)
             } else {
                 WidgetCard {
                     EmptyStateBlock(VigieCopy.noMatch)
@@ -47,10 +52,15 @@ struct NotesListTab: View {
         .focusable()
         .focusEffectDisabled()
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-            guard press.modifiers.isEmpty, !rows.isEmpty else { return .ignored }
-            selection = NotesList.move(selected, by: press.key == .upArrow ? -1 : 1, in: rows.map(\.id))
+            guard press.modifiers.isEmpty, !model.isEditing, !rows.isEmpty else { return .ignored }
+            model.select(NotesList.move(selected, by: press.key == .upArrow ? -1 : 1, in: rows.map(\.id)) ?? rows[0].id)
             return .handled
         }
+        .onKeyPress(.return) {
+            model.press(.enter, rows: rows) ? .handled : .ignored
+        }
+        .onChange(of: selected) { model.reconcile(shown: selected) }
+        .onDisappear { model.leaveEditing() }
     }
 }
 
@@ -161,6 +171,8 @@ struct NotePreviewCard: View {
     @Environment(\.locale) private var locale
     let module: NotesModule
     let note: Note
+    let model: NotesTabModel
+    let rows: [NotesListRow]
     @State private var reveals = SecretRevealState()
 
     var body: some View {
@@ -182,6 +194,15 @@ struct NotePreviewCard: View {
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
+                    if model.canEdit(note.id) {
+                        SecretAction(title: NotesText.resource(editing ? "notes.tab.done" : "notes.tab.edit")) {
+                            if editing {
+                                model.leaveEditing()
+                            } else {
+                                model.startEditing(note.id)
+                            }
+                        }
+                    }
                     Text(verbatim: NotesPanelText.edited(note.modified, locale: locale))
                         .font(theme.font(.kicker))
                         .tracking(theme.tracking(.kicker))
@@ -189,15 +210,13 @@ struct NotePreviewCard: View {
                         .foregroundStyle(theme.color(.ink3))
                         .lineLimit(1)
                 }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: theme.spacing(.actionGap)) {
-                        ForEach(Array(NotePreviewBlock.blocks(of: note.body).enumerated()), id: \.offset) { _, block in
-                            NotePreviewBlockView(block: block, reveals: reveals, module: module)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let session = model.session, editing {
+                    NotesPanelEditor(session: session, module: module, inset: false)
+                        .onKeyPress(.escape) { model.press(.escape, rows: rows) ? .handled : .ignored }
+                        .onExitCommand { _ = model.press(.escape, rows: rows) }
+                } else {
+                    preview
                 }
-                .scrollIndicators(.never)
                 if let copy = module.secretCopy {
                     NotesTabCopyFooter(copy: copy)
                 }
@@ -206,6 +225,23 @@ struct NotePreviewCard: View {
         .id(note.id)
         .onAppear { reveals.update(secrets: NoteSecretDocument(body: note.body).secrets) }
         .onChange(of: note.body) { reveals.update(secrets: NoteSecretDocument(body: note.body).secrets) }
+    }
+
+    private var editing: Bool { model.session?.noteID == note.id }
+
+    /// The rendered note; a click outside the secret chips and cards opens the editor.
+    private var preview: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: theme.spacing(.actionGap)) {
+                ForEach(Array(NotePreviewBlock.blocks(of: note.body).enumerated()), id: \.offset) { _, block in
+                    NotePreviewBlockView(block: block, reveals: reveals, module: module)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { if model.canEdit(note.id) { model.startEditing(note.id) } }
+        }
+        .scrollIndicators(.never)
     }
 }
 

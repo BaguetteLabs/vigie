@@ -80,7 +80,8 @@ enum EditorFocus {
     /// The first editable text view under `view`, depth first.
     @MainActor
     static func editor(in view: NSView) -> NSTextView? {
-        if let text = view as? NSTextView, text.isEditable { return text }
+        // A field editor belongs to a text field (the Notes tab search), not to the note editor.
+        if let text = view as? NSTextView, text.isEditable, !text.isFieldEditor { return text }
         for subview in view.subviews {
             if let found = editor(in: subview) { return found }
         }

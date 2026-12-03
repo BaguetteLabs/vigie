@@ -50,15 +50,16 @@ public final class NotesPanelSession {
 
     /// - Parameters:
     ///   - store: the module's store (nil: nothing is written).
+    ///   - opening: the note to edit (the Notes tab editor, Story 15.5 follow-up); nil picks the panel's note.
     ///   - sleep: the debounce wait (tests drive it).
     public init(
-        store: NoteStore?, isSynced: Bool,
+        store: NoteStore?, isSynced: Bool, opening: Note? = nil,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.store = store
         self.isSynced = isSynced
         self.sleep = sleep
-        if let store, let note = Self.noteToOpen(in: store.notes) {
+        if let store, let note = opening ?? Self.noteToOpen(in: store.notes) {
             noteID = note.id
             draft = note.body
             lastEdited = note.modified
@@ -140,11 +141,13 @@ public final class NotesPanelSession {
         requestFocus()
     }
 
-    /// The panel closed: saves the draft, then deletes the note if it is blank. Later edits are ignored.
-    public func close() async {
+    /// The panel closed: saves the draft, then deletes the note if it is blank (`deletingBlank`; the Notes tab
+    /// editor keeps it). Later edits are ignored.
+    public func close(deletingBlank: Bool = true) async {
         isClosed = true
         await save()
-        guard let noteID, Self.isBlank(draft), let store, store.canWrite, store.note(noteID) != nil else { return }
+        guard deletingBlank, let noteID, Self.isBlank(draft), let store, store.canWrite, store.note(noteID) != nil
+        else { return }
         try? await store.delete(noteID)
         self.noteID = nil
     }

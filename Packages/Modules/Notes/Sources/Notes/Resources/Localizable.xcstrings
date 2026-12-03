@@ -750,6 +750,30 @@
         }
       }
     },
+    "notes.tab.done": {
+      "comment": "Notes tab card action: leave the editor and show the preview.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "notes.tab.edit": {
+      "comment": "Notes tab card action: edit the selected note.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
     "notes.unavailable.label": {
       "comment": "Empty state label: the build cannot use the notes key store.",
       "extractionState": "manual",
