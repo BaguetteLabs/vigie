@@ -102,6 +102,27 @@ final class ManualSleeper: @unchecked Sendable {
         await module.stop()
     }
 
+    @Test func thePanelOpensOnThePointerScreenByDefault() async throws {
+        let (module, context) = try await start()
+        module.togglePanel(focus: intent())
+        #expect(context.fakeHost.panel?.placement == .pointerScreen)
+        await module.stop()
+    }
+
+    @Test func openOnChoosesThePanelPlacementAndFallsBackToThePointer() async throws {
+        let openOn = try #require(NotesModule.staticManifest.settings.first { $0.key == "open_on" })
+        #expect(openOn.kind == .enumeration(options: ["pointer", "active_window"], default: "pointer"))
+        for (value, placement) in [
+            ("active_window", FloatingPanelPlacement.activeWindowScreen), ("pointer", .pointerScreen),
+            ("nonsense", .pointerScreen),
+        ] {
+            let (module, context) = try await start(settings: ["open_on": value])
+            module.togglePanel(focus: intent())
+            #expect(context.fakeHost.panel?.placement == placement, "open_on = \(value)")
+            await module.stop()
+        }
+    }
+
     @Test func aRefusedPanelLeavesNothingOpen() async throws {
         let (module, context) = try await start()
         context.fakeHost.refusesPanels = true

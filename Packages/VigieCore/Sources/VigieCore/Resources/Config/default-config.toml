@@ -117,6 +117,7 @@ style = "peek"                # peek | quiet (no peek, no sound: BREAK DUE in th
 enabled = false
 hotkey = "opt+cmd+n"
 folder = "~/Notes/Vigie"
+open_on = "pointer"           # pointer | active_window: the screen the notes panel opens on
 clipboard_clear = "30s"
 
 [modules.calendar]

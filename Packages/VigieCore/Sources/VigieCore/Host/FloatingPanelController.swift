@@ -114,6 +114,7 @@ public final class FloatingPanelController {
     @ObservationIgnored let theme: @MainActor () -> Theme
     @ObservationIgnored let privacyActive: @MainActor () -> Bool
     @ObservationIgnored private let screen: @MainActor () -> FloatingPanelScreen?
+    @ObservationIgnored private let placedScreen: @MainActor (FloatingPanelPlacement) -> FloatingPanelScreen?
     @ObservationIgnored private let makePresenter: @MainActor (FloatingPanelController) -> any FloatingPanelPresenting
     @ObservationIgnored private let focusReturn: any AppFocusReturning
     @ObservationIgnored private let now: @MainActor () -> Date
@@ -125,6 +126,8 @@ public final class FloatingPanelController {
     ///   - theme: the panel theme (`ThemeController.theme`).
     ///   - privacyActive: Privacy mode (AD-24), set on the panel's root.
     ///   - screen: where the panel goes; the main Vigie display in production.
+    ///   - placedScreen: where a request's `placement` other than the main display goes (the pointer's or the
+    ///     active window's display in production); nil = always ``screen``.
     ///   - makePresenter: builds the panel window once; a ``FloatingPanelWindow`` in production.
     ///   - focusReturn: frontmost-app reading and focus return; ``WorkspaceFocusReturn`` in production.
     public init(
@@ -132,6 +135,7 @@ public final class FloatingPanelController {
         theme: @escaping @MainActor () -> Theme,
         privacyActive: @escaping @MainActor () -> Bool = { false },
         screen: @escaping @MainActor () -> FloatingPanelScreen?,
+        placedScreen: (@MainActor (FloatingPanelPlacement) -> FloatingPanelScreen?)? = nil,
         makePresenter: (@MainActor (FloatingPanelController) -> any FloatingPanelPresenting)? = nil,
         focusReturn: (any AppFocusReturning)? = nil,
         now: @escaping @MainActor () -> Date = { Date() },
@@ -141,6 +145,7 @@ public final class FloatingPanelController {
         self.theme = theme
         self.privacyActive = privacyActive
         self.screen = screen
+        self.placedScreen = placedScreen ?? { _ in screen() }
         self.makePresenter = makePresenter ?? { FloatingPanelWindow(controller: $0) }
         self.focusReturn = focusReturn ?? WorkspaceFocusReturn()
         self.now = now
@@ -157,11 +162,16 @@ public final class FloatingPanelController {
             focusPolicy: host.focusPolicy,
             theme: { themeController.theme },
             privacyActive: { privacy.isActive },
-            screen: { [weak host] in
-                let display = host.flatMap { host in host.displays.first { $0.id == host.activeDisplayID } }
-                return FloatingPanelScreen.current(displayFrame: display?.frame)
+            screen: { [weak host] in Self.mainScreen(of: host) },
+            placedScreen: { [weak host] placement in
+                FloatingPanelScreen.choose(placement: placement, fallback: Self.mainScreen(of: host))
             },
             logger: host.logger)
+    }
+
+    private static func mainScreen(of host: NotchHost?) -> FloatingPanelScreen? {
+        let display = host.flatMap { host in host.displays.first { $0.id == host.activeDisplayID } }
+        return FloatingPanelScreen.current(displayFrame: display?.frame)
     }
 
     /// True while the panel holds keyboard focus.
@@ -176,7 +186,7 @@ public final class FloatingPanelController {
             logger.info("Floating panel \(request.id, privacy: .public) refused: no live user intent")
             return false
         }
-        guard let screen = screen() else {
+        guard let screen = placedScreen(request.placement) else {
             logger.info("Floating panel \(request.id, privacy: .public) refused: no screen")
             return false
         }

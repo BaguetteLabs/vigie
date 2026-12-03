@@ -433,6 +433,30 @@
         }
       }
     },
+    "config.modules.notes.open_on.option.active_window": {
+      "comment": "Settings option label for value \"active_window\" of config key modules.notes.open_on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen of the front window"
+          }
+        }
+      }
+    },
+    "config.modules.notes.open_on.option.pointer": {
+      "comment": "Settings option label for value \"pointer\" of config key modules.notes.open_on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen of the mouse pointer"
+          }
+        }
+      }
+    },
     "config.modules.time.closed_notch.option.both": {
       "comment": "Settings option label for value \"both\" of config key modules.time.closed_notch.",
       "extractionState": "manual",

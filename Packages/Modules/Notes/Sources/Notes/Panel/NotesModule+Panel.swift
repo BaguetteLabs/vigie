@@ -32,6 +32,12 @@ extension NotesModule {
         return value.isEmpty || value.lowercased() == "none" ? nil : value
     }
 
+    /// The `open_on` setting (the declared default when it is missing or unknown).
+    var openOn: NotesOpenOn {
+        context?.settings.value("open_on", as: String.self).flatMap(NotesOpenOn.init(rawValue:))
+            ?? Self.defaultOpenOn
+    }
+
     private func registerPanelHotkey(_ context: any ModuleContext) {
         panelHotkey?.cancel()
         panelHotkey = nil
@@ -61,6 +67,7 @@ extension NotesModule {
         preparePanelSession()
         let request = FloatingPanelRequest(
             id: Self.panelID,
+            placement: openOn.placement,
             content: { [weak self] in
                 guard let self else { return AnyView(EmptyView()) }
                 return AnyView(NotesPanelView(module: self))

@@ -32,6 +32,22 @@ public enum NotesKeyState: Hashable, Sendable {
     }
 }
 
+/// Where the notes panel opens (`[modules.notes] open_on`).
+public enum NotesOpenOn: String, CaseIterable, Sendable {
+    /// The screen the mouse pointer is on.
+    case pointer
+    /// The screen of the frontmost app's front window.
+    case activeWindow = "active_window"
+
+    /// The host placement this choice asks for.
+    var placement: FloatingPanelPlacement {
+        switch self {
+        case .pointer: .pointerScreen
+        case .activeWindow: .activeWindowScreen
+        }
+    }
+}
+
 /// What `Set up notes` did.
 public enum NotesSetupOutcome: Hashable, Sendable {
     /// A new key was created; the recovery key is in ``NotesModule/pendingRecoveryKey``.
@@ -82,6 +98,8 @@ public final class NotesModule: NotchModule {
     public nonisolated static let defaultFolder = "~/Notes/Vigie"
     /// `[modules.notes] hotkey` default (SPEC §11, A30): ⌥⌘N.
     public nonisolated static let defaultHotkey = "opt+cmd+n"
+    /// `[modules.notes] open_on` default (SPEC §11): the screen of the mouse pointer.
+    public nonisolated static let defaultOpenOn = NotesOpenOn.pointer
     /// `[modules.notes] clipboard_clear` default (SPEC §11).
     public nonisolated static let defaultClipboardClear: Duration = .seconds(30)
 
@@ -101,6 +119,12 @@ public final class NotesModule: NotchModule {
                 kind: .path(default: defaultFolder),
                 scope: .local,
                 help: LocalizedStringResource("notes.setting.folder.help", bundle: bundle)),
+            SettingDescriptor(
+                key: "open_on",
+                label: LocalizedStringResource("notes.setting.openOn", bundle: bundle),
+                kind: .enumeration(
+                    options: NotesOpenOn.allCases.map(\.rawValue), default: defaultOpenOn.rawValue),
+                help: LocalizedStringResource("notes.setting.openOn.help", bundle: bundle)),
             SettingDescriptor(
                 key: "clipboard_clear",
                 label: LocalizedStringResource("notes.setting.clipboardClear", bundle: bundle),

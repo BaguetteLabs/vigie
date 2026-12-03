@@ -522,6 +522,30 @@
         }
       }
     },
+    "notes.setting.openOn": {
+      "comment": "Setting label: which screen the notes panel opens on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the panel on"
+          }
+        }
+      }
+    },
+    "notes.setting.openOn.help": {
+      "comment": "Setting help for open_on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The screen the mouse pointer is on, or the screen of the front window."
+          }
+        }
+      }
+    },
     "notes.settings.count %lld": {
       "comment": "Settings › Notes: how many notes the folder holds.",
       "extractionState": "manual",
