@@ -127,3 +127,45 @@ struct IntegrationDiffSummaryTests {
         #expect(summary.isShort)
     }
 }
+
+@Suite("Integration diff summary text")
+struct IntegrationDiffSummaryTextTests {
+    private func lines(old: String, new: String, unified: String, existed: Bool = true) -> [String] {
+        let diff = ConfigDiff(
+            path: URL(fileURLWithPath: "/Users/test/.claude/settings.json"), baseHash: existed ? "x" : nil,
+            oldText: old, newText: new, summary: "Add Vigie hooks")
+        let file = IntegrationFileChange(diff: diff, unifiedDiff: unified, stale: false)
+        return IntegrationText.summaryLines(IntegrationDiffSummary(file: file))
+    }
+
+    private let oneEvent =
+        #"{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "a"}]}]}}"#
+
+    @Test("Events, kept entries, diff size and the backup line read plainly")
+    func plainLines() {
+        let result = lines(
+            old: #"{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "a"}]}]}}"#,
+            new:
+                #"{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "a"}]}, {"hooks": [{"type": "command", "command": "b"}]}], "SessionStart": [{"hooks": [{"type": "command", "command": "b"}]}]}}"#,
+            unified: "@@ -1 +1 @@\n-x\n+y")
+        #expect(result.count == 4)
+        #expect(result[0] == "Events: SessionStart, Stop")
+        #expect(result[1] == "1 existing hook entry is kept.")
+        #expect(result[2] == "Diff size: +1, -1 lines")
+        #expect(result[3] == "A backup of the current file is saved next to it first.")
+    }
+
+    @Test("The kept line is plural from two entries and absent at zero")
+    func pluralKept() {
+        let two =
+            #"{"hooks": {"Stop": [{"hooks": [{"command": "a"}, {"command": "c"}]}]}}"#
+        let result = lines(
+            old: two,
+            new: #"{"hooks": {"Stop": [{"hooks": [{"command": "a"}, {"command": "c"}, {"command": "b"}]}]}}"#,
+            unified: "@@ -1 +1 @@\n+y")
+        #expect(result[1] == "2 existing hook entries are kept.")
+        let none = lines(old: "", new: oneEvent, unified: "@@ -0,0 +1 @@\n+y", existed: false)
+        #expect(!none.contains { $0.contains("kept") })
+        #expect(none.last == "The file does not exist yet. Vigie creates it.")
+    }
+}

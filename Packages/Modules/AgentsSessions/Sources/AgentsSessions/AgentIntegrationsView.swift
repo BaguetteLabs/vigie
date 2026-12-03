@@ -1,4 +1,5 @@
 import AgentKit
+import AppKit
 import ModuleKit
 import SwiftUI
 
@@ -35,6 +36,9 @@ enum IntegrationMetrics {
     static let diffMaxHeight: CGFloat = 240
     static let diffPadding: CGFloat = 8
     static let diffCornerRadius: CGFloat = 6
+    static let diffWindowSize = NSSize(width: 760, height: 560)
+    static let diffWindowMinSize = NSSize(width: 360, height: 240)
+    static let diffWindowPadding: CGFloat = 12
 }
 
 struct AgentIntegrationRow: View {
@@ -134,6 +138,7 @@ struct IntegrationConfirmation: View {
     let changed: Bool
     let apply: @MainActor () -> Void
     let cancel: @MainActor () -> Void
+    @State private var diffWindows = IntegrationDiffWindowPresenter()
 
     var body: some View {
         VStack(alignment: .leading, spacing: IntegrationMetrics.lineSpacing) {
@@ -154,19 +159,12 @@ struct IntegrationConfirmation: View {
                 Text(verbatim: file.diff.summary)
                     .font(.callout)
                     .fixedSize(horizontal: false, vertical: true)
-                ScrollView([.vertical, .horizontal]) {
-                    Text(verbatim: file.unifiedDiff)
-                        .font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
-                        .fixedSize()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(IntegrationMetrics.diffPadding)
+                let summary = IntegrationDiffSummary(file: file)
+                if summary.isShort {
+                    inlineDiff(file)
+                } else {
+                    summaryView(summary, file: file)
                 }
-                .frame(maxHeight: IntegrationMetrics.diffMaxHeight)
-                .background(
-                    .quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: IntegrationMetrics.diffCornerRadius)
-                )
-                .accessibilityLabel(Text(verbatim: file.diff.summary))
             }
             HStack {
                 Spacer()
@@ -178,6 +176,44 @@ struct IntegrationConfirmation: View {
                     Text(verbatim: IntegrationText.string("agentsSessions.integration.apply"))
                 }
                 .keyboardShortcut(.defaultAction)
+            }
+        }
+        .onDisappear { diffWindows.closeAll() }
+    }
+
+    /// A short diff, shown whole in the window.
+    private func inlineDiff(_ file: IntegrationFileChange) -> some View {
+        ScrollView([.vertical, .horizontal]) {
+            Text(verbatim: file.unifiedDiff)
+                .font(.system(.caption, design: .monospaced))
+                .textSelection(.enabled)
+                .fixedSize()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(IntegrationMetrics.diffPadding)
+        }
+        .frame(maxHeight: IntegrationMetrics.diffMaxHeight)
+        .background(
+            .quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: IntegrationMetrics.diffCornerRadius)
+        )
+        .accessibilityLabel(Text(verbatim: file.diff.summary))
+    }
+
+    /// A long diff: a few plain lines and a button to the whole diff in its own window.
+    private func summaryView(_ summary: IntegrationDiffSummary, file: IntegrationFileChange) -> some View {
+        VStack(alignment: .leading, spacing: IntegrationMetrics.lineSpacing) {
+            ForEach(Array(IntegrationText.summaryLines(summary).enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                let path = (file.diff.path.path as NSString).abbreviatingWithTildeInPath
+                diffWindows.present(
+                    title: IntegrationText.format("agentsSessions.integration.summary.window.title", path),
+                    diff: file.unifiedDiff, key: file.diff.path.path)
+            } label: {
+                Text(verbatim: IntegrationText.string("agentsSessions.integration.summary.viewFull"))
             }
         }
     }

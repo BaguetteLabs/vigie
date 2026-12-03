@@ -524,6 +524,27 @@ enum IntegrationText {
         return format("agentsSessions.integration.location.line", accountLabel(location.account), path ?? "", state)
     }
 
+    /// The plain lines of a long diff's summary: events, kept entries, diff size, backup.
+    static func summaryLines(_ summary: IntegrationDiffSummary) -> [String] {
+        var lines: [String] = []
+        if !summary.events.isEmpty {
+            lines.append(format("agentsSessions.integration.summary.events", summary.events.joined(separator: ", ")))
+        }
+        if let kept = summary.keptEntries, kept > 0 {
+            lines.append(
+                format(
+                    kept == 1
+                        ? "agentsSessions.integration.summary.kept.one"
+                        : "agentsSessions.integration.summary.kept.other", kept))
+        }
+        lines.append(format("agentsSessions.integration.summary.lines", summary.addedLines, summary.removedLines))
+        lines.append(
+            string(
+                summary.createsFile
+                    ? "agentsSessions.integration.summary.created" : "agentsSessions.integration.summary.backup"))
+        return lines
+    }
+
     static func applied(_ action: IntegrationAction, _ result: IntegrationResult) -> String {
         let done = string(
             action == .install

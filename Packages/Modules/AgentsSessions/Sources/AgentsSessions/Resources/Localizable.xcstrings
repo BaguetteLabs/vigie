@@ -589,6 +589,102 @@
         }
       }
     },
+    "agentsSessions.integration.summary.backup" : {
+      "comment" : "Summary of a long config change: the installer saves the old file next to it first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A backup of the current file is saved next to it first."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.created" : {
+      "comment" : "Summary of a long config change: the target file is new.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file does not exist yet. Vigie creates it."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.events" : {
+      "comment" : "Summary of a long config change. %@ = comma-separated hook event names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events: %@"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.kept.one" : {
+      "comment" : "Summary of a long config change: one existing hook entry stays. %lld = 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld existing hook entry is kept."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.kept.other" : {
+      "comment" : "Summary of a long config change: several existing hook entries stay. %lld = count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld existing hook entries are kept."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.lines" : {
+      "comment" : "Summary of a long config change. %1$lld = added lines, %2$lld = removed lines of the diff.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff size: +%1$lld, -%2$lld lines"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.viewFull" : {
+      "comment" : "Button: open the whole config diff in its own window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View full diff"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.summary.window.title" : {
+      "comment" : "Title of the full diff window. %@ = config file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to %@"
+          }
+        }
+      }
+    },
     "agentsSessions.integration.review" : {
       "comment" : "Shown above the diff of an agent config file, before the user applies it.",
       "extractionState" : "manual",
