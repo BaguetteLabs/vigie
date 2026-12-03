@@ -184,7 +184,45 @@ public enum LaneRenderer {
         return nil
     }
 
-    /// The lane entries for ``WingLane``.
+    /// A wing's entries and `+X` count once the widths are known.
+    public struct FittedLane {
+        public var entries: [WingLane.Entry]
+        public var overflowCount: Int
+    }
+
+    /// The lane entries for ``WingLane`` that fit `available` points (the wing minus its padding): each entry
+    /// is measured at its candidate sizes, ``WingFit`` picks what shows, and whatever does not fit joins `+X`
+    /// so a wing never draws outside its frame.
+    public static func fitted(_ layout: SideLayout, available: CGFloat, theme: Theme, privacyActive: Bool)
+        -> FittedLane
+    {
+        let sizes = sizes(entryCount: layout.shown.count)
+        var candidates: [(id: String, views: [AnyView], counts: Bool)] = []
+        for entry in layout.shown {
+            switch entry {
+            case .item(let lane):
+                let views = sizes.compactMap { lane.item.compactView($0) }
+                if !views.isEmpty { candidates.append((entry.id, views, true)) }
+            case .transient(let readout):
+                candidates.append((entry.id, [AnyView(TransientReadoutView(readout))], false))
+            }
+        }
+        let items = candidates.map { candidate in
+            WingFitItem(
+                widths: candidate.views.map { WingMeasure.width(of: $0, theme: theme, privacyActive: privacyActive) },
+                countsInOverflow: candidate.counts)
+        }
+        let result = WingFit.fit(
+            available: available, gap: theme.spacing(.glyphGap), items: items, baseOverflow: layout.overflowCount,
+            overflowWidth: { WingMeasure.overflowWidth($0, theme: theme) })
+        let entries = result.shown.map { pick in
+            let candidate = candidates[pick.index]
+            return WingLane.Entry(id: candidate.id, view: candidate.views[pick.sizeIndex])
+        }
+        return FittedLane(entries: entries, overflowCount: result.showsOverflow ? result.overflowCount : 0)
+    }
+
+    /// The lane entries for ``WingLane``, without fitting (tests and previews).
     public static func entries(_ layout: SideLayout) -> [WingLane.Entry] {
         let count = layout.shown.count
         return layout.shown.compactMap { entry in

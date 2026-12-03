@@ -748,14 +748,15 @@ struct NotchRootView: View {
     var body: some View {
         if let island = host.island(for: displayID) {
             let geometry = island.geometry
+            let theme = host.theme(for: island)
             IslandView(
                 wings: geometry.wings,
                 surface: island.surface,
                 floating: geometry.isFloating,
                 hoverHighlight: host.hoverStripDisplayID == displayID,
                 marker: host.showsDisplayPrompt,
-                leading: { lane(host.leadingLayout) },
-                trailing: { lane(host.trailingLayout) }
+                leading: { lane(host.leadingLayout, width: geometry.wings.leading, theme: theme) },
+                trailing: { lane(host.trailingLayout, width: geometry.wings.trailing, theme: theme) }
             )
             .overlay(alignment: .bottomLeading) {
                 if let drain = host.transientDrain, host.transient != nil {
@@ -765,12 +766,15 @@ struct NotchRootView: View {
             .frame(width: geometry.islandFrame.width, height: geometry.islandFrame.height)
             .onHover { host.islandHoverChanged($0) }
             .privacyActive(host.privacy.isActive)
-            .vigieTheme(host.theme(for: island))
+            .vigieTheme(theme)
         }
     }
 
-    private func lane(_ layout: SideLayout) -> AnyView? {
+    /// One wing: the lane fitted to the wing's width less its outer padding (``WingFit``).
+    private func lane(_ layout: SideLayout, width: CGFloat, theme: Theme) -> AnyView? {
         guard !layout.isEmpty else { return nil }
-        return AnyView(WingLane(entries: LaneRenderer.entries(layout), overflowCount: layout.overflowCount))
+        let fitted = LaneRenderer.fitted(
+            layout, available: width - theme.spacing(.wingPaddingX), theme: theme, privacyActive: host.privacy.isActive)
+        return AnyView(WingLane(entries: fitted.entries, overflowCount: fitted.overflowCount))
     }
 }

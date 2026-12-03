@@ -142,6 +142,32 @@ extension SideLayout {
         #expect(LaneRenderer.view(for: item("none", 0, sizes: []), entryCount: 2) == nil)
     }
 
+    @MainActor @Test func fittedLaneNeverExceedsTheWing() throws {
+        let theme = try ThemeController(library: ThemeLoader.loadBundled()).islandTheme
+        let wide = (0..<5).map { index in
+            LeftWingItem(id: "w\(index)", priority: index) { _ in
+                AnyView(Text(verbatim: "8d 7h UPTIME").fixedSize())
+            }
+        }
+        let layout = ClosedNotchArbiter.leading([snap("scripts", .active, wide)], slots: 4)
+        #expect(layout.shown.count == 4 && layout.overflowCount == 1)
+        for available in [0, 40, 120, 200, 600] as [CGFloat] {
+            let fitted = LaneRenderer.fitted(layout, available: available, theme: theme, privacyActive: false)
+            let widths = fitted.entries.map {
+                WingMeasure.width(of: $0.view, theme: theme, privacyActive: false)
+            }
+            let overflow = WingMeasure.overflowWidth(fitted.overflowCount, theme: theme)
+            let gap = theme.spacing(.glyphGap)
+            let total =
+                widths.reduce(0, +) + gap * CGFloat(max(widths.count - 1, 0))
+                + (fitted.overflowCount > 0 ? overflow + (widths.isEmpty ? 0 : gap) : 0)
+            #expect(total <= available, "available \(available): drew \(total)")
+            #expect(fitted.entries.count + fitted.overflowCount >= 1 || available == 0)
+            if available == 600 { #expect(fitted.entries.count == 4 && fitted.overflowCount == 1) }
+            if available == 120 { #expect(fitted.entries.count < 4 && fitted.overflowCount > 1) }
+        }
+    }
+
     @Test func emptySides() {
         #expect(ClosedNotchArbiter.leading([], slots: 3).isEmpty)
         #expect(ClosedNotchArbiter.trailing([], slots: 3).isEmpty)

@@ -112,21 +112,36 @@ public struct WingLane: View {
         count > 0 ? L10n.format("closed.overflow", count) : nil
     }
 
+    /// The `+X` label: readout-label style, `ink-3`.
+    @MainActor
+    public static func overflowLabel(_ text: String) -> some View {
+        OverflowLabel(text: text)
+    }
+
     public var body: some View {
         HStack(spacing: theme.spacing(.glyphGap)) {
             ForEach(entries) { entry in
                 entry.view.fixedSize()
             }
             if let overflow = Self.overflowText(overflowCount) {
-                Text(verbatim: overflow)
-                    .font(theme.font(.readoutLabel))
-                    .tracking(theme.tracking(.readoutLabel))
-                    .foregroundStyle(theme.color(.ink3))
-                    .fixedSize()
+                Self.overflowLabel(overflow)
             }
         }
         .lineLimit(1)
         .clipped()
+    }
+}
+
+private struct OverflowLabel: View {
+    @Environment(\.vigieTheme) private var theme
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(theme.font(.readoutLabel))
+            .tracking(theme.tracking(.readoutLabel))
+            .foregroundStyle(theme.color(.ink3))
+            .fixedSize()
     }
 }
 
