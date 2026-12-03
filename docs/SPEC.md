@@ -843,6 +843,7 @@ enabled = false
 hotkey = "opt+cmd+n"
 folder = "~/Notes/Vigie"
 open_on = "pointer"           # pointer | active_window: the screen the notes panel opens on
+live_preview = true           # list the note's secrets under the panel editor while typing
 clipboard_clear = "30s"
 
 [modules.calendar]

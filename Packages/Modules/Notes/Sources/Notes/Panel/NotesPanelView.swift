@@ -143,7 +143,7 @@ struct NotesPanelEditor: View {
                 .focused($focused)
                 .background { EditorFocusRequest(token: session.focusRequests) }
                 .accessibilityLabel(Text(NotesText.resource("notes.panel.editor")))
-            if !session.secretDocument.secrets.isEmpty {
+            if module.showsLivePreview, !session.secretDocument.secrets.isEmpty {
                 ScrollView {
                     NoteSecretsView(
                         secrets: session.secretDocument.secrets, reveals: session.reveals, copied: module.secretCopy,

@@ -54,7 +54,7 @@ struct TempNotes {
         let manifest = NotesModule.staticManifest
         #expect(manifest.id == "notes")
         #expect(!manifest.defaultEnabled)
-        #expect(manifest.settings.map(\.key) == ["hotkey", "folder", "open_on", "clipboard_clear"])
+        #expect(manifest.settings.map(\.key) == ["hotkey", "folder", "open_on", "live_preview", "clipboard_clear"])
         let folder = try #require(manifest.settings.first { $0.key == "folder" })
         #expect(folder.kind == .path(default: "~/Notes/Vigie"))
         #expect(folder.scope == .local)

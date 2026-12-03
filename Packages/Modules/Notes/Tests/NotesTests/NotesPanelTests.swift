@@ -278,6 +278,34 @@ final class Ticks: @unchecked Sendable {
         await module.stop()
     }
 
+    // MARK: Live preview
+
+    @Test func theLivePreviewIsOnByDefaultAndFollowsTheSetting() async throws {
+        let setting = try #require(NotesModule.staticManifest.settings.first { $0.key == "live_preview" })
+        #expect(setting.kind == .bool(default: true))
+        let (module, context) = try await start()
+        #expect(module.showsLivePreview)
+        try await context.fakeSettings.set(false, for: "live_preview")
+        await waitFor { !module.showsLivePreview }
+        #expect(!module.showsLivePreview)
+        try await context.fakeSettings.set(true, for: "live_preview")
+        await waitFor { module.showsLivePreview }
+        #expect(module.showsLivePreview)
+        await module.stop()
+    }
+
+    @Test func aPanelOpenedWithTheLivePreviewOffHidesIt() async throws {
+        let (module, _) = try await start(settings: ["live_preview": false])
+        #expect(!module.showsLivePreview)
+        module.togglePanel(focus: intent())
+        let session = try #require(module.panelSession)
+        session.draft = "token ||k7#Qe9||"
+        // The secrets are still parsed (copy, reveal); only the list under the editor is hidden.
+        #expect(session.secretDocument.secrets.count == 1)
+        #expect(!module.showsLivePreview)
+        await module.stop()
+    }
+
     // MARK: Focus
 
     @Test func theEditorIsAskedForKeyboardFocusWhenThePanelOpens() async throws {

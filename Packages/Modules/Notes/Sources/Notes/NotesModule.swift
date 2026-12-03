@@ -100,6 +100,8 @@ public final class NotesModule: NotchModule {
     public nonisolated static let defaultHotkey = "opt+cmd+n"
     /// `[modules.notes] open_on` default (SPEC §11): the screen of the mouse pointer.
     public nonisolated static let defaultOpenOn = NotesOpenOn.pointer
+    /// `[modules.notes] live_preview` default (SPEC §11): the secrets list shows under the panel's editor.
+    public nonisolated static let defaultLivePreview = true
     /// `[modules.notes] clipboard_clear` default (SPEC §11).
     public nonisolated static let defaultClipboardClear: Duration = .seconds(30)
 
@@ -125,6 +127,11 @@ public final class NotesModule: NotchModule {
                 kind: .enumeration(
                     options: NotesOpenOn.allCases.map(\.rawValue), default: defaultOpenOn.rawValue),
                 help: LocalizedStringResource("notes.setting.openOn.help", bundle: bundle)),
+            SettingDescriptor(
+                key: "live_preview",
+                label: LocalizedStringResource("notes.setting.livePreview", bundle: bundle),
+                kind: .bool(default: defaultLivePreview),
+                help: LocalizedStringResource("notes.setting.livePreview.help", bundle: bundle)),
             SettingDescriptor(
                 key: "clipboard_clear",
                 label: LocalizedStringResource("notes.setting.clipboardClear", bundle: bundle),
@@ -170,6 +177,8 @@ public final class NotesModule: NotchModule {
     // Floating panel (Story 15.3, NotesModule+Panel.swift).
     /// The panel's note while the panel is open and the key is ready.
     public internal(set) var panelSession: NotesPanelSession?
+    /// The `live_preview` setting: whether the panel lists the note's secrets under the editor while typing.
+    public internal(set) var showsLivePreview = NotesModule.defaultLivePreview
     /// True from a presented panel until its `onClose`.
     public internal(set) var isPanelOpen = false
     @ObservationIgnored var panelHotkey: RegistrationToken?
@@ -234,6 +243,7 @@ public final class NotesModule: NotchModule {
                 }
             })
         startPanelHotkey(context)
+        startLivePreview(context)
         await refresh()
     }
 

@@ -534,6 +534,30 @@
         }
       }
     },
+    "notes.setting.livePreview": {
+      "comment": "Setting label: show the secrets list under the editor of the notes panel.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show secrets under the editor"
+          }
+        }
+      }
+    },
+    "notes.setting.livePreview.help": {
+      "comment": "Setting help for live_preview.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you type in the panel, the secrets of the note are listed under the editor, masked."
+          }
+        }
+      }
+    },
     "notes.setting.openOn": {
       "comment": "Setting label: which screen the notes panel opens on.",
       "extractionState": "manual",

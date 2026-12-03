@@ -25,6 +25,23 @@ extension NotesModule {
             })
     }
 
+    /// Follows the `live_preview` setting: the panel shows or hides the secrets list under the editor.
+    func startLivePreview(_ context: any ModuleContext) {
+        applyLivePreview(context)
+        let changes = context.settings.observe("live_preview")
+        tasks.append(
+            Task { @MainActor [weak self] in
+                for await _ in changes {
+                    guard !Task.isCancelled, let self, self.isRunning, let context = self.context else { return }
+                    self.applyLivePreview(context)
+                }
+            })
+    }
+
+    private func applyLivePreview(_ context: any ModuleContext) {
+        showsLivePreview = context.settings.value("live_preview", as: Bool.self) ?? Self.defaultLivePreview
+    }
+
     /// The `hotkey` setting as a shortcut (the declared default when it cannot be read): nil when it is empty
     /// or `none` (off).
     static func panelShortcut(_ settings: any ModuleSettings) -> String? {
