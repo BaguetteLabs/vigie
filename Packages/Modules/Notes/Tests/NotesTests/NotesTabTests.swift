@@ -129,7 +129,45 @@ import VigieUI
         #expect(blocks[4] == .line([.text("Rotate")], heading: 0, isCode: false))
         // No block carries a secret value as text, and a description never shows one.
         for block in blocks { #expect(!"\(block)".contains(secret)) }
-        #expect(NotePreviewBlock.inlineSecrets(of: body).count == 1)
+    }
+
+    /// The ids of the secrets the preview draws, in order.
+    func drawnSecretIDs(_ blocks: [NotePreviewBlock]) -> [Int] {
+        blocks.flatMap { block -> [Int] in
+            switch block {
+            case .blank: []
+            case .secretBlock(let secret): [secret.id]
+            case .line(let pieces, _, _):
+                pieces.compactMap { if case .secret(let secret) = $0 { secret.id } else { nil } }
+            }
+        }
+    }
+
+    @Test func thePreviewDrawsEachSecretOnceInPlace() {
+        let body = [
+            "# Staging", "Login app ||\(secret)|| then ||second-one||",
+            "| Name | Key |", "|------|-----|", "| db | ||table-secret|| |",
+            "```secret", "BLOCK=1", "```", "end",
+        ].joined(separator: "\n")
+        let blocks = NotePreviewBlock.blocks(of: body)
+        let document = NoteSecretDocument(body: body)
+        #expect(document.count == 4)
+        // The preview draws each secret once, in source order, and keeps no separate list of them.
+        #expect(drawnSecretIDs(blocks) == document.secrets.map(\.id))
+        #expect(NotePreviewBlock.secretCount(in: blocks) == document.count)
+        // A table row keeps its text around the secret, the secret at its cell.
+        let rows = blocks.compactMap { block -> [NotePreviewBlock.Piece]? in
+            guard case .line(let pieces, _, _) = block, pieces.first == .text("| db | ") else { return nil }
+            return pieces
+        }
+        #expect(rows.count == 1)
+        #expect(rows.first?.count == 3)
+        #expect(rows.first?.last == .text(" |"))
+        for block in blocks { #expect(!"\(block)".contains("table-secret")) }
+    }
+
+    @Test func aBodyWithoutSecretsDrawsNone() {
+        #expect(NotePreviewBlock.secretCount(in: NotePreviewBlock.blocks(of: "Plain\n\n| a | b |")) == 0)
     }
 
     @Test func thePreviewCollapsesBlankLinesAndMarksCodeFences() {

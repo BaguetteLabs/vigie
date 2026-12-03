@@ -1,7 +1,8 @@
 import Foundation
 
 /// A note body laid out for the Notes tab preview (Story 15.5): Markdown lines with every secret as a piece or a
-/// block of its own, so the view never draws a secret value unless the user reveals it.
+/// block of its own, so the view never draws a secret value unless the user reveals it. Each secret appears once,
+/// in place: the view draws no separate secrets list.
 public enum NotePreviewBlock: Hashable, Sendable {
     /// A piece of a line.
     public enum Piece: Hashable, Sendable {
@@ -29,9 +30,15 @@ public enum NotePreviewBlock: Hashable, Sendable {
         return builder.finish()
     }
 
-    /// The inline secrets of `body`, for the reveal and copy rows under the preview.
-    public static func inlineSecrets(of body: String) -> [NoteSecret] {
-        NoteSecretDocument(body: body).secrets.filter { $0.kind == .inline }
+    /// How many secrets `blocks` draws, each one once: inline pieces and secret blocks.
+    public static func secretCount(in blocks: [NotePreviewBlock]) -> Int {
+        blocks.reduce(0) { total, block in
+            switch block {
+            case .blank: total
+            case .secretBlock: total + 1
+            case .line(let pieces, _, _): total + pieces.filter { if case .secret = $0 { true } else { false } }.count
+            }
+        }
     }
 
     private struct Builder {

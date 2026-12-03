@@ -50,7 +50,8 @@ struct SecretAction: View {
     }
 }
 
-struct SecretInlineRow: View {
+/// An inline secret as it sits in the text: the masked chip (click reveals or hides) and its `COPY`.
+struct SecretInlineChip: View {
     @Environment(\.vigieTheme) private var theme
     @Environment(\.privacyActive) private var privacyActive
     let secret: NoteSecret
@@ -62,14 +63,6 @@ struct SecretInlineRow: View {
         let revealed = reveals.isRevealed(secret, privacyActive: privacyActive)
         let isCopied = copied?.isCopy(of: secret) == true
         HStack(spacing: theme.spacing(.glyphGap)) {
-            if !secret.leadingText.isEmpty {
-                Text(verbatim: secret.leadingText)
-                    .font(theme.font(.prose))
-                    .foregroundStyle(theme.color(.ink2))
-                    .lineLimit(1)
-                    .truncationMode(.head)
-                    .sensitive()
-            }
             Button {
                 reveals.toggle(secret, privacyActive: privacyActive)
             } label: {
@@ -98,9 +91,33 @@ struct SecretInlineRow: View {
             SecretAction(
                 title: NotesText.resource(isCopied ? "notes.secret.copied" : "notes.secret.copy"), emphasized: isCopied
             ) { copy(secret) }
+        }
+        .fixedSize()
+        .onChange(of: privacyActive) { reveals.privacyChanged(active: privacyActive) }
+    }
+}
+
+/// An inline secret on a row of its own (the panel's secrets list): the label before it, then the chip.
+struct SecretInlineRow: View {
+    @Environment(\.vigieTheme) private var theme
+    let secret: NoteSecret
+    let reveals: SecretRevealState
+    let copied: SecretCopy?
+    let copy: (NoteSecret) -> Void
+
+    var body: some View {
+        HStack(spacing: theme.spacing(.glyphGap)) {
+            if !secret.leadingText.isEmpty {
+                Text(verbatim: secret.leadingText)
+                    .font(theme.font(.prose))
+                    .foregroundStyle(theme.color(.ink2))
+                    .lineLimit(1)
+                    .truncationMode(.head)
+                    .sensitive()
+            }
+            SecretInlineChip(secret: secret, reveals: reveals, copied: copied, copy: copy)
             Spacer(minLength: 0)
         }
-        .onChange(of: privacyActive) { reveals.privacyChanged(active: privacyActive) }
     }
 }
 

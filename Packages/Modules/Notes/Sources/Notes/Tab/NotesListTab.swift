@@ -154,8 +154,8 @@ struct NotesListRowView: View {
     }
 }
 
-/// The selected note on the right: a card with its title and `EDITED 14:31`, the text with secrets masked and the
-/// secret rows (reveal, copy) under it.
+/// The selected note on the right: a card with its title and `EDITED 14:31` and the text. Each secret shows once,
+/// in place: an inline one as a masked chip with `COPY` at its place in the text, a block as a card.
 struct NotePreviewCard: View {
     @Environment(\.vigieTheme) private var theme
     @Environment(\.locale) private var locale
@@ -164,7 +164,6 @@ struct NotePreviewCard: View {
     @State private var reveals = SecretRevealState()
 
     var body: some View {
-        let inline = NotePreviewBlock.inlineSecrets(of: note.body)
         let title = NotesList.displayTitle(of: note)
         WidgetCard {
             VStack(alignment: .leading, spacing: theme.spacing(.rowGap)) {
@@ -194,11 +193,6 @@ struct NotePreviewCard: View {
                     VStack(alignment: .leading, spacing: theme.spacing(.actionGap)) {
                         ForEach(Array(NotePreviewBlock.blocks(of: note.body).enumerated()), id: \.offset) { _, block in
                             NotePreviewBlockView(block: block, reveals: reveals, module: module)
-                        }
-                        if !inline.isEmpty {
-                            NoteSecretsView(
-                                secrets: inline, reveals: reveals, copied: module.secretCopy,
-                                copy: { module.copySecret($0) })
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,37 +237,63 @@ struct NotePreviewBlockView: View {
             SecretBlockCard(
                 secret: secret, reveals: reveals, copied: module.secretCopy, copy: { module.copySecret($0) })
         case .line(let pieces, let heading, let isCode):
-            NotePreviewLine(pieces: pieces, heading: heading, isCode: isCode)
+            NotePreviewLine(
+                pieces: pieces, heading: heading, isCode: isCode, reveals: reveals, copied: module.secretCopy,
+                copy: { module.copySecret($0) })
         }
     }
 }
 
-/// A text line of the preview: Markdown inline styling, inline secrets as fixed-width dots, one dots mask while
-/// Privacy mode is on.
+/// A text line of the preview: Markdown inline styling; each inline secret is a masked chip with `COPY` at its
+/// place in the line. Under Privacy mode the text turns into one dots mask; the chips stay (they are masked, and
+/// `COPY` still works).
 struct NotePreviewLine: View {
     @Environment(\.vigieTheme) private var theme
     let pieces: [NotePreviewBlock.Piece]
     let heading: Int
     let isCode: Bool
+    let reveals: SecretRevealState
+    let copied: SecretCopy?
+    let copy: (NoteSecret) -> Void
 
     var body: some View {
+        if hasSecret {
+            InlineFlowLayout(rowSpacing: theme.spacing(.glyphGap)) {
+                ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                    switch piece {
+                    case .text(let source):
+                        styled(Text(NotePreviewLine.attributed(source)))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .sensitive()
+                    case .secret(let secret):
+                        SecretInlineChip(secret: secret, reveals: reveals, copied: copied, copy: copy)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            styled(Text(NotePreviewLine.joined(pieces)))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .sensitive()
+        }
+    }
+
+    private var hasSecret: Bool {
+        pieces.contains { if case .secret = $0 { true } else { false } }
+    }
+
+    private func styled(_ text: Text) -> some View {
         text
             .font(theme.font(isCode ? .code : .prose))
             .foregroundStyle(theme.color(heading > 0 ? .ink1 : .ink2))
             .fontWeight(heading > 0 ? .semibold : nil)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .sensitive()
     }
 
-    private var text: Text {
-        pieces.reduce(Text(verbatim: "")) { result, piece in
-            switch piece {
-            case .text(let source):
-                return result + Text(NotePreviewLine.attributed(source))
-            case .secret:
-                return result + Text(verbatim: SecretMask.inline).font(theme.font(.code))
-            }
+    /// The text pieces of a line without secrets, as one attributed string.
+    static func joined(_ pieces: [NotePreviewBlock.Piece]) -> AttributedString {
+        pieces.reduce(into: AttributedString()) { result, piece in
+            if case .text(let source) = piece { result += attributed(source) }
         }
     }
 
