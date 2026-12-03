@@ -84,6 +84,7 @@ public final class SettingsController {
     @ObservationIgnored var reduceMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     @ObservationIgnored public private(set) var window: NSWindow?
     @ObservationIgnored private var windowObserver: SettingsWindowObserver?
+    @ObservationIgnored private var colorPanelPlacer: ColorPanelPlacer?
     /// Opens System Settings deep links (tests record them).
     @ObservationIgnored var openURL: @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) }
     /// Brings Vigie forward; called only from `open(pane:)`, which is always a user action.
@@ -201,6 +202,7 @@ public final class SettingsController {
         }
         window.delegate = observer
         windowObserver = observer
+        colorPanelPlacer = ColorPanelPlacer(window: window)
         self.window = window
         return window
     }
