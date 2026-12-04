@@ -23,12 +23,12 @@ actor FakeScripts: AppleScriptRunning {
 
     func run(source: String) async throws -> String? {
         sources.append(source)
-        return try (source.contains("repeat with w in windows") ? listing : action).get()
+        return try (source.contains("vigie-ghostty-list") ? listing : action).get()
     }
 
     func setListing(_ value: Result<String?, AppleScriptError>) { listing = value }
 
-    var actions: [String] { sources.filter { !$0.contains("repeat with w in windows") } }
+    var actions: [String] { sources.filter { !$0.contains("vigie-ghostty-list") } }
 }
 
 actor FakeActivator: AppActivating {
@@ -375,5 +375,71 @@ let denied = AppleScriptError(number: -1743, message: "Not authorized")
         #expect(parsed?.terminals.map(\.tabID) == ["tabA", "tabB"])
         #expect(parsed?.terminals.first?.workingDirectory == "/a b")
         #expect(GhosttyAdapter.parseListing("nope") == nil)
+    }
+}
+
+// MARK: - Real-looking listing output
+
+@Suite struct GhosttyListingParseTests {
+    let rows = ["T1\tW1\tB1\t/Users/me/app", "T2\tW1\tB2\t/Users/me/My Project"]
+
+    @Test(arguments: ["\n", "\r", "\r\n"])
+    func anyLineEndingParses(_ eol: String) throws {
+        let text = (["ok\tW1"] + rows).joined(separator: eol)
+        let parsed = try #require(GhosttyAdapter.parseListing(text))
+        #expect(parsed.frontWindow == "W1")
+        #expect(parsed.terminals.map(\.id) == ["T1", "T2"])
+        #expect(parsed.terminals[1].workingDirectory == "/Users/me/My Project")
+        #expect(parsed.terminals[1].tabID == "B2")
+    }
+
+    @Test func trailingAndInteriorBlankLinesAreIgnored() throws {
+        let text = "ok\tW1\r\r" + rows[0] + "\r\r\r"
+        let parsed = try #require(GhosttyAdapter.parseListing(text))
+        #expect(parsed.terminals.count == 1)
+    }
+
+    @Test func missingDirectoryStillParses() throws {
+        for row in ["T1\tW1\tB1\tmissing value", "T1\tW1\tB1\t", "T1\tW1\tB1"] {
+            let parsed = try #require(GhosttyAdapter.parseListing("ok\tW1\n" + row))
+            #expect(parsed.terminals == [.init(id: "T1", windowID: "W1", tabID: "B1", workingDirectory: "")])
+        }
+    }
+
+    @Test func emptyFrontWindowAndNoTerminalsParse() throws {
+        let parsed = try #require(GhosttyAdapter.parseListing("ok\t"))
+        #expect(parsed.frontWindow.isEmpty && parsed.terminals.isEmpty)
+        #expect(GhosttyAdapter.parseListing("ok") != nil)
+    }
+
+    @Test func errorTextAndWrongHeadersDoNotParse() {
+        #expect(GhosttyAdapter.parseListing("Can\u{2019}t make class tab into type text. (-1700)") == nil)
+        #expect(GhosttyAdapter.parseListing("oktab\tW1\nT1\tW1\tB1\t/x") == nil)
+        #expect(GhosttyAdapter.parseListing("") == nil)
+        #expect(GhosttyAdapter.parseListing("\n\r\n") == nil)
+    }
+
+    @Test func shapeNeverContainsTheText() {
+        let text = (["ok\tW1"] + rows).joined(separator: "\r")
+        let shape = GhosttyAdapter.listingShape(text)
+        #expect(shape.contains("lines=3") && shape.contains("fields=[2,4,4]") && shape.contains("startsWithOk=true"))
+        #expect(!shape.contains("Users") && !shape.contains("Project"))
+        #expect(GhosttyAdapter.listingShape("boom").contains("startsWithOk=false"))
+    }
+
+    @Test func listScriptBuildsSeparatorsOutsideTheTellAndNeverUsesTheTabWord() throws {
+        let source = GhosttyAdapter.listScript(bundleID: "com.mitchellh.ghostty")
+        let tell = try #require(source.range(of: "tell application id"))
+        let sep = try #require(source.range(of: "set colSep to ASCII character 9"))
+        #expect(sep.lowerBound < tell.lowerBound)
+        #expect(source.contains("ASCII character 10"))
+        #expect(!source.contains("& tab ") && !source.contains("linefeed"))
+    }
+
+    @Test func unparsedListingActivatesTheAppOnly() async {
+        let activator = FakeActivator()
+        let scripts = FakeScripts(listing: .success("oktab\tW1\nT1\tW1\tB1\t/Users/me/app"))
+        let adapter = GhosttyAdapter(scripts: scripts, activator: activator)
+        #expect((try? await adapter.attemptFocus(locator(), context: makeContext())) == .appOnly)
     }
 }

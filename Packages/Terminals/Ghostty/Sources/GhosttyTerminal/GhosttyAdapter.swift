@@ -105,7 +105,10 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             throw .permissionRequired(.automation(bundleID: Self.bundleID))
         } catch {
             // Includes AppleScript turned off (`macos-applescript = false`) and Ghostty before 1.3.
-            context.log.error("Ghostty listing script failed: \(String(describing: error), privacy: .public)")
+            let number = (error as? AppleScriptError)?.number
+            context.log.error(
+                "Ghostty listing script failed: appleScriptError=\(number.map(String.init) ?? "none", privacy: .public) \(String(describing: error), privacy: .public)"
+            )
             return await fallback("list-failed")
         }
         guard let listing else { return await fallback("list-empty") }
@@ -113,7 +116,11 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             Self.logOutcome(context, script: Output.notRunning, level: .failed(reason: ""), activation: "none")
             return .failed(reason: "Ghostty is not running")
         }
-        guard let (frontWindow, terminals) = Self.parseListing(listing) else { return await fallback("list-unparsed") }
+        guard let (frontWindow, terminals) = Self.parseListing(listing) else {
+            context.log.notice(
+                "ghostty listing unparsed: \(Self.listingShape(listing), privacy: .public) appleScriptError=none")
+            return await fallback("list-unparsed")
+        }
 
         let target: Terminal
         let exact: Bool
@@ -123,6 +130,7 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             let hits = terminals.filter { Self.normalizedDirectory($0.workingDirectory) == wanted }
             switch hits.count {
             case 0:
+                context.log.notice("ghostty listing: terminals=\(terminals.count, privacy: .public) matches=0")
                 if let key { await cache.forget(key) }
                 return await fallback("no-match")
             case 1:
@@ -194,29 +202,50 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
     // MARK: Scripts
 
     /// Lists every terminal: `ok<TAB>front window id`, then one `terminal id<TAB>window id<TAB>tab id<TAB>working
-    /// directory` line each. The dictionary has no tab-of-terminal relation, so it walks the tabs of each window,
-    /// then the terminals of each tab. Returns `notrunning` without sending an Apple Event when Ghostty is closed
-    /// (never launches it).
+    /// directory` line each, joined by LF. The dictionary has no tab-of-terminal relation, so it walks the tabs of
+    /// each window, then the terminals of each tab. Returns `notrunning` without sending an Apple Event when
+    /// Ghostty is closed (never launches it).
+    ///
+    /// The separators are built from `ASCII character` BEFORE the `tell`: inside `tell application "Ghostty"` the
+    /// word `tab` is Ghostty's CLASS name, and `"ok" & tab` yields the text "oktab" (a class coerces to its name).
+    /// That made the first line `oktab<id>`, never `ok`, so the listing never parsed (live log 2026-12-04:
+    /// `script=list-unparsed`). Loop variables avoid every dictionary term. Each id and directory read sits in its own
+    /// `try`; a missing value becomes an empty field.
     static func listScript(bundleID: String) -> String {
         """
+        -- vigie-ghostty-list
         if application id "\(bundleID)" is not running then return "\(Output.notRunning)"
+        set colSep to ASCII character 9
+        set rowSep to ASCII character 10
+        set out to "\(Output.ok)" & colSep
         tell application id "\(bundleID)"
-            set frontID to ""
             try
-                set frontID to id of front window
+                set out to out & (id of front window as text)
             end try
-            set out to "\(Output.ok)" & tab & frontID
-            repeat with w in windows
-                set wid to id of w
-                repeat with tb in tabs of w
-                    set tid to id of tb
-                    repeat with t in terminals of tb
-                        set out to out & linefeed & (id of t) & tab & wid & tab & tid & tab & (working directory of t)
+            repeat with aWindow in windows
+                set winID to ""
+                try
+                    set winID to (id of aWindow) as text
+                end try
+                repeat with aTab in tabs of aWindow
+                    set tabID to ""
+                    try
+                        set tabID to (id of aTab) as text
+                    end try
+                    repeat with aTerm in terminals of aTab
+                        try
+                            set termID to (id of aTerm) as text
+                            set termDir to ""
+                            try
+                                set termDir to (working directory of aTerm) as text
+                            end try
+                            set out to out & rowSep & termID & colSep & winID & colSep & tabID & colSep & termDir
+                        end try
                     end repeat
                 end repeat
             end repeat
-            return out
         end tell
+        return out
         """
     }
 
@@ -257,18 +286,39 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             """
     }
 
+    /// Splits on CRLF, CR or LF (AppleScript joins with whatever the script used; `return` is CR).
+    static func lines(of text: String) -> [String] {
+        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
+    /// Tolerant: any line ending, blank lines ignored, a row needs only a terminal id, a window id and a tab id
+    /// (a missing directory, or the text `missing value`, becomes an empty directory).
     static func parseListing(_ text: String) -> (frontWindow: String, terminals: [Terminal])? {
-        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        let lines = lines(of: text)
         guard let header = lines.first else { return nil }
         let head = header.split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: false)
-        guard head.first.map(String.init) == Output.ok else { return nil }
-        let front = head.count > 1 ? String(head[1]) : ""
+        guard head.first.map({ $0.trimmingCharacters(in: .whitespaces) }) == Output.ok else { return nil }
+        let front = head.count > 1 ? String(head[1]).trimmingCharacters(in: .whitespaces) : ""
         let terminals = lines.dropFirst().compactMap { line -> Terminal? in
             let parts = line.split(separator: "\t", maxSplits: 3, omittingEmptySubsequences: false).map(String.init)
-            guard parts.count == 4, !parts[0].isEmpty else { return nil }
-            return Terminal(id: parts[0], windowID: parts[1], tabID: parts[2], workingDirectory: parts[3])
+            guard parts.count >= 3, !parts[0].isEmpty, !parts[2].isEmpty else { return nil }
+            var directory = parts.count > 3 ? parts[3] : ""
+            if directory == "missing value" { directory = "" }
+            return Terminal(id: parts[0], windowID: parts[1], tabID: parts[2], workingDirectory: directory)
         }
         return (front, terminals)
+    }
+
+    /// The shape of an unparsed listing, never its text (it holds directory names): byte length, line count, and
+    /// the field count of the first five lines.
+    static func listingShape(_ text: String) -> String {
+        let lines = lines(of: text)
+        let fields = lines.prefix(5).map { String($0.split(separator: "\t", omittingEmptySubsequences: false).count) }
+        let startsOk = lines.first.map { $0.hasPrefix(Output.ok) } ?? false
+        return
+            "bytes=\(text.utf8.count) lines=\(lines.count) fields=[\(fields.joined(separator: ","))] startsWithOk=\(startsOk)"
     }
 
     // MARK: Helpers
