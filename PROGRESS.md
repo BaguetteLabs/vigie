@@ -307,6 +307,8 @@ Legend: `[ ]` backlog · `[~]` in progress · `[x]` done (committed) · `[P]` pa
 
 - 2026-11-08 — Esc-during-drag fix: `DropDisplayController.cancelledSequence` is now cleared when the pointer leaves the island or the display (`rearmAfterCancel()`), so a new hover in the same drag re-opens; stays closed while the pointer has not moved. Not yet checked with a live Finder drag (one edge: AppKit may send a fresh `draggingEntered` when the display window vanishes under a stationary pointer; the guard blocks it until a real exit).
 
+- 2026-12-04 — Home card top-edge fix: the Usage and Agents cards (every `WidgetCard`) drew the iris filament as a straight 1px line (`IrisFilament` in `WidgetCard.swift`, overlay at `WidgetCard.swift:64-68`, clipped by the card shape applied to a 1px-tall view, so the clip had no rounded effect), so it ran flat across the corner arcs while the hairline border followed them. Fix: `IrisFilament(followingRadius:)` now strokes the same gradient along `RoundedRectangle(theme.radius(.card))`, limited to the top band of one radius, so the filament bends down both corners with the border. `FloatingPanelFrame` keeps the straight inset line (mockup: 16px off the corners). Live check: look at the top edge of the Home cards in Chrome Hologram dark and light, and with Increase contrast; no test, the chrome has no pure part.
+
 ## Notes for the next session
 
 - Spike 1.4 plan: run Claude Code headless (`claude -p`) in a scratch project with **project-level** `.claude/settings.json` hooks, so Romain's global Claude Code settings are never touched.
