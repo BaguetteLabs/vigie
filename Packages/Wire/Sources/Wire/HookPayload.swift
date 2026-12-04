@@ -70,10 +70,12 @@ public struct HookPayload: Codable, Sendable, Equatable {
     }
 
     /// Exact environment keys forwarded with a hook event (SPEC §8.2). `CLAUDE_CONFIG_DIR` (Story 7.10, A82)
-    /// attributes the session to the Account whose config location it names.
+    /// attributes the session to the Account whose config location it names; `CLAUDE_PROJECT_DIR` names the folder
+    /// Claude Code was launched in (the session's project).
     public static let environmentKeys: Set<String> = [
         "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "TERM_SESSION_ID", "ITERM_SESSION_ID",
         "GHOSTTY_RESOURCES_DIR", "GHOSTTY_BIN_DIR", "TMUX", "SHELL", "PWD", "CLAUDE_CONFIG_DIR",
+        "CLAUDE_PROJECT_DIR",
     ]
 
     /// Key prefixes forwarded with a hook event.

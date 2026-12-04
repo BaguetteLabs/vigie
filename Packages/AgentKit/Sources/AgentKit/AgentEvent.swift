@@ -108,6 +108,9 @@ public struct TerminalHint: Hashable, Sendable, Codable {
 public struct AgentEventContext: Hashable, Sendable, Codable {
     public let sessionKey: SessionKey
     public let cwd: URL?
+    /// The agent's own project directory when it reports one (Claude Code: `CLAUDE_PROJECT_DIR`), the folder it
+    /// was launched in. Optional: older events do not carry it.
+    public let projectDir: URL?
     public let tty: String?
     public let terminal: TerminalHint?
     public let agentProcess: AgentProcessRef?
@@ -119,6 +122,7 @@ public struct AgentEventContext: Hashable, Sendable, Codable {
     public init(
         sessionKey: SessionKey,
         cwd: URL? = nil,
+        projectDir: URL? = nil,
         tty: String? = nil,
         terminal: TerminalHint? = nil,
         agentProcess: AgentProcessRef? = nil,
@@ -126,6 +130,7 @@ public struct AgentEventContext: Hashable, Sendable, Codable {
     ) {
         self.sessionKey = sessionKey
         self.cwd = cwd
+        self.projectDir = projectDir
         self.tty = tty
         self.terminal = terminal
         self.agentProcess = agentProcess
@@ -135,6 +140,7 @@ public struct AgentEventContext: Hashable, Sendable, Codable {
     private enum CodingKeys: String, CodingKey {
         case sessionKey = "session_key"
         case cwd
+        case projectDir = "project_dir"
         case tty
         case terminal
         case agentProcess = "agent_process"
@@ -145,6 +151,7 @@ public struct AgentEventContext: Hashable, Sendable, Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionKey = try container.decode(SessionKey.self, forKey: .sessionKey)
         cwd = try container.decodeIfPresent(String.self, forKey: .cwd).map { URL(fileURLWithPath: $0) }
+        projectDir = try container.decodeIfPresent(String.self, forKey: .projectDir).map { URL(fileURLWithPath: $0) }
         tty = try container.decodeIfPresent(String.self, forKey: .tty)
         terminal = try container.decodeIfPresent(TerminalHint.self, forKey: .terminal)
         agentProcess = try container.decodeIfPresent(AgentProcessRef.self, forKey: .agentProcess)
@@ -155,6 +162,7 @@ public struct AgentEventContext: Hashable, Sendable, Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(sessionKey, forKey: .sessionKey)
         try container.encodeIfPresent(cwd?.path, forKey: .cwd)
+        try container.encodeIfPresent(projectDir?.path, forKey: .projectDir)
         try container.encodeIfPresent(tty, forKey: .tty)
         try container.encodeIfPresent(terminal, forKey: .terminal)
         try container.encodeIfPresent(agentProcess, forKey: .agentProcess)

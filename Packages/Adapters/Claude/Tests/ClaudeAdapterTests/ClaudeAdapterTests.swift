@@ -459,3 +459,22 @@ extension AgentEvent {
         #expect(ClaudeAdapter().priceProviderID == "claude")
     }
 }
+
+@Suite struct ClaudeProjectDirTests {
+    @Test func claudeProjectDirBecomesTheEventProjectDir() throws {
+        let raw = try FixtureCatalog.fixture("SessionStart").raw()
+        let env = ["CLAUDE_PROJECT_DIR": "/Users/me/www/vigie", "TERM_PROGRAM": "WarpTerminal"]
+        let event = try #require(
+            ClaudeAdapter().normalize(NormalizeTests.hook(raw, env: env), sentAt: Date()).first)
+        #expect(event.context.projectDir?.path == "/Users/me/www/vigie")
+    }
+
+    @Test func withoutTheVariableThereIsNoProjectDir() throws {
+        let raw = try FixtureCatalog.fixture("SessionStart").raw()
+        let events = ClaudeAdapter().normalize(NormalizeTests.hook(raw, env: [:]), sentAt: Date())
+        #expect(events.first?.context.projectDir == nil)
+        let empty = ClaudeAdapter().normalize(
+            NormalizeTests.hook(raw, env: ["CLAUDE_PROJECT_DIR": ""]), sentAt: Date())
+        #expect(empty.first?.context.projectDir == nil)
+    }
+}

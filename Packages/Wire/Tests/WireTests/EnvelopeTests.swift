@@ -130,11 +130,12 @@ import Testing
             "HOME": "/Users/x", "PATH": "/bin", "ANTHROPIC_API_KEY": "secret", "TMUX": "/tmp/t,1,0",
             "GHOSTTY_BIN_DIR": "/g", "XWARP_": "no", "SHELL": "/bin/zsh", "PWD": "/w",
             "CLAUDE_CONFIG_DIR": "/Users/x/.claude-work", "CLAUDE_CODE_OAUTH_TOKEN": "secret",
+            "CLAUDE_PROJECT_DIR": "/Users/x/repo",
         ])
         #expect(
             Set(filtered.keys) == [
                 "TERM_PROGRAM", "WARP_IS_LOCAL_SHELL_SESSION", "ITERM_SESSION_ID", "TMUX", "GHOSTTY_BIN_DIR",
-                "SHELL", "PWD", "CLAUDE_CONFIG_DIR",
+                "SHELL", "PWD", "CLAUDE_CONFIG_DIR", "CLAUDE_PROJECT_DIR",
             ])
     }
 }
