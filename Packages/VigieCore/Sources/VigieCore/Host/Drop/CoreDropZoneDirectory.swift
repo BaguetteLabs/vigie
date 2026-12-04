@@ -1,5 +1,6 @@
 import AppKit
 import ModuleKit
+import os
 
 /// `context.dropZones` (Stories 9.7, 9.10): the running modules' zones as the drop display collects them, and
 /// their handlers run through ``DropDisplayController/perform(zoneID:payload:)`` so every path gets the same
@@ -25,7 +26,18 @@ public struct CoreDropZoneDirectory: DropZoneDirectory {
     }
 
     @MainActor public func performPaste(into zoneID: String) async -> DropResult? {
-        guard let payload = PasteboardReader.payload(from: pasteboard(), source: .paste) else { return nil }
+        let board = pasteboard()
+        let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "vigie", category: "paste")
+        let types = (board.types ?? []).map(\.rawValue).joined(separator: ",")
+        guard let payload = PasteboardReader.payload(from: board, source: .paste) else {
+            log.notice(
+                "Paste: types=[\(types, privacy: .public)] items=\(board.pasteboardItems?.count ?? 0, privacy: .public) no usable payload"
+            )
+            return nil
+        }
+        log.notice(
+            "Paste: types=[\(types, privacy: .public)] files=\(payload.urls.count, privacy: .public) text=\(payload.text != nil, privacy: .public) link=\(payload.url != nil, privacy: .public) image=\(payload.imageData != nil, privacy: .public)"
+        )
         return await perform(zoneID: zoneID, payload: payload)
     }
 }

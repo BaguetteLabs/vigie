@@ -147,6 +147,8 @@ public final class ShelfModule: NotchModule {
         airDropStorage = made
         return made
     }
+    /// The last item count the tab rendered (diagnostics: logged when it changes).
+    @ObservationIgnored var lastTabCount = -1
     @ObservationIgnored var observeTasks: [Task<Void, Never>] = []
 
     public init(
@@ -233,7 +235,14 @@ public final class ShelfModule: NotchModule {
         }
         let date = now()
         let notify = settings?.value("expiry_notification", as: Bool.self) ?? false
+        let before = await store.items.count
         let report = await sweeper.sweep(store, now: date, notify: notify)
+        let after = await store.items.count
+        if before != after || before > 0 {
+            log?.notice(
+                "Shelf sweep: ttl=\(self.ttl.components.seconds, privacy: .public)s items \(before, privacy: .public) -> \(after, privacy: .public) expired=\(report.expired.count, privacy: .public)"
+            )
+        }
         if !report.expired.isEmpty {
             log?.notice(
                 "Shelf: \(report.expired.count, privacy: .public) item(s) expired, \(report.recycled.count, privacy: .public) moved to the Trash"

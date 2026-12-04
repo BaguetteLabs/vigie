@@ -53,6 +53,10 @@ extension ShelfModule {
     public func tabSnapshot(now date: Date? = nil, calendar: Calendar = .current) -> ShelfTabSnapshot {
         let date = date ?? lastSweep ?? now()
         let rows = items.map { ShelfTabFormat.row($0, ttl: ttl, now: date, calendar: calendar) }
+        if lastTabCount != rows.count {
+            lastTabCount = rows.count
+            log?.notice("Shelf tab renders \(rows.count, privacy: .public) row(s)")
+        }
         return ShelfTabSnapshot(
             title: ShelfTabFormat.title(count: items.count),
             expiringMeta: ShelfExpiry.expiringMeta(count: items.filter { $0.isExpiring(now: date) }.count),

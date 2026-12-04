@@ -34,9 +34,12 @@ extension ShelfModule {
     /// unsupported clipboard changes nothing. The module never reads `NSPasteboard` (AD-19).
     @discardableResult
     func paste() async -> DropResult? {
-        guard isRunning, let zoneDirectory else { return nil }
+        guard isRunning, let zoneDirectory else {
+            log?.notice("Paste ignored: running=\(self.isRunning, privacy: .public)")
+            return nil
+        }
         let result = await zoneDirectory.performPaste(into: Self.stashZoneID)
-        if result == nil { log?.debug("Paste: nothing usable on the clipboard") }
+        if result == nil { log?.notice("Paste: nothing usable on the clipboard") }
         return result
     }
 }
