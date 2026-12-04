@@ -73,7 +73,7 @@ Release mapping from SPEC §13 Roadmap and EP Epic List.
 | **Sounds** (SPEC §10.2) | Four events (blocked, failed, done, quota warning), built-in or custom, optional, follow DND | v0.2 (EP Epic 10) |
 | **Script modules** (SPEC §7.4, §9) | Markdown file with front matter + one code block, any language; status / number / short-text widgets on Home, side slot, full page; per-Mac confirmation of exact content; secrets in Keychain; JSON schema; 2–3 examples | v0.3 (EP Epic 12) |
 | **`calendar`** (SPEC §7.5, "nice-to-have") | EventKit; state by lead time; month grid + upcoming list; Join call | v0.3 (EP Epic 13) |
-| **Gemini CLI adapter** | Sessions (+ usage if available); process-only presence for agents without hooks/logs | v0.3 (EP Epic 14) |
+| **Antigravity CLI (`agy`) and Gemini CLI (legacy) adapters** | Sessions (+ usage if available); process-only presence for agents without hooks/logs | v0.3 (EP Epic 14) |
 | **`notes`** (SPEC §7.6, "nice-to-have") | Global-hotkey floating panel; Markdown with masked secrets, copy without reveal, clipboard clear; end-to-end encrypted, iCloud sync; Notes tab with search | v0.4 (EP Epic 15) |
 | **Config & sync** (SPEC §11) | Human-editable TOML, live reload, user-chosen folder (git-able), optional iCloud sync of config + notes; machine-specific settings local; secrets in Keychain | Config file v0.1; iCloud sync v0.4 (EP Epic 16) |
 | **Onboarding & settings** (SPEC §10.1) | First-launch guided sequence; native Settings window generated from module schemas; Support item; diagnostics; notch-app coexistence warning | Basic Settings v0.1 (EP A13); onboarding + polish v0.4 (EP Epic 17) |

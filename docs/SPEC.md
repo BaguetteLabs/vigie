@@ -19,7 +19,7 @@ A modular macOS notch companion. It works on Macs with a physical notch and on p
 - **Never steal focus.** Vigie panels are non-activating. Vigie takes keyboard focus only when the user opens a surface deliberately (click, shortcut), never on alerts.
 - **Modular by design.** Each feature is a module that can be turned off. A user who turns off everything except the shelf gets a file shelf and nothing else: no extra permissions, no background work.
 - **Easy to extend without Swift.** Anyone can add an integration by dropping a script, in any language, into a folder.
-- **AI coding agents first.** Session status, usage, and filtered notifications for CLI coding agents (Claude Code, Codex CLI, Gemini CLI, …) are the main use case. Each agent is supported through an adapter, and none of them is special-cased in the core. Any other long command can report the same way (`vigie run`, §7.1).
+- **AI coding agents first.** Session status, usage, and filtered notifications for CLI coding agents (Claude Code, Codex CLI, Antigravity CLI (`agy`) and Gemini CLI (legacy), …) are the main use case. Each agent is supported through an adapter, and none of them is special-cased in the core. Any other long command can report the same way (`vigie run`, §7.1).
 - **Small tools that belong at the top of the screen.** Around the agent core: a file shelf with drop zones (Stash, Ask AI, AirDrop, Image to Text), timers, countdowns, Pomodoro and break reminders (`time`), calendar reminders and a month view, quick encrypted notes, and script widgets. Each is a module that can be turned off.
 - **Config as code.** Shared settings live in one human-editable file, in a config folder whose location the user chooses, so it can be kept in git with their dotfiles or synced through iCloud. Machine-specific settings stay in a local file; secrets stay in the Keychain (§11.1). The settings window edits the same files.
 
@@ -319,7 +319,7 @@ Example: the cause of the Peon Ping noise is configured away explicitly:
 
 ### 7.1 `agents.sessions`: AI agent sessions
 
-Tracks every running CLI coding agent session (Claude Code, Codex CLI, Gemini CLI, …) and shows them all in one place. Each agent is supported through an **agent adapter** (§8.3). The module itself only deals with the normalized events and statuses below.
+Tracks every running CLI coding agent session (Claude Code, Codex CLI, Antigravity CLI (`agy`) and Gemini CLI (legacy), …) and shows them all in one place. Each agent is supported through an **agent adapter** (§8.3). The module itself only deals with the normalized events and statuses below.
 
 **Normalized events** (adapters translate the agent's native events into these):
 
@@ -405,7 +405,8 @@ Each agent adapter can provide one or more **usage providers**, which can be tur
 |---|---|---|
 | Claude Code | `~/.claude/projects/**/*.jsonl` (same approach as `ccusage`) | Unofficial claude.ai endpoint (see Claude-Usage-Tracker) |
 | Codex CLI | Session logs in `~/.codex/sessions/` (to be confirmed: these appear to include token counts and rate-limit snapshots) | Possibly from the same logs, to be confirmed |
-| Gemini CLI | To be investigated (local telemetry / session files) | To be investigated |
+| Antigravity CLI (`agy`) | None documented (transcript format undocumented) | Only the `/usage` TUI panel (weekly and five-hour limits); no scriptable source, on hold (Epic 14, Story 14.3) |
+| Gemini CLI (legacy) | To be investigated (local telemetry / session files) | Only the interactive `/stats` command; no scriptable source, on hold (Epic 14, Story 14.5) |
 
 - Local-log providers work offline and need no sign-in.
 - Plan-limit providers that use unofficial endpoints must be enabled explicitly (per Account), may break without notice, and store credentials in the Keychain. A failed fetch shows a stale indicator, never a wrong number.
@@ -541,7 +542,8 @@ protocol AgentAdapter {
 |---|---|---|
 | Claude Code | Hooks in `~/.claude/settings.json`: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SubagentStop`, `SessionEnd`; with several Accounts (§11), also in each Account's `<location>/settings.json`, with the same command (the Account comes from the `CLAUDE_CONFIG_DIR` the hook CLI forwards) | Full |
 | Codex CLI | `notify` program in `~/.codex/config.toml` (called on turn completion; if another `notify` program is already set, Vigie offers to run both through its wrapper, applied only after diff confirmation, and Disconnect restores the original), plus transcript watching of `~/.codex/sessions/` for working/blocked; use native hooks if the installed version has them | Probably full (to be confirmed) |
-| Gemini CLI | Hooks if the installed version supports them, otherwise transcript watching | To be investigated |
+| Antigravity CLI (`agy`) | Hooks in `~/.gemini/config/hooks.json` (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`); no blocked state is observable (Epic 14, Story 14.1; specified, not scheduled) | Working, done and failed; no blocked |
+| Gemini CLI (legacy) | Hooks in the `hooks` key of `~/.gemini/settings.json` (version 0.26.0 or later), including a `Notification` event for tool-permission prompts (Epic 14, Story 14.4; specified, not scheduled) | Working, done and blocked; no failed |
 | Others (OpenCode, Aider, Cursor CLI, …) | Later; community adapters not before outside contributions are accepted (§2.1) | — |
 
 Claude Code hook config written by the installer (shown as a diff before writing):
@@ -967,7 +969,7 @@ A release is published when **a `vX.Y.Z` tag is pushed on a commit that is on `m
 13. **Menu bar fallback mode.** An optional mode with no floating pill: a status item that opens the same expanded view as a dropdown, for users who don't want anything over their menu bar. Also a possible fallback for `island` displays.
 14. **Warning before manual sleep.** Keep-awake (§7.1.2) can't cover lid close or a user-initiated sleep. Research whether macOS allows intercepting or delaying it to warn while agents are working.
 15. **Detecting "host went to sleep".** How to mark a session failed reliably after sleep (wake notification + session was working, vs. a process that survived the sleep).
-16. **Ask AI launch.** Can Claude Code, Codex CLI and Gemini CLI start interactively with a file attached or a prefilled, unsent prompt? If not, the fallback pastes the paths for the user to complete (§7.1).
+16. **Ask AI launch.** Can Claude Code, Codex CLI, Antigravity CLI and Gemini CLI start interactively with a file attached or a prefilled, unsent prompt? If not, the fallback pastes the paths for the user to complete (§7.1).
 17. ~~**More blocked/failed sessions than slots.**~~ Decided (2026-11-06): the most recent fill all slots and `+X` counts the rest; on wake, one summary alert for several interrupted sessions (§7.1.2).
 18. ~~**Script widgets in a closed-notch side slot.**~~ Decided (2026-11-07): non-session items share the left wing by per-item `priority`, the rest in `+X`; the right wing is sessions only (§5).
 19. ~~**Defaults set only in UX mocks.**~~ Decided (2026-11-06): quota warning 80%, shelf TTL 7 days, clipboard clear 30 s; sounds off when onboarding's sound step is skipped; notes hotkey `opt+cmd+n` (⌥⌘N); Settings from `⌘,`, alerts, empty states, the expanded-view settings icon and the right-click menu on the closed notch.

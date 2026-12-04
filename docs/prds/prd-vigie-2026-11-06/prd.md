@@ -164,7 +164,7 @@ Configuration and permission problems surface as a setup-problem Alert with a wa
 #### FR-13: Local activity log
 Vigie keeps a local-only log of Alerts, peeks, reminders and Focus outcomes for 30 days, viewable by the user and never sent anywhere. It is the data source for §8.
 
-### 4.4 Agent sessions (v0.1 Claude Code, v0.2 Codex, v0.3 Gemini)
+### 4.4 Agent sessions (v0.1 Claude Code, v0.2 Codex, v0.3 Antigravity CLI and Gemini CLI)
 
 **Description:** Vigie tracks every CLI agent Session through Adapters fed by agent hooks or logs, shows Status in the closed notch and the Agents tab, and alerts on blocked, done and failed. Any other tool can report through the `vigie agent` CLI. Detail: SPEC §7.1, §8. Realizes UJ-1, UJ-2, UJ-3.
 
@@ -432,7 +432,7 @@ The interface ships in English, and every user-facing string is localizable from
 | Spikes | Hook-to-socket, Warp tab focus, Ghostty tab focus |
 | v0.1 | Notch host, Expanded view shell, Alerts, Sessions with Claude Code, Keep-awake, terminal focus (4 terminals), config file, basic Settings, Chrome Hologram, signed releases with auto-update |
 | v0.2 | Usage with multiple Accounts, Codex adapter, `vigie run`, Shelf with Stash / Ask AI / AirDrop / Image to Text, Privacy mode, sounds |
-| v0.3 | Home, Script modules with install-from-link and updates, example scripts, Time module with breaks, Calendar, Gemini adapter |
+| v0.3 | Home, Script modules with install-from-link and updates, example scripts, Time module with breaks, Calendar, Antigravity CLI and Gemini CLI (legacy) adapters (specified, not scheduled) |
 | v0.4 | Notes, iCloud sync, onboarding, full Settings, Twin Metal Tactical and custom themes, Calm mode polish, Homebrew, public release readiness |
 
 Release slots of the new features (`vigie run`, Privacy mode, multiple Accounts, AirDrop, Image to Text, Time, install-from-link) are as shown and confirmed (§11).
