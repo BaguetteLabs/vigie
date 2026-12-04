@@ -200,18 +200,27 @@ struct SoundEventRow: View {
 
     var body: some View {
         let isOn = model.isOn(key)
-        let shown = model.displayedValue(for: key)
+        let content = model.pickerContent(for: key)
         LabeledContent {
             HStack {
-                Picker(selection: selection(shown)) {
-                    ForEach(model.catalog.builtIns) { sound in
-                        Text(sound.label).tag(SoundValue.builtIn(sound.name).raw)
+                Picker(selection: selection(model.value(for: key))) {
+                    Text(SettingsText.resource("sounds.off")).tag(SoundValue.off.raw)
+                    Divider()
+                    Section {
+                        ForEach(content.vigieSounds) { entry in Text(verbatim: entry.title).tag(entry.id) }
+                    } header: {
+                        Text(SettingsText.resource("sounds.group.vigie"))
                     }
-                    if case .file(let url) = shown {
-                        Text(verbatim: url.lastPathComponent).tag(shown.raw)
+                    if !content.systemSounds.isEmpty {
+                        Section {
+                            ForEach(content.systemSounds) { entry in Text(verbatim: entry.title).tag(entry.id) }
+                        } header: {
+                            Text(SettingsText.resource("sounds.group.system"))
+                        }
                     }
-                    if case .invalid(let raw) = shown {
-                        Text(verbatim: raw).tag(raw)
+                    if let current = content.current {
+                        Divider()
+                        Text(verbatim: current.title).tag(current.id)
                     }
                     Divider()
                     Text(SettingsText.resource("sounds.chooseFile")).tag(Self.chooseTag)
@@ -220,7 +229,6 @@ struct SoundEventRow: View {
                 }
                 .labelsHidden()
                 .fixedSize()
-                .disabled(!isOn)
                 Button {
                     Task { await model.preview(key) }
                 } label: {
@@ -245,14 +253,14 @@ struct SoundEventRow: View {
         }
     }
 
-    private func selection(_ shown: SoundValue) -> Binding<String> {
+    private func selection(_ current: SoundValue) -> Binding<String> {
         Binding(
-            get: { shown.raw },
+            get: { current.raw },
             set: { tag in
                 if tag == Self.chooseTag {
                     Task { await model.chooseFile(for: key) }
                 } else {
-                    Task { await model.select(key, SoundValue(tag)) }
+                    Task { await model.pick(key, tag: tag) }
                 }
             })
     }
