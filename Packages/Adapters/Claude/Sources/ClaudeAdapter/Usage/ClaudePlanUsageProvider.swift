@@ -11,12 +11,16 @@ import Security
 /// once and holds its access token in ``ExternalCredentialCache`` for the session (SPEC §7.2): the Keychain is
 /// read again only when the held token has expired, or on the fetch after the endpoint rejected it (401/403).
 /// A refused Keychain prompt throws `.credentialDenied` and the Keychain is not asked again for
-/// ``denialBackoff`` (or until consent is granted again, or the next launch). Nothing is logged, written to disk
-/// or renewed.
+/// ``denialBackoff`` (or until consent is granted again, or the next launch). A read that fails otherwise, or
+/// returns an expired or unusable login, backs off for ``failureBackoff`` the same way, so a Claude Code that
+/// rewrites its item (which can drop Vigie's trust and prompt again) is not read at each refresh. Nothing is
+/// logged, written to disk or renewed.
 public struct ClaudePlanUsageProvider: UsageProvider {
     public static let refreshInterval: Duration = .seconds(300)
     /// How long a refused Keychain prompt keeps the provider from asking again.
     public static let denialBackoff: Duration = .seconds(3600)
+    /// How long a failed read, or an expired login, keeps the provider from reading the Keychain again.
+    public static let failureBackoff: Duration = .seconds(3600)
     /// `readExternal` failures that mean the user (or macOS) refused the read: user cancel, authorization
     /// failed, no UI allowed.
     static let denialStatuses: Set<Int32> = [errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed]
@@ -114,9 +118,9 @@ public struct ClaudePlanUsageProvider: UsageProvider {
             await credentials.drop(descriptor.id)
         }
         let current = now()
-        if let until = await credentials.deniedUntil(descriptor.id) {
-            guard current >= until else { throw .credentialDenied }
-            await credentials.clearDenial(descriptor.id)
+        if let backoff = await credentials.backoff(for: descriptor.id) {
+            guard current >= backoff.until else { throw backoff.error }
+            await credentials.clearBackoff(descriptor.id)
         }
         let text: String
         do {
@@ -124,15 +128,28 @@ public struct ClaudePlanUsageProvider: UsageProvider {
         } catch SecretStoreError.consentRequired {
             throw .consentRequired
         } catch SecretStoreError.failed(let status) where Self.denialStatuses.contains(status) {
-            let backoff = Double(Self.denialBackoff.components.seconds)
-            await credentials.deny(descriptor.id, until: current.addingTimeInterval(backoff))
-            throw .credentialDenied
+            throw await backOff(descriptor, .credentialDenied, denial: true, current)
         } catch {
-            throw .credentialMissing
+            // Not found, another failure: no prompt shown, but no reason to ask again at each refresh.
+            throw await backOff(descriptor, .credentialMissing, denial: false, current)
         }
-        let login = try ClaudeCodeCredential.login(fromJSON: text)
-        let token = try ClaudeCodeCredential.accessToken(of: login, now: current)
-        await credentials.hold(login, for: descriptor.id)
-        return token
+        do {
+            let login = try ClaudeCodeCredential.login(fromJSON: text)
+            let token = try ClaudeCodeCredential.accessToken(of: login, now: current)
+            await credentials.hold(login, for: descriptor.id)
+            return token
+        } catch {
+            throw await backOff(descriptor, error, denial: false, current)
+        }
+    }
+
+    /// Starts the back-off for a read that did not give a usable login, returns `error`.
+    private func backOff(
+        _ descriptor: ExternalCredentialDescriptor, _ error: PlanUsageError, denial: Bool, _ current: Date
+    ) async -> PlanUsageError {
+        let length = denial ? Self.denialBackoff : Self.failureBackoff
+        await credentials.backOff(
+            descriptor.id, until: current.addingTimeInterval(Double(length.components.seconds)), error: error)
+        return error
     }
 }
