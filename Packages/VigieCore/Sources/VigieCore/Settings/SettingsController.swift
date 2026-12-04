@@ -190,6 +190,8 @@ public final class SettingsController {
         // The content runs under a transparent titlebar: the sidebar button is drawn by the content (no toolbar,
         // no titlebar accessory), so it cannot move or be hidden by the system.
         window.titlebarAppearsTransparent = true
+        // The title would draw under the sidebar button; the string stays for the Window menu, VoiceOver and Mission Control.
+        window.titleVisibility = .hidden
         window.collectionBehavior.insert(.moveToActiveSpace)
         let root = PrivacyScope(privacy: privacy) { SettingsRootView(controller: self) }
             .environment(\.settingControlServices, services)

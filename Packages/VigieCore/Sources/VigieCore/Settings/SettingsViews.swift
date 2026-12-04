@@ -49,7 +49,24 @@ struct SettingsSidebar: View {
             }
         }
         .listStyle(.sidebar)
+        // The system sidebar material goes up to the window's top edge, under the transparent titlebar. The list
+        // keeps its safe area, so the rows start below the titlebar band.
+        .scrollContentBackground(.hidden)
+        .background { SettingsSidebarMaterial().ignoresSafeArea(.container, edges: .top) }
     }
+}
+
+/// The system sidebar material (what `.listStyle(.sidebar)` draws), as a background that can extend under the titlebar.
+struct SettingsSidebarMaterial: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .sidebar
+        view.blendingMode = .behindWindow
+        view.state = .followsWindowActiveState
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
 
 /// One pane: a grouped `Form` of generated rows plus the pane's extras.

@@ -172,6 +172,7 @@ struct SettingsHarness {
         #expect(window.contentRect(forFrameRect: window.frame).height == SettingsWindowMetrics.size.height)
         #expect(window.styleMask.contains(.fullSizeContentView))
         #expect(window.titlebarAppearsTransparent)
+        #expect(window.titleVisibility == .hidden)
         #expect(window.toolbar == nil)
         #expect(window.titlebarAccessoryViewControllers.isEmpty)
         #expect(h.controller.titlebarHeight > 0)
