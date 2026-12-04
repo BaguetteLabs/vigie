@@ -305,12 +305,16 @@ public final class ShelfModule: NotchModule {
             )
             return .accepted
         } catch {
-            let failure = (error as? StashFailure) ?? .writeFailed
-            log?.notice("Stash failed: \(failure.reason, privacy: .public)")
+            let stashError = error as? StashError
+            let failure = stashError?.failure ?? (error as? StashFailure) ?? .writeFailed
+            let causes = stashError?.causes.map(\.text).joined(separator: " ") ?? ""
+            log?.notice("Stash failed: \(failure.reason, privacy: .public) \(causes, privacy: .public)")
+            var detail = ["reason": failure.reason]
+            if !causes.isEmpty { detail["cause"] = causes }
             activity?.record(
                 ActivityEntry(
                     at: now(), category: .module, kind: Self.stashActivityKind, outcome: .custom("failed"),
-                    detail: ["reason": failure.reason]))
+                    detail: detail))
             return .readout(ShelfText.resource("shelf.stash.notStashed"))
         }
     }

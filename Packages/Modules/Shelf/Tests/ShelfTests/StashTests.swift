@@ -208,7 +208,22 @@ extension DropResult {
         #expect(result.readoutText == "NOT STASHED")
         #expect(h.module.items.isEmpty)
         #expect(h.context.fakeActivity.entries.first?.detail["reason"] == "bookmarkFailed")
+        #expect(h.context.fakeActivity.entries.first?.detail["cause"]?.contains(":") == true)
         #expect(h.context.fakeNotifier.posted.isEmpty)
+    }
+
+    @Test func stashCauseKeepsDomainAndCodeOnly() {
+        let path = "/Users/someone/Secret Plans.pdf"
+        let inner = NSError(domain: NSPOSIXErrorDomain, code: 1, userInfo: [NSFilePathErrorKey: path])
+        let error = NSError(
+            domain: NSCocoaErrorDomain, code: 256,
+            userInfo: [NSUnderlyingErrorKey: inner, NSFilePathErrorKey: path, NSLocalizedDescriptionKey: path])
+        let cause = StashCause(error)
+        #expect(cause.text == "NSCocoaErrorDomain:256<-NSPOSIXErrorDomain:1")
+        let line = StashCause.logLine("bookmark", cause)
+        #expect(line == "Stash bookmark failed: NSCocoaErrorDomain:256<-NSPOSIXErrorDomain:1")
+        #expect(!line.contains("Secret") && !line.contains("/Users"))
+        #expect(StashCause(NSError(domain: "x", code: 7)).text == "x:7")
     }
 
     @Test func diskFullErrorsMapToDiskFull() {

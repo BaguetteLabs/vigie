@@ -19,6 +19,42 @@ public enum StashFailure: String, Error, Equatable, Sendable {
     public var reason: String { rawValue }
 }
 
+/// The `NSError` domain and code behind a failure, and nothing else: never a path or a file name, so it is safe
+/// in a public log line and in the activity log.
+public struct StashCause: Equatable, Sendable {
+    public let domain: String
+    public let code: Int
+    /// The underlying error's domain and code, when the error has one.
+    public let underlying: String?
+
+    public init(_ error: any Error) {
+        let nsError = error as NSError
+        domain = nsError.domain
+        code = nsError.code
+        underlying = (nsError.userInfo[NSUnderlyingErrorKey] as? NSError).map { "\($0.domain):\($0.code)" }
+    }
+
+    /// `NSCocoaErrorDomain:256`, plus `<-NSPOSIXErrorDomain:1` for an underlying error.
+    public var text: String { underlying.map { "\(domain):\(code)<-\($0)" } ?? "\(domain):\(code)" }
+
+    /// The log line for one failed attempt, e.g. `Stash bookmark (scoped) failed: NSCocoaErrorDomain:256`.
+    public static func logLine(_ step: String, _ cause: StashCause) -> String {
+        "Stash \(step) failed: \(cause.text)"
+    }
+}
+
+/// A ``StashFailure`` with the errors behind it (oldest attempt first). Thrown by ``ShelfStore/stash``
+/// when it has a cause to report.
+public struct StashError: Error, Equatable, Sendable {
+    public let failure: StashFailure
+    public let causes: [StashCause]
+
+    public init(_ failure: StashFailure, causes: [StashCause] = []) {
+        self.failure = failure
+        self.causes = causes
+    }
+}
+
 /// Owns the shelf index (`index.json` in `context.storage`, AD-11) and the module folder's `items/` (copies and
 /// saved items, one folder per item: `items/<id>/<name>`).
 ///
@@ -92,6 +128,7 @@ public actor ShelfStore {
         } catch {
             let fileManager = FileManager.default
             for folder in createdFolders { try? fileManager.removeItem(at: folder) }
+            if let stashError = error as? StashError { throw stashError }
             throw (error as? StashFailure) ?? Self.failure(for: error)
         }
         items.insert(contentsOf: added.reversed(), at: 0)
@@ -115,7 +152,9 @@ public actor ShelfStore {
             do {
                 bookmark = try scope.bookmark(for: url)
             } catch {
-                throw StashFailure.bookmarkFailed
+                let cause = StashCause(error)
+                log.notice("\(StashCause.logLine("bookmark", cause), privacy: .public)")
+                throw StashError(.bookmarkFailed, causes: [cause])
             }
             return ShelfItem(
                 id: id, name: name, size: size, addedAt: now, mode: .reference, bookmark: bookmark,
