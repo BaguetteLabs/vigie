@@ -33,6 +33,14 @@ import Testing
                 == SettingsWindowMetrics.defaultTitlebarHeight)
     }
 
+    @Test func theTitleStartsRightOfTheSidebarButtonWithAGap() {
+        let inset = SettingsWindowMetrics.titleLeadingInset()
+        let buttonTrailing = SettingsWindowMetrics.trafficLightsInset + SettingsWindowMetrics.sidebarButtonWidth
+        #expect(inset >= buttonTrailing + SettingsWindowMetrics.titleGap)
+        #expect(inset > buttonTrailing)
+        #expect(SettingsWindowMetrics.titleLeadingInset(trafficLightsInset: 10, buttonWidth: 20, gap: 5) == 35)
+    }
+
     @MainActor @Test func theControllerToggleFlipsTheState() async throws {
         let h = try await SettingsHarness()
         h.controller.reduceMotion = { true }

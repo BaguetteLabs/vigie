@@ -190,7 +190,8 @@ public final class SettingsController {
         // The content runs under a transparent titlebar: the sidebar button is drawn by the content (no toolbar,
         // no titlebar accessory), so it cannot move or be hidden by the system.
         window.titlebarAppearsTransparent = true
-        // The title would draw under the sidebar button; the string stays for the Window menu, VoiceOver and Mission Control.
+        // The system title would draw under the sidebar button: the content draws it right of the button instead
+        // (``SettingsWindowTitle``). The string stays for the Window menu, VoiceOver and Mission Control.
         window.titleVisibility = .hidden
         window.collectionBehavior.insert(.moveToActiveSpace)
         let root = PrivacyScope(privacy: privacy) { SettingsRootView(controller: self) }
@@ -446,6 +447,19 @@ enum SettingsWindowMetrics {
     static let defaultTitlebarHeight: CGFloat = 28
     /// Leading space the traffic lights take; the sidebar button starts after it.
     static let trafficLightsInset: CGFloat = 78
+    /// Width reserved for the sidebar button (the symbol is about 20 pt wide; this leaves some room).
+    static let sidebarButtonWidth: CGFloat = 28
+    /// Space between the sidebar button and the window title.
+    static let titleGap: CGFloat = 8
+
+    /// Where the window title starts: right of the sidebar button's trailing edge, a gap away.
+    static func titleLeadingInset(
+        trafficLightsInset: CGFloat = SettingsWindowMetrics.trafficLightsInset,
+        buttonWidth: CGFloat = SettingsWindowMetrics.sidebarButtonWidth,
+        gap: CGFloat = SettingsWindowMetrics.titleGap
+    ) -> CGFloat {
+        trafficLightsInset + buttonWidth + gap
+    }
 
     /// The titlebar band's height: with a full-size content view, the content rect is taller than the layout rect
     /// by that band. The default when the difference is not positive.

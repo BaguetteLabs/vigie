@@ -27,6 +27,26 @@ struct SettingsRootView: View {
                 .frame(height: controller.titlebarHeight)
                 .ignoresSafeArea(.container, edges: .top)
         }
+        // The window title, drawn here because the system title is hidden (it would sit under the button).
+        .overlay(alignment: .topLeading) {
+            SettingsWindowTitle()
+                .padding(.leading, SettingsWindowMetrics.titleLeadingInset())
+                .padding(.trailing, SettingsWindowMetrics.titleGap)
+                .frame(height: controller.titlebarHeight)
+                .ignoresSafeArea(.container, edges: .top)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+/// The static window title, in the titlebar band, like the system titlebar title (semibold, secondary label).
+struct SettingsWindowTitle: View {
+    var body: some View {
+        Text(SettingsText.resource("settings.window.title"))
+            .font(.headline)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.tail)
     }
 }
 
