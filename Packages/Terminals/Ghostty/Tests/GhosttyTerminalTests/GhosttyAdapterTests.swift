@@ -115,6 +115,8 @@ let denied = AppleScriptError(number: -1743, message: "Not authorized")
         #expect(adapter.requiredPermissions == [.automation(bundleID: "com.mitchellh.ghostty")])
         #expect(String(localized: adapter.name) == "Ghostty")
         #expect(String(localized: GhosttyAdapter.focusLevelStatement).hasPrefix("Ghostty: exact terminal"))
+        #expect(GhosttyAdapter.decisionConfirmed)
+        #expect(!String(localized: GhosttyAdapter.focusLevelStatement).contains("unverified"))
     }
 
     @Test func matchesTermProgramOrResourcesDir() {

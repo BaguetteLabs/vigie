@@ -3,12 +3,12 @@ import Foundation
 
 /// Ghostty support (SPEC §7.1.1, Story 5.5, `docs/decisions/spike-ghostty-focus.md`). Ghostty puts no terminal id
 /// in the child env, so the session is found over Ghostty's AppleScript dictionary by its working directory; the
-/// terminal id found is then cached. Not verified against a running Ghostty (see `MANUAL-TEST.md`).
+/// terminal id found is then cached. Confirmed live on 2026-12-04 (see `MANUAL-TEST.md`).
 public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
     public static let bundleID = "com.mitchellh.ghostty"
 
-    /// Whether the manual check in the spike record confirmed the behavior. Set to true once it passes.
-    public static let decisionConfirmed = false
+    /// Whether the manual check in the spike record confirmed the behavior. Confirmed live on 2026-12-04.
+    public static let decisionConfirmed = true
 
     /// The Settings › Agents line describing Ghostty's focus level.
     public static var focusLevelStatement: LocalizedStringResource {
