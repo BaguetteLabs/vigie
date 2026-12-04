@@ -20,6 +20,10 @@ public struct AppEnvironment: Sendable {
     /// `<TeamID>.<release bundle id>.notes` access group, shared by both builds (AD-9).
     public static let releaseBundleID = "fr.baguettelabs.vigie"
 
+    /// Where macOS keeps its alert sounds. Vigie only lists and plays the files found here at runtime; it never
+    /// copies or ships them (Settings › Sounds, `docs/decisions/sounds-picker.md`).
+    public static let systemSoundsDirectory = URL(fileURLWithPath: "/System/Library/Sounds", isDirectory: true)
+
     /// Environment variable that overrides the config folder in dev builds.
     public static let configDirVariable = "VIGIE_CONFIG_DIR"
 

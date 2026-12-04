@@ -72,7 +72,9 @@ func wavDuration(_ url: URL) throws -> (seconds: Double, rate: Int, bits: Int, c
             postedAt: Date())
         sink.play(for: alert)
         sink.play(for: alert)
-        #expect(h.player.played.isEmpty)
+        await sink.pending?.value
+        // A missing file plays the kind's default sound and is reported once.
+        #expect(h.player.played.map(\.path) == ["/builtin/blocked.wav", "/builtin/blocked.wav"])
         #expect(notifier.events.count == 1)
         let event = try #require(notifier.events.first)
         #expect(event.kind == SetupProblemReporter.alertKind)
@@ -88,7 +90,7 @@ func wavDuration(_ url: URL) throws -> (seconds: Double, rate: Int, bits: Int, c
         await sink.pending?.value
         #expect(notifier.resolveCount == 1)
         #expect(reporter.openKeys.isEmpty)
-        #expect(h.player.played.count == 1)
+        #expect(h.player.played.count == 3)
     }
 
     @Test func problemTitlesAreLocalized() {
@@ -118,7 +120,7 @@ func wavDuration(_ url: URL) throws -> (seconds: Double, rate: Int, bits: Int, c
         #expect(h.configText().contains("blocked = \"builtin:warn\""))
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         await model.select("failed", SoundValue("\(home)/Sounds/fail.aiff"))
-        #expect(h.configText().contains("failed = \"~/Sounds/fail.aiff\""))
+        #expect(h.configText().contains("failed = \"file:~/Sounds/fail.aiff\""))
 
         await model.setOn("blocked", false)
         #expect(h.configText().contains("blocked = \"off\""))
@@ -130,15 +132,16 @@ func wavDuration(_ url: URL) throws -> (seconds: Double, rate: Int, bits: Int, c
 
         model.chooseFile = { "~/Music/chime.m4a" }
         await model.chooseFile(for: "quota_warning")
-        #expect(h.configText().contains("quota_warning = \"~/Music/chime.m4a\""))
+        #expect(h.configText().contains("quota_warning = \"file:~/Music/chime.m4a\""))
         model.chooseFile = { nil }
         await model.chooseFile(for: "quota_warning")
-        #expect(h.configText().contains("quota_warning = \"~/Music/chime.m4a\""))
+        #expect(h.configText().contains("quota_warning = \"file:~/Music/chime.m4a\""))
 
         await model.setEnabled(false)
         #expect(h.configText().contains("enabled = false"))
         #expect(!model.isEnabled)
-        #expect(model.errors.isEmpty)
+        // Only the chosen file that does not exist reports (its preview fell back to the default).
+        #expect(Set(model.errors.keys) == ["quota_warning"])
         await h.tearDown()
     }
 
@@ -155,7 +158,7 @@ func wavDuration(_ url: URL) throws -> (seconds: Double, rate: Int, bits: Int, c
 
         await model.select("failed", .file(URL(fileURLWithPath: "/nonexistent/vigie/x.aiff")))
         await model.preview("failed")
-        #expect(player.played.count == 2)
+        #expect(player.played.map(\.lastPathComponent) == ["blocked.wav", "done.wav", "failed.wav"])
         #expect(model.errors["failed"] == "Sound file for sounds.failed not found: /nonexistent/vigie/x.aiff")
         await h.tearDown()
     }

@@ -30,7 +30,20 @@ public enum SoundTable {
     /// The `[sounds]` key `kind` plays, or nil when the kind has no sound.
     public static func key(for kind: String) -> String? { keys[kind] }
 
-    /// The built-in sound a key falls back to when it is switched on without a remembered choice.
+    /// The sound a key plays when it is switched on without a remembered choice (Settings › Sounds, Notifier).
+    /// The three keys that were off by default get distinct macOS system sounds (the sound files stay Apple's: they
+    /// are read from the system folder, not shipped).
+    public static func defaultValue(for key: String) -> SoundValue {
+        switch key {
+        case "break_reminder": .system("Glass")
+        case "timer_end": .system("Ping")
+        case "calendar_reminder": .system("Hero")
+        default: .builtIn(naturalBuiltIn(for: key))
+        }
+    }
+
+    /// The bundled sound a key plays when its chosen sound and its default sound are both unavailable, so a kind
+    /// that is switched on always makes a sound.
     public static func naturalBuiltIn(for key: String) -> String {
         switch key {
         case "blocked": "blocked"

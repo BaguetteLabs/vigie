@@ -53,6 +53,7 @@ enum SoundProblemText {
         switch problem.reason {
         case .fileNotFound(let path): return format("vigiecore.setup.title.soundNotFound", key, abbreviate(path))
         case .unreadable(let path): return format("vigiecore.setup.title.soundUnreadable", key, abbreviate(path))
+        case .systemSoundNotFound(let name): return format("vigiecore.setup.title.soundSystemMissing", key, name)
         case .unknownBuiltIn(let name): return format("vigiecore.setup.title.soundUnknownBuiltIn", key, name)
         case .invalidValue(let raw): return format("vigiecore.setup.title.soundInvalid", key, raw)
         }

@@ -2264,7 +2264,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose file…"
+            "value" : "Choose a file…"
+          }
+        }
+      }
+    },
+    "sounds.group.vigie" : {
+      "comment" : "Settings › Sounds picker group title: the sounds shipped with Vigie.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie Sounds"
+          }
+        }
+      }
+    },
+    "sounds.group.system" : {
+      "comment" : "Settings › Sounds picker group title: the alert sounds found in the macOS system sounds folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS System Sounds"
+          }
+        }
+      }
+    },
+    "sounds.off" : {
+      "comment" : "Settings › Sounds picker item: no sound for this event.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
           }
         }
       }
@@ -2300,7 +2336,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sounds play once with the alert and once more with its reminder. They stay silent during Do Not Disturb and Focus. Custom files can be any length."
+            "value" : "Sounds play once with the alert and once more with its reminder. They stay silent during Do Not Disturb and Focus. Choose a Vigie sound, a macOS system sound or any audio file; custom files can be any length."
           }
         }
       }
@@ -2409,6 +2445,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sound file for %1$@ not found: %2$@"
+          }
+        }
+      }
+    },
+    "vigiecore.setup.title.soundSystemMissing" : {
+      "comment" : "Setup alert title: a macOS system sound is not in the system sounds folder on this Mac. %1$@ is the config key, %2$@ the sound name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System sound for %1$@ not found: %2$@"
           }
         }
       }

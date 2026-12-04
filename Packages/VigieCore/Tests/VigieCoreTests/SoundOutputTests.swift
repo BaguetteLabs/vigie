@@ -127,7 +127,7 @@ final class SoundSinkHarness {
         #expect(SoundValue("/tmp/a.aiff") == .file(URL(fileURLWithPath: "/tmp/a.aiff")))
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         #expect(SoundValue("~/Sounds/a.aiff") == .file(URL(fileURLWithPath: home + "/Sounds/a.aiff")))
-        #expect(SoundValue("~/Sounds/a.aiff").raw == "~/Sounds/a.aiff")
+        #expect(SoundValue("~/Sounds/a.aiff").raw == "file:~/Sounds/a.aiff")
         #expect(SoundValue("Sounds/a.aiff") == .invalid("Sounds/a.aiff"))
         #expect(SoundValue("builtin:") == .invalid("builtin:"))
     }
@@ -158,7 +158,8 @@ final class SoundSinkHarness {
         await h.play("session.blocked")
         h.settings.values["blocked"] = "relative.aiff"
         await h.play("session.blocked")
-        #expect(h.player.played.isEmpty)
+        // The missing file falls back to the kind's default sound; the unknown built-in and the bad value stay silent.
+        #expect(h.player.played.map(\.path) == ["/builtin/blocked.wav"])
         #expect(
             h.problems == [
                 SoundProblem(key: "blocked", reason: .fileNotFound("/nonexistent/vigie/blocked.aiff")),

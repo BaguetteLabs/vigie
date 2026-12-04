@@ -43,20 +43,27 @@ public final class NotifierSoundSink: SoundSink {
         guard let key = SoundTable.key(for: alert.kind) else { return }
         let settings = config()
         guard settings.enabled, let value = settings.value(for: key) else { return }
-        switch catalog.resolve(value) {
+        switch catalog.resolve(value, forKey: key) {
         case .silent:
             onRecovered(key)
         case .problem(let reason):
             report(SoundProblem(key: key, reason: reason))
+        case .fallback(let url, let reason):
+            report(SoundProblem(key: key, reason: reason))
+            start(url, key: key, recovers: false)
         case .play(let url):
-            let player = player
-            pending = Task { @MainActor [weak self] in
-                do {
-                    try await player.play(url: url)
-                    self?.onRecovered(key)
-                } catch {
-                    self?.report(SoundProblem(key: key, reason: .unreadable(url.path)))
-                }
+            start(url, key: key, recovers: true)
+        }
+    }
+
+    private func start(_ url: URL, key: String, recovers: Bool) {
+        let player = player
+        pending = Task { @MainActor [weak self] in
+            do {
+                try await player.play(url: url)
+                if recovers { self?.onRecovered(key) }
+            } catch {
+                self?.report(SoundProblem(key: key, reason: .unreadable(url.path)))
             }
         }
     }

@@ -19,11 +19,19 @@ public struct SoundCatalog: Sendable {
     }
 
     public let builtIns: [BuiltIn]
+    /// The macOS alert sounds (`system:<name>`), listed and located at runtime.
+    public let systemSounds: SystemSoundLibrary
     private let locate: @Sendable (String) -> URL?
 
-    /// - Parameter locate: the file of a built-in name; nil when there is none.
-    public init(builtIns: [BuiltIn], locate: @escaping @Sendable (String) -> URL?) {
+    /// - Parameters:
+    ///   - locate: the file of a built-in name; nil when there is none.
+    ///   - systemSounds: where the macOS sounds are; tests inject a temp folder.
+    public init(
+        builtIns: [BuiltIn], systemSounds: SystemSoundLibrary = .macOS,
+        locate: @escaping @Sendable (String) -> URL?
+    ) {
         self.builtIns = builtIns
+        self.systemSounds = systemSounds
         self.locate = locate
     }
 
@@ -47,6 +55,20 @@ public struct SoundCatalog: Sendable {
         case silent
         case play(URL)
         case problem(SoundProblem.Reason)
+        /// The value cannot play; the kind's default (or its bundled fallback) plays instead and the problem is
+        /// still reported.
+        case fallback(URL, SoundProblem.Reason)
+    }
+
+    /// Like ``resolve(_:fileManager:)`` for a sound key: a value that cannot play falls back to the key's default
+    /// sound, then to its bundled sound, so an enabled kind always makes a sound. The reason is kept for the report.
+    public func resolve(_ value: SoundValue, forKey key: String, fileManager: FileManager = .default) -> Resolution {
+        let resolution = resolve(value, fileManager: fileManager)
+        guard case .problem(let reason) = resolution, reason.fallsBack else { return resolution }
+        for candidate in [SoundTable.defaultValue(for: key), .builtIn(SoundTable.naturalBuiltIn(for: key))] {
+            if case .play(let url) = resolve(candidate, fileManager: fileManager) { return .fallback(url, reason) }
+        }
+        return resolution
     }
 
     /// Resolves `value` for `key`: built-ins through the catalog, custom files must exist and be readable.
@@ -56,6 +78,11 @@ public struct SoundCatalog: Sendable {
             return .silent
         case .builtIn(let name):
             guard builtIn(named: name) != nil, let url = locate(name) else { return .problem(.unknownBuiltIn(name)) }
+            return .play(url)
+        case .system(let name):
+            guard let url = systemSounds.url(for: name, fileManager: fileManager) else {
+                return .problem(.systemSoundNotFound(name))
+            }
             return .play(url)
         case .file(let url):
             var isDirectory: ObjCBool = false
@@ -77,6 +104,8 @@ public struct SoundProblem: Hashable, Sendable {
         case fileNotFound(String)
         /// The custom file exists but cannot be read or decoded.
         case unreadable(String)
+        /// `system:<name>` names no file in the macOS sounds folder on this Mac.
+        case systemSoundNotFound(String)
         /// `builtin:<name>` names no bundled sound.
         case unknownBuiltIn(String)
         /// Neither `off`, `builtin:<name>` nor an absolute or `~` path.
@@ -90,5 +119,16 @@ public struct SoundProblem: Hashable, Sendable {
     public init(key: String, reason: Reason) {
         self.key = key
         self.reason = reason
+    }
+}
+
+extension SoundProblem.Reason {
+    /// A missing or unreadable file (chosen file or system sound) falls back to the kind's default sound; a wrong
+    /// value or an unknown built-in is a setup mistake and stays silent until fixed.
+    var fallsBack: Bool {
+        switch self {
+        case .fileNotFound, .unreadable, .systemSoundNotFound: true
+        case .unknownBuiltIn, .invalidValue: false
+        }
     }
 }

@@ -6,8 +6,9 @@ import UniformTypeIdentifiers
 import VigieUI
 
 /// Settings › Sounds (Story 10.2, UX-DR72, UX-DR74): the global switch, then per sound event an on/off switch, a
-/// picker (built-ins, the current custom file, `Choose file…`) and a preview. Every change writes `[sounds]`
-/// through `ConfigStore` (`"off"`, `"builtin:<name>"` or a path).
+/// picker (Off, Vigie Sounds, macOS System Sounds, the current custom file, `Choose a file…`) and a preview that
+/// also plays when an entry is picked. Every change writes `[sounds]` through `ConfigStore` (`"off"`,
+/// `"builtin:<name>"`, `"system:<name>"` or `"file:<path>"`).
 @MainActor @Observable
 public final class SoundsPaneModel {
     @ObservationIgnored public let configStore: ConfigStore
@@ -29,6 +30,21 @@ public final class SoundsPaneModel {
         self.player = player
         self.catalog = catalog
         chooseFile = SoundsPaneModel.openPanel
+    }
+
+    /// One picker entry: the value it writes and the title it shows.
+    public struct Entry: Identifiable, Hashable, Sendable {
+        public let value: SoundValue
+        public let title: String
+        public var id: String { value.raw }
+    }
+
+    /// What the picker of one event lists, after Off: the Vigie Sounds, the macOS System Sounds found now, and the
+    /// current value when it is in neither list (a chosen file, a missing system sound, a value to fix).
+    public struct PickerContent: Sendable {
+        public let vigieSounds: [Entry]
+        public let systemSounds: [Entry]
+        public let current: Entry?
     }
 
     /// The events listed, in order: the seven sound events, calendar reminder last (Story 13.4).
@@ -66,19 +82,56 @@ public final class SoundsPaneModel {
         await write(key, .string(value.raw))
     }
 
-    /// `Choose file…`: writes the chosen path; cancelling writes nothing.
+    /// `Choose a file…`: writes the chosen path as `file:<path>` and previews it; cancelling writes nothing.
     public func chooseFile(for key: String) async {
         guard let path = await chooseFile() else { return }
-        await select(key, SoundValue(path))
+        await pick(key, tag: SoundValue("file:" + path).raw)
     }
 
-    /// Plays the shown sound through the alert player.
+    /// The picker's entries for `key`. The system sounds are listed from the folder each time.
+    public func pickerContent(for key: String) -> PickerContent {
+        let vigie = catalog.builtIns.map { Entry(value: .builtIn($0.name), title: String(localized: $0.label)) }
+        let system = catalog.systemSounds.names().map { Entry(value: .system($0), title: $0) }
+        let current = value(for: key)
+        let listed = Set((vigie + system).map(\.value))
+        let extra: Entry?
+        switch current {
+        case .off: extra = nil
+        case .file(let url): extra = Entry(value: current, title: url.lastPathComponent)
+        case .system(let name): extra = listed.contains(current) ? nil : Entry(value: current, title: name)
+        case .invalid(let raw): extra = Entry(value: current, title: raw)
+        case .builtIn(let name): extra = listed.contains(current) ? nil : Entry(value: current, title: name)
+        }
+        return PickerContent(vigieSounds: vigie, systemSounds: system, current: extra)
+    }
+
+    /// A picker choice (`SoundValue.raw`): Off switches the event off, anything else is written and previewed.
+    public func pick(_ key: String, tag: String) async {
+        let picked = SoundValue(tag)
+        if picked.isOff {
+            await setOn(key, false)
+            return
+        }
+        await select(key, picked)
+        if errors[key] == nil { await play(picked, key: key) }
+    }
+
+    /// Plays the shown sound through the alert player. Previews ignore the global sounds switch.
     public func preview(_ key: String) async {
-        switch catalog.resolve(displayedValue(for: key)) {
+        await play(displayedValue(for: key), key: key)
+    }
+
+    private func play(_ value: SoundValue, key: String) async {
+        let resolution = catalog.resolve(value, forKey: key)
+        switch resolution {
         case .silent:
             return
         case .problem(let reason):
             errors[key] = SoundProblemText.title(SoundProblem(key: key, reason: reason))
+        case .fallback(let url, let reason):
+            // The chosen sound is gone: play what the alert would play and say why.
+            errors[key] = SoundProblemText.title(SoundProblem(key: key, reason: reason))
+            _ = try? await player.play(url: url)
         case .play(let url):
             do {
                 try await player.play(url: url)
@@ -90,7 +143,7 @@ public final class SoundsPaneModel {
     }
 
     private func restoreValue(for key: String) -> SoundValue {
-        remembered[key] ?? .builtIn(SoundTable.naturalBuiltIn(for: key))
+        remembered[key] ?? SoundTable.defaultValue(for: key)
     }
 
     private func write(_ key: String, _ value: ConfigResolvedValue) async {
