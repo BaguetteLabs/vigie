@@ -107,6 +107,38 @@ final class RecordingNotifier: Notifier, @unchecked Sendable {
         #expect(event.metrics["working_duration"] == 42)
     }
 
+    @Test func stopWithBackgroundTasksStaysWorkingWithoutAlert() {
+        let (module, notifier, _) = makeModule()
+        let t = Self.now
+        module.apply(
+            [
+                .promptSubmit(Self.context(t)), .turnEnd(Self.context(t + 5), backgroundTasks: 1),
+                .subagentEnd(Self.context(t + 20)), .promptSubmit(Self.context(t + 21)),
+            ], now: t + 21)
+        #expect(notifier.events.isEmpty)
+        #expect(module.store.table.values.first?.status == .working)
+        // The last Stop, with nothing left running: one DONE, counted from the first prompt.
+        module.apply([.turnEnd(Self.context(t + 30))], now: t + 30)
+        #expect(notifier.events.map(\.kind) == ["session.done"])
+        #expect(notifier.events.first?.metrics["working_duration"] == 30)
+        // A late duplicate Stop does not alert twice; resolving the alert does not re-post it.
+        module.apply([.turnEnd(Self.context(t + 31))], now: t + 31)
+        #expect(notifier.events.count == 1)
+        module.apply([.promptSubmit(Self.context(t + 40))], now: t + 40)
+        #expect(notifier.openKinds.isEmpty)
+        #expect(notifier.events.count == 1)
+    }
+
+    @Test func aLostStopLeavesTheSessionToTheStaleRule() {
+        let (module, notifier, _) = makeModule()
+        let t = Self.now
+        module.apply([.turnEnd(Self.context(t), backgroundTasks: 1)], now: t)
+        #expect(notifier.events.isEmpty)
+        let session = module.store.table.values.first
+        #expect(session?.displayStatus(now: t + 9 * 60) == .working)
+        #expect(session?.displayStatus(now: t + 10 * 60) == .stale)
+    }
+
     @Test func doneWithoutWorkingReportsZero() {
         let (module, notifier, _) = makeModule()
         module.apply([.turnEnd(Self.context(Self.now))], now: Self.now)

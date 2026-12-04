@@ -101,6 +101,7 @@ import os
         .needsInput(context, reason: .permissionPrompt, message: "Claude needs your permission"),
         .needsInput(context, reason: .question),
         .turnEnd(context),
+        .turnEnd(context, backgroundTasks: 2),
         .sessionError(context, message: "login required"),
         .sessionEnd(context, reason: "prompt_input_exit"),
     ]

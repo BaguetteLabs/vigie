@@ -186,8 +186,10 @@ public enum AgentEvent: Hashable, Sendable {
     case subagentEnd(AgentEventContext)
     /// `needs.input`: the agent waits for the user (permission request or question).
     case needsInput(AgentEventContext, reason: BlockReason, message: String? = nil)
-    /// `turn.end`: the agent finished its turn and waits for the next prompt.
-    case turnEnd(AgentEventContext)
+    /// `turn.end`: the agent finished its turn and waits for the next prompt. `backgroundTasks` counts the
+    /// background subagents the agent reports as still running: above 0 the agent is not done, it only handed the
+    /// turn back (Claude Code `Stop` with `background_tasks`).
+    case turnEnd(AgentEventContext, backgroundTasks: Int = 0)
     /// `session.error`: a run-breaking error (connection lost, login required).
     case sessionError(AgentEventContext, message: String? = nil)
     /// `session.end`: the session closed. `reason` as the agent gives it, e.g. `prompt_input_exit`.
@@ -224,7 +226,7 @@ public enum AgentEvent: Hashable, Sendable {
         switch self {
         case .sessionStart(let context, _), .promptSubmit(let context), .toolStart(let context, _),
             .toolEnd(let context, _), .subagentEnd(let context), .needsInput(let context, _, _),
-            .turnEnd(let context), .sessionError(let context, _), .sessionEnd(let context, _):
+            .turnEnd(let context, _), .sessionError(let context, _), .sessionEnd(let context, _):
             context
         }
     }
@@ -238,6 +240,7 @@ extension AgentEvent: Codable {
         case tool
         case reason
         case message
+        case backgroundTasks = "background_tasks"
     }
 
     /// Encodes as `{"event": "<SPEC name>", "context": {...}, ...}` with only the fields the event has.
@@ -257,7 +260,9 @@ extension AgentEvent: Codable {
             try container.encodeIfPresent(message, forKey: .message)
         case .sessionEnd(_, let reason):
             try container.encodeIfPresent(reason, forKey: .reason)
-        case .promptSubmit, .subagentEnd, .turnEnd:
+        case .turnEnd(_, let backgroundTasks):
+            if backgroundTasks > 0 { try container.encode(backgroundTasks, forKey: .backgroundTasks) }
+        case .promptSubmit, .subagentEnd:
             break
         }
     }
@@ -283,7 +288,8 @@ extension AgentEvent: Codable {
                 reason: try container.decode(BlockReason.self, forKey: .reason),
                 message: try container.decodeIfPresent(String.self, forKey: .message))
         case .turnEnd:
-            self = .turnEnd(context)
+            self = .turnEnd(
+                context, backgroundTasks: try container.decodeIfPresent(Int.self, forKey: .backgroundTasks) ?? 0)
         case .sessionError:
             self = .sessionError(context, message: try container.decodeIfPresent(String.self, forKey: .message))
         case .sessionEnd:

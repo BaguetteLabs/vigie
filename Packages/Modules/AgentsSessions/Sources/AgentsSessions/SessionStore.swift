@@ -32,7 +32,7 @@ public enum SessionChange: Hashable, Sendable {
 /// |---|---|
 /// | `session.start` | idle (creates the session) |
 /// | `prompt.submit`, `tool.start`, `tool.end`, `subagent.end` | working |
-/// | `turn.end` | done |
+/// | `turn.end` | done, or working while it reports running background subagents |
 /// | `needs.input` | blocked |
 /// | `session.error` | failed |
 /// | `session.end` | removed |
@@ -92,7 +92,7 @@ public enum SessionReducer {
         switch event {
         case .sessionStart: .idle
         case .promptSubmit, .toolStart, .toolEnd, .subagentEnd: .working
-        case .turnEnd: .done
+        case .turnEnd(_, let backgroundTasks): backgroundTasks > 0 ? .working : .done
         case .needsInput: .blocked
         case .sessionError: .failed
         case .sessionEnd: nil

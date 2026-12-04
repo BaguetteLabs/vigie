@@ -122,6 +122,20 @@ func session(_ status: SessionStatus, _ key: SessionKey = keyA, since: Date = t(
         #expect(sessions[keyA]?.blockReason == nil)
     }
 
+    @Test func turnEndWithBackgroundTasksKeepsWorking() {
+        let running = AgentEvent.turnEnd(ctx(keyA, at: t(10)), backgroundTasks: 1)
+        for from in Self.storedStatuses where from != .blocked && from != .failed {
+            var sessions = [keyA: session(from, since: t(0))]
+            SessionReducer.apply(running, to: &sessions)
+            #expect(sessions[keyA]?.status == .working, "from \(from)")
+        }
+        var sessions = [keyA: session(.working, since: t(0))]
+        let change = SessionReducer.apply(running, to: &sessions)
+        #expect(change == .metadataOnly(keyA))
+        #expect(sessions[keyA]?.statusSince == t(0))
+        #expect(sessions[keyA]?.lastEventAt == t(10))
+    }
+
     @Test func sameTimestampIsInOrder() {
         var sessions = [keyA: session(.working, since: t(100))]
         SessionReducer.apply(event(.turnEnd, at: t(100)), to: &sessions)
