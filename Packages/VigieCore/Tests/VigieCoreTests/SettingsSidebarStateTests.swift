@@ -8,21 +8,38 @@ import Testing
     @Test func theSidebarStartsVisibleAndToggles() {
         var state = SettingsSidebarState()
         #expect(state.isVisible)
-        #expect(state.columnVisibility == .all)
         state.toggle()
         #expect(!state.isVisible)
-        #expect(state.columnVisibility == .detailOnly)
         state.toggle()
         #expect(state.isVisible)
     }
 
-    @Test func theColumnVisibilityBindingWritesBack() {
-        var state = SettingsSidebarState()
-        state.columnVisibility = .detailOnly
-        #expect(!state.isVisible)
-        state.columnVisibility = .all
-        #expect(state.isVisible)
-        state.columnVisibility = .automatic
-        #expect(state.isVisible)
+    @Test func reduceMotionTurnsTheAnimationOff() {
+        #expect(SettingsSidebarState.animation(reduceMotion: true) == nil)
+        #expect(SettingsSidebarState.animation(reduceMotion: false) != nil)
+    }
+
+    @Test func theTitlebarHeightIsWhatTheFrameHasAboveTheContentLayoutRect() {
+        #expect(SettingsWindowMetrics.titlebarHeight(contentHeight: 520, contentLayoutHeight: 492) == 28)
+        #expect(SettingsWindowMetrics.titlebarHeight(contentHeight: 520, contentLayoutHeight: 468) == 52)
+    }
+
+    @Test func aWindowWithoutATitlebarBandFallsBackToTheDefault() {
+        #expect(
+            SettingsWindowMetrics.titlebarHeight(contentHeight: 520, contentLayoutHeight: 520)
+                == SettingsWindowMetrics.defaultTitlebarHeight)
+        #expect(
+            SettingsWindowMetrics.titlebarHeight(contentHeight: 0, contentLayoutHeight: 0)
+                == SettingsWindowMetrics.defaultTitlebarHeight)
+    }
+
+    @MainActor @Test func theControllerToggleFlipsTheState() async throws {
+        let h = try await SettingsHarness()
+        h.controller.reduceMotion = { true }
+        #expect(h.controller.sidebar.isVisible)
+        h.controller.toggleSidebar()
+        #expect(!h.controller.sidebar.isVisible)
+        h.controller.toggleSidebar()
+        #expect(h.controller.sidebar.isVisible)
     }
 }

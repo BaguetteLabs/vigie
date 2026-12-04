@@ -167,7 +167,17 @@ struct SettingsHarness {
         #expect(window.title == "Settings")
         #expect(window.styleMask.contains(.resizable))
         #expect(window.contentLayoutRect.width == SettingsWindowMetrics.size.width)
-        #expect(window.contentLayoutRect.height >= SettingsWindowMetrics.size.height)
+        // The content runs under the transparent titlebar (full-size content view): the layout rect is shorter by
+        // the titlebar band the toggle button is centered in.
+        #expect(window.contentRect(forFrameRect: window.frame).height == SettingsWindowMetrics.size.height)
+        #expect(window.styleMask.contains(.fullSizeContentView))
+        #expect(window.titlebarAppearsTransparent)
+        #expect(window.toolbar == nil)
+        #expect(window.titlebarAccessoryViewControllers.isEmpty)
+        #expect(h.controller.titlebarHeight > 0)
+        #expect(
+            h.controller.titlebarHeight
+                == SettingsWindowMetrics.size.height - window.contentLayoutRect.height)
         #expect(app.activationPolicy() == .prohibited)
         h.controller.open(pane: "privacy")
         #expect(h.controller.selectedPaneID == "general")

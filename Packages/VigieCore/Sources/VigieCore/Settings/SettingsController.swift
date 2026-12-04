@@ -31,6 +31,8 @@ public final class SettingsController {
     public private(set) var panes: [SettingsPane]
     /// Whether the sidebar column is shown (toggled by the titlebar button).
     var sidebar = SettingsSidebarState()
+    /// Height of the titlebar band the toggle button is centered in (read from the window once it exists).
+    var titlebarHeight = SettingsWindowMetrics.defaultTitlebarHeight
     /// The pane shown in the detail column.
     public var selectedPaneID: String = "general"
     /// Real login-item state, re-read on window activation and after a change.
@@ -171,32 +173,34 @@ public final class SettingsController {
     }
 
     /// Shows or hides the sidebar.
-    func toggleSidebar() { sidebar.toggle() }
+    func toggleSidebar() {
+        withAnimation(SettingsSidebarState.animation(reduceMotion: reduceMotion())) { sidebar.toggle() }
+    }
 
     public var isOpen: Bool { window?.isVisible ?? false }
 
     private func makeWindow() -> NSWindow {
         let window = SettingsWindow(
             contentRect: NSRect(origin: .zero, size: SettingsWindowMetrics.size),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
         window.title = SettingsText.string("settings.window.title")
         window.isReleasedWhenClosed = false
         window.minSize = SettingsWindowMetrics.minSize
+        // The content runs under a transparent titlebar: the sidebar button is drawn by the content (no toolbar,
+        // no titlebar accessory), so it cannot move or be hidden by the system.
+        window.titlebarAppearsTransparent = true
         window.collectionBehavior.insert(.moveToActiveSpace)
         let root = PrivacyScope(privacy: privacy) { SettingsRootView(controller: self) }
             .environment(\.settingControlServices, services)
         let hosting = NSHostingController(rootView: root)
         hosting.sizingOptions = []
         window.contentViewController = hosting
-        // The sidebar toggle lives in a leading titlebar accessory: it stays right of the traffic lights whether
-        // the sidebar is shown or hidden (a toolbar item moved with the sidebar column).
-        let accessory = NSTitlebarAccessoryViewController()
-        accessory.layoutAttribute = .leading
-        accessory.view = NSHostingView(rootView: SettingsSidebarToggleButton(controller: self))
-        window.addTitlebarAccessoryViewController(accessory)
         window.setContentSize(SettingsWindowMetrics.size)
         window.center()
+        titlebarHeight = SettingsWindowMetrics.titlebarHeight(
+            contentHeight: window.contentRect(forFrameRect: window.frame).height,
+            contentLayoutHeight: window.contentLayoutRect.height)
         let observer = SettingsWindowObserver { [weak self] in
             Task { await self?.refresh() }
         }
@@ -436,7 +440,17 @@ enum SettingsWindowMetrics {
     static let size = NSSize(width: 760, height: 520)
     static let minSize = NSSize(width: 640, height: 400)
     static let sidebarWidth: CGFloat = 200
-    static let sidebarMinWidth: CGFloat = 170
+    /// Titlebar height when the window cannot tell (before it exists).
+    static let defaultTitlebarHeight: CGFloat = 28
+    /// Leading space the traffic lights take; the sidebar button starts after it.
+    static let trafficLightsInset: CGFloat = 78
+
+    /// The titlebar band's height: with a full-size content view, the content rect is taller than the layout rect
+    /// by that band. The default when the difference is not positive.
+    static func titlebarHeight(contentHeight: CGFloat, contentLayoutHeight: CGFloat) -> CGFloat {
+        let height = contentHeight - contentLayoutHeight
+        return height > 0 ? height : defaultTitlebarHeight
+    }
 }
 
 /// Refreshes on activation (System Settings may have changed the login item or a permission meanwhile).

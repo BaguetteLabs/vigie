@@ -7,23 +7,26 @@ import VigieUI
 struct SettingsRootView: View {
     let controller: SettingsController
 
-    private var columnVisibility: Binding<NavigationSplitViewVisibility> {
-        Binding(
-            get: { controller.sidebar.columnVisibility },
-            set: { controller.sidebar.columnVisibility = $0 })
-    }
-
     var body: some View {
-        NavigationSplitView(columnVisibility: columnVisibility) {
-            SettingsSidebar(controller: controller)
-                .navigationSplitViewColumnWidth(
-                    min: SettingsWindowMetrics.sidebarMinWidth, ideal: SettingsWindowMetrics.sidebarWidth)
-        } detail: {
+        HStack(spacing: 0) {
+            if controller.sidebar.isVisible {
+                SettingsSidebar(controller: controller)
+                    .frame(width: SettingsWindowMetrics.sidebarWidth)
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+                Divider()
+            }
             SettingsPaneView(controller: controller, pane: controller.selectedPane)
                 .id(controller.selectedPane.id)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .toolbar(removing: .sidebarToggle)
-        .navigationTitle(Text(SettingsText.resource("settings.window.title")))
+        .clipped()
+        // The one sidebar button: in the titlebar band, right of the traffic lights, in both sidebar states.
+        .overlay(alignment: .topLeading) {
+            SettingsSidebarToggleButton(controller: controller)
+                .padding(.leading, SettingsWindowMetrics.trafficLightsInset)
+                .frame(height: controller.titlebarHeight)
+                .ignoresSafeArea(.container, edges: .top)
+        }
     }
 }
 
