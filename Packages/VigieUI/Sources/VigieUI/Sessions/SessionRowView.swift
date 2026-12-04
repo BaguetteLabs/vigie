@@ -19,14 +19,17 @@ struct SessionRowView: View {
     var body: some View {
         let columns = SessionColumns(theme: theme)
         let shape = RoundedRectangle(cornerRadius: theme.radius(.row), style: .continuous)
-        HStack(spacing: theme.spacing(.rowGap)) {
+        SessionRowGrid(
+            columns: columns, gap: theme.spacing(.rowGap), showsTerminal: showsTerminal,
+            focusShown: isSelected || isHovered
+        ) {
             SessionGlyphView(row.glyphStatus, accessibilityLabel: spokenLabel)
-                .frame(width: columns.glyph)
+                .frame(maxWidth: .infinity, alignment: .center)
             Text(verbatim: row.agentName)
                 .font(theme.font(.body))
                 .foregroundStyle(theme.color(.ink2))
                 .lineLimit(1)
-                .frame(width: columns.agent, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             projectColumn
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsTerminal {
@@ -35,17 +38,19 @@ struct SessionRowView: View {
                     .foregroundStyle(theme.color(.ink2))
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .frame(width: columns.terminal, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Text(verbatim: row.statusLabel)
                 .font(theme.font(.rowStatus))
                 .tracking(theme.tracking(.rowStatus))
                 .foregroundStyle(theme.color(row.glyphStatus.colorRole))
                 .lineLimit(1)
-                .fixedSize()
-                .frame(width: columns.status, alignment: .trailing)
-            actions
-                .frame(width: columns.action, alignment: .trailing)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Always one cell, empty or not, so the Focus slot keeps its column (an empty view would drop it).
+            // It is drawn over the status cell's trailing end, which then truncates.
+            ZStack(alignment: .trailing) { actions }
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, theme.spacing(.actionGap))
         .frame(height: columns.height)

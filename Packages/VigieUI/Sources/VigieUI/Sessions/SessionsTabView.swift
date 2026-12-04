@@ -143,22 +143,22 @@ public struct SessionsTabView: View {
 }
 
 /// `AGENT · PROJECT · LAST ACTION · TERMINAL · STATUS · T+`, aligned on the row grid, in the 7.5px tracked
-/// label type of the mockup (`.cols`), so `TERMINAL` fits its 62px column.
+/// label type of the mockup (`.cols`), so `TERMINAL` fits its 62px column. Header and rows place their cells on the same `SessionRowGrid`.
 struct SessionColumnHeaders: View {
     @Environment(\.vigieTheme) private var theme
     let showsTerminal: Bool
 
     var body: some View {
         let columns = SessionColumns(theme: theme)
-        HStack(spacing: theme.spacing(.rowGap)) {
-            Color.clear.frame(width: columns.glyph)
-            header("sessions.column.agent").frame(width: columns.agent, alignment: .leading)
+        SessionRowGrid(columns: columns, gap: theme.spacing(.rowGap), showsTerminal: showsTerminal) {
+            Color.clear
+            header("sessions.column.agent").frame(maxWidth: .infinity, alignment: .leading)
             header("sessions.column.project").frame(maxWidth: .infinity, alignment: .leading)
             if showsTerminal {
-                header("sessions.column.terminal").frame(width: columns.terminal, alignment: .leading)
+                header("sessions.column.terminal").frame(maxWidth: .infinity, alignment: .leading)
             }
-            header("sessions.column.status").frame(width: columns.status, alignment: .trailing)
-            Color.clear.frame(width: columns.action)
+            header("sessions.column.status").frame(maxWidth: .infinity, alignment: .leading)
+            Color.clear
         }
         .padding(.horizontal, theme.spacing(.actionGap))
         .frame(height: SessionsMetrics.columnHeaderHeight)
