@@ -40,7 +40,7 @@ This document provides the complete epic and story breakdown for Vigie, decompos
 
 **Reconciled with the PRD (2026-11-06).** The real PRD now exists: `prds/prd-vigie-2026-11-06/prd.md` (final, FR-1..FR-64), with `addendum.md` and `.memlog.md` (the memlog is authoritative on decisions). This file keeps its own numbering (FR1–FR111, NFR1–NFR29, UX-DR1–107; NFR29 and UX-DR80–107 added 2026-11-07) and adds a **PRD traceability** table that maps every PRD FR to these FRs and stories. PRD FRs are always written with a hyphen and a "PRD" prefix (`PRD FR-23`) to avoid confusion with this file's `FR23`. Changes made in the reconciliation are marked *Added 2026-11-06*, **[Changed by PRD]** or **[SUPERSEDED]**; nothing was renumbered. The architecture spine was amended the same day (AD-6 carve-out for `vigie run`, AD-16/AD-18 script install and signing, AD-23 multi-Account, AD-13 new alert kinds, AD-20 Screen Recording and public release hosting) and gained AD-24 Privacy mode, AD-25 Away service and AD-26 activity log.
 
-**Totals:** 21 epics, 130 stories (129 active, 1 superseded: 17.3; recounted 2026-11-07, the earlier 127 was one short; 1.7 and 19.3 added by the rulings, 2026-11-06; 9.10 added by the 2026-11-07 UX review; 3.9 and 12.11 split out in the 2026-11-07 AC update). Coverage: PRD FR-1..FR-64 64/64; FR1–FR111 110 active / 111 (FR109 superseded); NFR1–NFR29 28 active / 29 (NFR21 superseded; NFR29 added 2026-11-07, AC in Story 19.2); UX-DR1–UX-DR107 (UX-DR80–107 added 2026-11-07; UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded); every active UX-DR maps to at least one story AC (AC update step done 2026-11-07).
+**Totals:** 21 epics, 132 stories (131 active, 1 superseded: 17.3; recounted 2026-11-07, the earlier 127 was one short; 1.7 and 19.3 added by the rulings, 2026-11-06; 14.4 and 14.5 added 2026-12-04 (Epic 14 split for `agy` and Gemini CLI); 9.10 added by the 2026-11-07 UX review; 3.9 and 12.11 split out in the 2026-11-07 AC update). Coverage: PRD FR-1..FR-64 64/64; FR1–FR111 110 active / 111 (FR109 superseded); NFR1–NFR29 28 active / 29 (NFR21 superseded; NFR29 added 2026-11-07, AC in Story 19.2); UX-DR1–UX-DR107 (UX-DR80–107 added 2026-11-07; UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded); every active UX-DR maps to at least one story AC (AC update step done 2026-11-07).
 
 It was produced **unattended**: every point where the workflow would normally stop for a decision was decided by the facilitator and logged in **Assumptions to rule on** at the end of this file (A1, A2, …). Stories cite the assumptions they depend on. Items the PRD or its memlog have since decided are marked **[RESOLVED]** or **[SUPERSEDED]** there; A79 and later were added by the PRD reconciliation.
 
@@ -112,7 +112,7 @@ FR52 (§7.2): Optional pace indicator (`pace = true`): marks elapsed time in the
 FR53 (§7.2): `agents.usage` state is ambient normally, active or alert above `warn_threshold` per `warn_action`.
 FR54 (§7.2): Usage tab: provider cards (ring, one bar per window with reset time, elapsed %, pace label, threshold tick) on one half, scrolling beyond two, user-ordered (drag on the tab or Settings); 7-day token history (all agents) and today's estimated cost by project (local logs) on the other half; empty state `NO USAGE PROVIDER`.
 FR55 (§7.2, §8.3): Codex CLI usage from `~/.codex/sessions/` logs (token counts, and rate-limit windows if the logs carry them).
-FR56 (§7.2, §8.3): Gemini CLI usage from local telemetry/session files, if a usable source exists.
+FR56 (§7.2, §8.3): Gemini CLI usage (Story 14.5, on hold; Antigravity usage is Story 14.3, on hold) from local telemetry/session files, if a usable source exists.
 FR57 (§4.6, §7.3): ~~Dragging a file from any app turns the closed notch into Stash (left) and Ask AI (right) zones without expanding~~ **Amended 2026-11-07 (Story 1.7c):** dragging a file from any app over the notch shows the drag-only drop display (layout B: Stash, Ask AI, AirDrop, Image to Text) without expanding or taking focus; the zones also appear on the Shelf tab (`SEND TO` card) and in the Home shelf widget.
 FR58 (§7.3): Stash stores a reference (bookmark) by default; `copy` mode stores a copy; text, URLs and images dragged in are saved as files; each row shows its mode `REF` / `COPY` / `SAVED`.
 FR59 (§7.3): Shelf item actions: drag out = move, ⌥-drag = copy, Quick Look (Space), Reveal in Finder, Pin; stash items can be dragged onto Ask AI.
@@ -140,7 +140,7 @@ FR80 (§8.3): Agent adapters are compiled into the app and are the only agent-sp
 FR81 (§8.3): Integration tiers, best available first: hooks, transcript watching, process-only (presence only, one grey dot, no status).
 FR82 (§8.3): Claude Code adapter via hooks in `~/.claude/settings.json` (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SubagentStop`, `SessionEnd`) with full status coverage; the installer shows the diff before writing.
 FR83 (§8.3): Codex CLI adapter: `notify` program in `~/.codex/config.toml` plus transcript watching of `~/.codex/sessions/` for working/blocked; native hooks if the installed version has them.
-FR84 (§8.3): Gemini CLI adapter: hooks if the installed version supports them, otherwise transcript watching.
+FR84 (§8.3): Antigravity CLI adapter (Story 14.1) and Gemini CLI adapter (Story 14.4): hooks if the installed version supports them, otherwise transcript watching.
 FR85 (§14.5): Each adapter detects the installed CLI version and reports "unsupported version" instead of showing wrong statuses; recorded fixtures per supported version.
 FR86 (§8.4): `vigie agent --agent <id> --session <id> --status <s> [--cwd] [--message] | --end` lets any tool report a session without an adapter; PID and TTY are captured automatically so liveness and focus work.
 FR87 (§10): The expanded view opens on click (or tap) on the notch or with the global expand hotkey, always on Home, and takes keyboard focus; hovering only gives a small reaction; hover-to-open (`open_on_hover`, `hover_delay`) is opt-in.
@@ -395,9 +395,9 @@ Added 2026-11-06. Maps each requirement of the final PRD to this file's FRs/NFRs
 | FR-12 Setup problems | v0.1 | FR16, FR99 | 2.3, 3.4 | |
 | FR-13 Local activity log | v0.1 | New | **3.8** | New story |
 | FR-14 Session tracking | v0.1 | FR31–FR34, FR36, FR38 | 4.5, 4.8 | |
-| FR-15 Hook installation with consent (and removal) | v0.1 | FR80, FR82 | 4.7, 8.1, 14.1 | Removal = Disconnect in 4.7; already covered |
+| FR-15 Hook installation with consent (and removal) | v0.1 | FR80, FR82 | 4.7, 8.1, 14.1, 14.4 | Removal = Disconnect in 4.7; already covered |
 | FR-16 Hooks never slow agents | v0.1 | FR79, NFR3 | 1.4, 4.2, 4.3 | |
-| FR-17 Honest status | v0.1 | FR35, FR85, NFR18 | 4.6, 8.1, 8.2, 14.1, 14.2 | |
+| FR-17 Honest status | v0.1 | FR35, FR85, NFR18 | 4.6, 8.1, 8.2, 14.1, 14.2, 14.4 | |
 | FR-18 Host-slept detection | v0.1 | FR46 | 4.12 | |
 | FR-19 Keep-awake | v0.1 | FR45 | 4.12 (changed) | AC added: setting says lid close / manual sleep not covered |
 | FR-20 Agents tab | v0.1 | FR39 | 4.10 | |
@@ -409,7 +409,7 @@ Added 2026-11-06. Maps each requirement of the final PRD to this file's FRs/NFRs
 | FR-26 Quota rings and Pace | v0.2 | FR50, FR52 | 7.4, 7.5 | |
 | FR-27 Quota warning | v0.2 | FR51, FR53 | 7.6 | |
 | FR-28 Usage tab | v0.2 | FR54 | 7.7, 7.8, 7.9 | |
-| FR-29 Multiple Accounts | v0.2 | New (extends FR47, FR50, FR54) | **7.10**, 8.3, 14.3 (changed) | New story |
+| FR-29 Multiple Accounts | v0.2 | New (extends FR47, FR50, FR54) | **7.10**, 8.3, 14.3, 14.5 (changed) | New story |
 | FR-30 Opt-in remote limits | v0.2 | FR49, NFR27, UX-DR99 | 7.3, 7.10 | Per Account in 7.10; `STALE · HH:MM` indicator in 7.3 (2026-11-07) |
 | FR-31 Stash | v0.2 | FR57–FR61 | 9.1–9.4, 9.10 | Non-drag paths in 9.10 (2026-11-07) |
 | FR-32 Ask AI | v0.2 | FR40 | 9.5–9.7, 9.10 | |
@@ -488,7 +488,7 @@ FR31: Epic 4, 8 (4.5, 4.6, 8.2) — Adapters translate native agent events into 
 FR32: Epic 4 (4.5) — Session status model idle / working / done / blocked / failed / gone with the…
 FR33: Epic 4 (4.5, 4.11, 4.12) — Blocked and failed sessions show T+ since entering the state (since wake for…
 FR34: Epic 4 (4.5) — Urgency order (closed notch, Agents tab): blocked and failed (shared top…
-FR35: Epic 4, 8, 14 (4.6, 8.2, 14.1) — If an adapter can't detect needs.input or session.error, its sessions can never…
+FR35: Epic 4, 8, 14 (4.6, 8.2, 14.1, 14.4) — If an adapter can't detect needs.input or session.error, its sessions can never…
 FR36: Epic 4 (4.8) — Liveness: each session stores its agent PID; a check every 10 s removes…
 FR37: Epic 4 (4.9) — Closed notch right wing: one animated, shape-coded glyph per session in urgency…
 FR38: Epic 4 (4.5, 4.9) — agents.sessions module state is alert if any session is blocked or failed,…
@@ -500,7 +500,7 @@ FR43: Epic 1, 5 (1.5, 1.6, 5.1, 5.2, 5.3, 5.4, 5.5) — Terminal focus: a Termin
 FR44: Epic 4, 5 (4.10, 5.1, 5.4, 5.5) — If focusing the tab fails, the terminal app is activated without selecting a…
 FR45: Epic 4 (4.12, changed) — Opt-in idle-sleep prevention (off by default) while any session is working.
 FR46: Epic 4 (4.12) — On wake, local sessions that were working when the Mac slept become failed…
-FR47: Epic 7, 8, 14 (7.1, 7.3, 8.3, 14.3) — Each agent adapter can provide usage, enabled separately: token counts and…
+FR47: Epic 7, 8, 14 (7.1, 7.3, 8.3, 14.3, 14.5) — Each agent adapter can provide usage, enabled separately: token counts and…
 FR48: Epic 7 (7.1) — Claude Code local-log usage reads `~/.claude/projects/**/*.jsonl`, works offline…
 FR49: Epic 7 (7.3) — Plan-limit sources that use unofficial endpoints must be enabled explicitly,…
 FR50: Epic 7 (7.4, 7.9) — Closed notch left wing: one quota ring per provider up to closed.slots, in user…
@@ -509,7 +509,7 @@ FR52: Epic 7 (7.5) — Optional pace indicator (pace = true): marks elapsed time
 FR53: Epic 7 (7.4, 7.6) — agents.usage state is ambient normally, active or alert above warn_threshold…
 FR54: Epic 7 (7.7, 7.8, 7.9) — Usage tab: provider cards (ring, one bar per window with reset time, elapsed %,…
 FR55: Epic 8 (8.3) — Codex CLI usage from ~/.codex/sessions/ logs (token counts, and rate-limit…
-FR56: Epic 14 (14.3) — Gemini CLI usage from local telemetry/session files, if a usable source exists.
+FR56: Epic 14 (14.5) — Gemini CLI usage from local telemetry/session files, if a usable source exists.
 FR57: Epic 9, 11 (9.1, 9.7, 9.10, 11.3) — Amended 2026-11-07: dragging a file over the notch shows the drag-only drop display…
 FR58: Epic 9 (9.2) — Stash stores a reference (bookmark) by default; copy mode stores a copy; text,…
 FR59: Epic 9 (9.3, 9.7) — Shelf item actions: drag out = move, ⌥-drag = copy, Quick Look (Space), Reveal…
@@ -533,12 +533,12 @@ FR76: Epic 15, 16 (15.2, 16.2) — Notes are saved in a user-chosen folder, end-
 FR77: Epic 15 (15.5) — Notes tab: notes list with search and a preview of the selected note; notes…
 FR78: Epic 1, 4 (1.4, 4.1) — Event Server listens on a user-only (0600) Unix socket in Application Support;…
 FR79: Epic 1 (1.4) — vigie hook <agent> reads the agent's native event (stdin or args), adds process…
-FR80: Epic 4, 8, 14 (4.4, 4.7, 8.1, 14.1) — Agent adapters are compiled into the app and are the only agent-specific code:…
+FR80: Epic 4, 8, 14 (4.4, 4.7, 8.1, 14.1, 14.4) — Agent adapters are compiled into the app and are the only agent-specific code:…
 FR81: Epic 8, 14 (8.2, 14.2) — Integration tiers, best available first: hooks, transcript watching,…
 FR82: Epic 4 (4.6, 4.7) — Claude Code adapter via hooks in ~/.claude/settings.json (SessionStart,…
 FR83: Epic 8 (8.1) — Codex CLI adapter: notify program in ~/.codex/config.toml plus transcript…
-FR84: Epic 14 (14.1) — Gemini CLI adapter: hooks if the installed version supports them, otherwise…
-FR85: Epic 4, 8, 14 (4.6, 8.1, 14.1) — Each adapter detects the installed CLI version and reports "unsupported…
+FR84: Epic 14 (14.1, 14.4) — Antigravity CLI (14.1) and Gemini CLI (14.4) adapters: hooks if the installed version supports them, otherwise…
+FR85: Epic 4, 8, 14 (4.6, 8.1, 14.1, 14.4) — Each adapter detects the installed CLI version and reports "unsupported…
 FR86: Epic 4 (4.13) — vigie agent --agent <id> --session <id> --status <s> [--cwd] [--message] |…
 FR87: Epic 2, 11 (2.10, 11.1) — The expanded view opens on click (or tap) on the notch or with the global…
 FR88: Epic 2 (2.10) — The expanded view closes on click outside, Esc (when focused) or the hotkey…
@@ -587,7 +587,7 @@ NFR14: Epic 2 (2.3, 2.4) — Config, theme, appearance and display changes apply
 NFR15: Epic 2 (2.2, 2.3) — A module failure never crashes the host; invalid config keeps the last valid…
 NFR16: Epic 2, 4, 9 (2.13, 4.2, 4.7, 9.2, 9.4) — No silent data loss: the shelf never deletes permanently; every app-written…
 NFR17: Epic 2 (2.3, 2.13) — Config as code: human-editable TOML; app writes preserve comments, ordering and…
-NFR18: Epic 4, 8, 14 (4.6, 8.1, 14.1) — Robust to agent CLI changes: version detection, recorded fixtures per supported…
+NFR18: Epic 4, 8, 14 (4.6, 8.1, 14.1, 14.4) — Robust to agent CLI changes: version detection, recorded fixtures per supported…
 NFR19: Epic 12, 16, 19 (12.3, 12.7, 16.3, 19.2) — Script trust: scripts run unsandboxed as the user, only after per-Mac…
 NFR20: Epic 15 (15.1, 15.2) — Note plaintext exists only in memory; each note file is authenticated-encrypted…
 NFR21: **[REINSTATED 2026-11-25; superseded 2026-11-06]** Epic 1, 19 (1.1, 19.2: now state GNU GPLv3 only) — GPL-3.0 license; reused GPL-compatible code (e.g. Boring Notch) is attributed.
@@ -681,7 +681,7 @@ UX-DR74: Epic 2, 10, 11, 12, 17, 20, 21 (2.14, 10.2, 11.1, 12.6, 17.2, 20.2, 21.
 UX-DR75: Epic 17 (17.1) — Onboarding sequence: 1 theme picker (skip → Chrome Hologram, live preview), 2…
 UX-DR76: Epic 2 (2.6, 2.7) — Platform contexts: physical notch, plain black, plain menu_bar, island, multiple displays…
 UX-DR77: Epic 2, 4, 18, 19 (2.5, 4.9, 18.1, 19.2) — Do's and Don'ts: keep wording/layout/slots identical across variants; C gold…
-UX-DR78: Epic 7, 14 (7.7, 14.3) — Usage tab content rules: windows per provider are whichever the plan has (5h,…
+UX-DR78: Epic 7, 14 (7.7, 14.3, 14.5) — Usage tab content rules: windows per provider are whichever the plan has (5h,…
 UX-DR79: Epic 13 (13.2) — Calendar day and event dots use macOS (EventKit) calendar colors as user data,…
 UX-DR80: Epic 2, 18 (2.10, 18.1) — Settings gear: detached button at the far right of the tab row, not a tab, tooltip Settings (⌘,)…
 UX-DR81: Epic 4, 14 (4.8, 14.2) — Stale and process-only glyphs, labels, last-action lines…
@@ -876,8 +876,8 @@ Users extend Vigie without Swift by dropping a Markdown script file into the con
 Users see upcoming meetings, a month grid and a countdown, get a peek at each event's own reminder times, and join video calls from the notch.
 **FRs covered:** FR2, FR70, FR71, FR72, FR91, FR92 · FR98 (extended: calendar-reminder sound, Story 13.4) · PRD FR-50 (amended 2026-11-07)
 
-### Epic 14: Gemini CLI support
-Users who run Gemini CLI get its sessions (and usage if available); any agent that offers no hooks or logs still shows presence.
+### Epic 14: Antigravity CLI and Gemini CLI support
+Users who run Antigravity CLI (`agy`) or Gemini CLI (legacy) get their sessions (and usage if available); any agent that offers no hooks or logs still shows presence. Specified, not scheduled (2026-12-04).
 **FRs covered:** FR35, FR47, FR56, FR80, FR81, FR84, FR85
 
 ### Epic 15: Encrypted quick notes
@@ -4002,39 +4002,90 @@ So that I get the meeting warning I chose without a calendar glance taking space
 **When** the reminder peeks (or posts a macOS notification)
 **Then** the event title and calendar name are hidden (fixed-width dots); macOS notifications carry only the kind label
 
-## Epic 14: Gemini CLI support
+## Epic 14: Antigravity CLI and Gemini CLI support
 
-Users who run Gemini CLI get its sessions (and usage if available); any agent that offers no hooks or logs still shows presence.
+Users who run Antigravity CLI (`agy`) or Gemini CLI (legacy) get their sessions through the same modules, with honest reporting of what each integration can detect; any agent that offers no hooks or logs still shows presence.
 
-### Story 14.1: Gemini CLI adapter
+**Context (rewritten 2026-12-04).** Google announced on 2026-05-19 that Gemini CLI moves to Antigravity CLI (`agy`, written in Go; https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/). Consumer serving of Gemini CLI stopped on 2026-06-18. Gemini CLI is still maintained (v0.72.0 stable on 2026-12-02) for Code Assist Standard and Enterprise and for paid API-key users, with no end-of-life date. Romain's decision (2026-12-04): keep both. `agy` is the primary target and Gemini CLI is the legacy target. Romain uses neither, so **building these stories is not decided and not scheduled**: they are specified for the general release. Nothing here is ticked. Running `agy` or `gemini` with a prompt to record a live sample needs Romain's OK (agent CLIs are his to install and use). Facts below come from the official docs read on 2026-12-04 (antigravity.google/docs/hooks, /settings, /cli/conversations, /cli/commands/usage, /cli/gcli-migration; the Gemini CLI hooks blog https://developers.googleblog.com/tailor-gemini-cli-to-your-workflow-with-hooks/ and its docs). Anything the docs do not say is listed as an open question in the story.
 
-As a Gemini CLI user,
-I want my Gemini sessions tracked like Claude's and Codex's,
+| Story | Title | Status |
+|---|---|---|
+| 14.1 | Antigravity CLI adapter | specified, not scheduled |
+| 14.2 | Process-only presence tier | specified, not scheduled (serves both CLIs) |
+| 14.3 | Antigravity usage provider | ON HOLD (no scriptable source) |
+| 14.4 | Gemini CLI adapter (legacy) | specified, not scheduled |
+| 14.5 | Gemini CLI usage provider (legacy) | ON HOLD (no scriptable source) |
+
+### Story 14.1: Antigravity CLI adapter
+
+**Status:** specified, not scheduled (2026-12-04).
+
+As an Antigravity CLI user,
+I want my `agy` sessions tracked like Claude's and Codex's,
 So that all my agents are in one place.
 
-**Requirements:** FR84, FR85, FR35, FR80, NFR18, A45
+**Requirements:** FR84 (extended), FR85, FR35, FR80, NFR18, AD-22, AD-23, A45 · **Depends on:** Epic 4 contracts (normalized events, `AgentAdapter`, `IntegrationInstaller`, Story 4.7 backup and consent), Story 8.1 (fixtures and version-gating pattern)
 
 **Acceptance Criteria:**
 
-**Given** the installed Gemini CLI
-**When** research runs first
-**Then** fixtures and a note under `Packages/Adapters/Gemini/Tests/Fixtures/<cli-version>/` record whether hooks exist, the session/telemetry file locations, and which normalized events are observable
+**Given** `Packages/Adapters/Antigravity` registered with one line in App assembly
+**When** the build runs
+**Then** neither `agents.sessions` nor `agents.usage` changes (NFR23), and the adapter id is `agy` (lowercase single word, AD naming)
 
-**Given** hooks are supported
-**When** the user connects Gemini
-**Then** the adapter's `integrationPlan` adds `<symlink> hook gemini` entries via `IntegrationInstaller` after diff confirmation; otherwise it uses transcript watching
+**Given** research runs before the adapter code
+**When** fixtures are prepared
+**Then** `Packages/Adapters/Antigravity/Tests/Fixtures/<cli-version>/` holds one payload per hook event built from the documented schema, each file labeled `documented-not-recorded`
+**And** a live recording (a real `agy` run with a prompt) is made only with Romain's OK, and replaces the labeled fixtures one by one; a note records the `agy --version` used
 
-**Given** unobservable events
-**When** Settings › Agents › Gemini renders
-**Then** it states which statuses can't be shown
+**Given** Connect in Settings › Agents › Antigravity
+**When** the user confirms the diff
+**Then** `IntegrationInstaller` writes entries calling `<symlink> hook agy` into the global `~/.gemini/config/hooks.json`, under one hook-set name owned by Vigie, for `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation` and `Stop`
+**And** tool events use a matcher group (`"matcher": ".*"`, `"hooks": [{"type": "command", "command": ..., "timeout": ...}]`); `SessionStart`, `PreInvocation`, `PostInvocation` and `Stop` take the handler list directly under the event key, as the docs specify
+**And** the file is backed up before the first change, existing hook sets are never touched, and Disconnect removes only Vigie's hook set (as the Claude adapter does, Story 4.7); if the user declines, nothing is written and Settings shows manual instructions
+**And** nothing is ever written to hooks in `settings.json` (the docs say they are not loaded there)
 
-**Given** an unsupported version
-**When** detected
-**Then** no statuses are emitted and a setup-problem alert is raised
+**Given** a hook payload arrives (stdin, camelCase: `conversationId`, `workspacePaths`, `transcriptPath`, `modelName`, `lastUserInput`, `hookEventName`, `cwd`)
+**When** the adapter maps it
+**Then** `conversationId` is the session id and `cwd` is the project path
+**And** `SessionStart` -> `session.start` (idle), `PreInvocation` -> `prompt.submit` (working), `PreToolUse` -> `tool.start` (last action from `toolCall.name` and `args`), `PostToolUse` -> `tool.end` (an `error` field is recorded in the last-action line, it does not fail the session), `PostInvocation` -> no status change
+
+**Given** a `Stop` payload
+**When** `fullyIdle` is `false` (background tasks still run)
+**Then** the session stays working and no done alert is raised (same trap as the Claude Code `Stop` with running background subagents, fixed 2026-12-04)
+**And** when `fullyIdle` is `true`, `terminationReason` decides: `NO_TOOL_CALL` and `TERMINAL_STEP_TYPE` -> `turn.end` (done); `ERROR` -> `session.error` (failed, with `error` as the message); `USER_CANCELED` -> idle with no done alert; `MAX_INVOCATIONS`, `MAX_FORCED_INVOCATIONS` and `MAX_TOKEN_BUDGET_EXCEEDED` -> failed with a message naming the limit; `TERMINAL_CUSTOM_HOOK` and `INJECTED_RESPONSE` -> idle with no alert [ASSUMPTION: proposed mapping, to confirm with a live sample]
+**And** `continuationActive` true keeps the session working
+
+**Given** the adapter capabilities
+**When** Settings › Agents › Antigravity renders
+**Then** it states "Antigravity sessions can't show blocked": `agy` has no Notification, UserPromptSubmit or PermissionRequest hook event, and a hook cannot observe the approval prompt, so `needs.input` is never emitted and the status is never shown (honest capability flags, FR35)
+**And** the settings pane notes that `agy` can ask for approval or an answer with its own bell and desktop notification (`notifications` in `~/.gemini/antigravity-cli/settings.json`), and Vigie never edits that file
+
+**Given** subagent tools (`invoke_subagent`, `manage_subagents`, `define_subagent`)
+**When** they appear as `PreToolUse` or `PostToolUse` tool names
+**Then** they are shown as ordinary last-action lines; no subagent state is derived from them
+
+**Given** the installed `agy` version from `agy --version`
+**When** it is below the minimum hook version (open question: unknown) or cannot be parsed
+**Then** no statuses are emitted and the setup-problem alert reads `Antigravity adapter: CLI version X unsupported` (UX copy)
+
+**Given** fixture payloads
+**When** CI runs `adapter-fixtures`
+**Then** replayed payloads produce the expected normalized event sequence, including a `Stop` with `fullyIdle: false` followed by a `Stop` with `fullyIdle: true`
+
+**Open questions (not in the docs, to settle by live sample with Romain's OK):**
+- Minimum `agy` version that supports hooks (Romain's Mac has 1.5.x).
+- Hook exit-code semantics, environment variables and working directory of a hook process.
+- Whether `Stop` fires once per user turn or once per execution loop.
+- Whether tool calls made inside a subagent fire `PreToolUse` and `PostToolUse`.
+- Whether `SessionStart` fires on resume, and whether a session end event exists (no `SessionEnd`; liveness may need the process scan of Story 14.2).
+- The line schema of `transcript.jsonl` (`~/.gemini/antigravity-cli/brain/<conversationId>/.system_generated/logs/`), so a transcript tier is out of scope until it is documented or recorded.
+- `/docs/cli/statusline` (stdin schema), `/docs/cli/reference` and the install page were not read; the `statusLine` setting could be a second signal.
 
 ### Story 14.2: Process-only presence tier
 
-As a user of an agent with neither hooks nor readable logs,
+**Status:** specified, not scheduled (2026-12-04). It serves both CLIs and any agent without hooks or logs. Story 1.7b (look) is done 2026-11-07; the scan itself is not built.
+
+As a user of an agent with neither hooks nor readable logs (or of `agy` or `gemini` before they are connected),
 I want at least to see that it is running,
 So that I know a session exists even without status.
 
@@ -4051,27 +4102,121 @@ So that I know a session exists even without status.
 **When** liveness runs
 **Then** the presence session is removed
 
-### Story 14.3: Gemini usage provider
+**Given** the Antigravity (14.1) or Gemini (14.4) adapter is installed but not connected
+**When** the scan finds an `agy` or `gemini` process
+**Then** a presence-only session appears for it, and it is replaced by the full session once hooks are connected and an event arrives (added 2026-12-04)
+**And** the process names to match are listed in the adapter capabilities (`agy`; `gemini` as a Node process whose script path ends in `gemini`)
 
-As a Gemini CLI user,
-I want my Gemini usage (daily quota) shown if Gemini exposes it locally,
+**Open questions:** the exact process name and argv of a running `agy` (Go binary) and of `gemini` (Node) need one observation each; for `agy`, `agy conversations list` (read-only, STATUS active/idle) could confirm liveness, but its output format is undocumented.
+
+### Story 14.3: Antigravity usage provider
+
+**Status:** ON HOLD, specified, not scheduled (2026-12-04). Nothing to build until a scriptable source exists.
+
+As an Antigravity CLI user,
+I want my `agy` quota (weekly limit and five-hour limit) shown if Antigravity exposes it locally,
 So that I track it alongside my other agents.
 
-**Requirements:** FR56, FR47, UX-DR78 (daily window), PRD FR-29, A46
+**Requirements:** FR47, UX-DR78 (windows per provider), PRD FR-29, A46 (applies as ruled: the story may close with "not available") · **Depends on:** Story 7.1 (usage database), Story 7.10 (Accounts)
 
 **Acceptance Criteria:**
 
-**Given** the 14.1 research found a usable local source
-**When** ingested through the Gemini `logReader`
-**Then** the `gemini` provider contributes tokens/cost and, if available, a daily window shown as a single ring and `DAILY QUOTA ONLY` card meta
+**Given** the current docs
+**When** the story is reviewed
+**Then** the recorded finding is: the only quota surface is the `/usage` (`/quota`) TUI panel (weekly limit and five-hour limit per model group); no file, endpoint or command output is documented; `useG1Credits` exists as a setting
 
-**Given** no usable source exists
-**When** the story closes
-**Then** the decision is recorded and Settings › Agents › Gemini states that usage is not available (A46)
+**Given** no scriptable source exists
+**When** Settings › Agents › Antigravity renders
+**Then** it states that usage is not available (A46), the `agy` provider is not registered and no ring appears; parsing the TUI panel is out of scope
 
-**Given** a usable source and several Gemini Accounts (Story 7.10)
-**When** usage is ingested
-**Then** each Account's location is read separately (added 2026-11-06)
+**Given** the unblock condition is met (a documented file or endpoint carrying the weekly or five-hour limits, or token counts in a documented log)
+**When** the story is reopened
+**Then** an `agy` provider contributes tokens and cost (if pricing is known) and windows with % and reset time shown with the existing ring and Usage tab rules, and each Account's location (OAuth, API key or ADC; Story 7.10) is read separately
+
+**Open questions:** whether the transcript or the SQLite store used for idle conversations holds token counts; whether `/usage` data is also reachable by a command-line flag; how API-key (`"modelProvider": "gemini"` with `GEMINI_API_KEY`) users are metered, since the panel may then not apply. Secrets are never read or logged (SecretStore rule).
+
+### Story 14.4: Gemini CLI adapter (legacy)
+
+**Status:** specified, not scheduled (2026-12-04).
+
+As a Gemini CLI user (Code Assist Standard or Enterprise, or a paid API key),
+I want my Gemini sessions tracked like Claude's and Codex's,
+So that all my agents are in one place.
+
+**Requirements:** FR84, FR85, FR35, FR80, NFR18, AD-22, AD-23, A45 · **Depends on:** Epic 4 contracts, Story 8.1 (pattern), Story 14.1 (same approach for the capability note)
+
+**Acceptance Criteria:**
+
+**Given** `Packages/Adapters/Gemini` registered with one line in App assembly
+**When** the build runs
+**Then** neither `agents.sessions` nor `agents.usage` changes (NFR23), and the adapter id is `gemini`
+
+**Given** research runs before the adapter code
+**When** fixtures are prepared
+**Then** `Packages/Adapters/Gemini/Tests/Fixtures/<cli-version>/` holds one payload per used event built from the documented schema, labeled `documented-not-recorded`; a live recording needs Romain's OK and a `gemini` install (not on this Mac's PATH on 2026-12-04)
+
+**Given** the installed version from `gemini --version`
+**When** it is below 0.26.0 (hooks enabled by default from that version) or cannot be parsed
+**Then** no statuses are emitted and the setup-problem alert reads `Gemini adapter: CLI version X unsupported` (UX copy)
+
+**Given** Connect in Settings › Agents › Gemini
+**When** the user confirms the diff
+**Then** `IntegrationInstaller` adds `<symlink> hook gemini` entries to the `hooks` key of the user-level `~/.gemini/settings.json`, as arrays of matcher groups (`"matcher": "*"`, `"hooks": [{"type": "command", "command": ..., "name": ..., "timeout": <ms>}]`), for `SessionStart`, `SessionEnd`, `BeforeAgent`, `AfterAgent`, `BeforeTool`, `AfterTool` and `Notification`, with a backup first and Disconnect removing only Vigie's entries
+**And** the project file `.gemini/settings.json` (highest precedence) and the system file `/etc/gemini-cli/settings.json` are read-only for Vigie; Settings warns when either one defines hooks that could shadow or duplicate Vigie's, and never edits them
+
+**Given** our hook command runs
+**When** Gemini parses its stdout
+**Then** the command prints nothing, or only valid JSON, on stdout and exits 0 (the docs: exit 0 parses stdout as JSON, exit 2 blocks the action, any other code is a warning); it never exits 2, so a Vigie problem can never block the agent
+**And** diagnostics go to stderr or the Vigie log, never to stdout
+
+**Given** a hook payload arrives (stdin, snake_case: `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `timestamp`)
+**When** the adapter maps it
+**Then** `SessionStart` -> `session.start` (idle; `source` startup, resume or clear recorded), `BeforeAgent` -> `prompt.submit` (working), `BeforeTool` -> `tool.start` and `AfterTool` -> `tool.end` (last action from `tool_name` and `tool_input`), `AfterAgent` -> `turn.end` (done), `SessionEnd` -> `session.end`
+**And** `Notification` with `notification_type` `ToolPermission` -> `needs.input` (blocked), cleared by the next `BeforeTool`, `AfterTool` or `AfterAgent` for that session; any other `notification_type` is ignored until documented
+**And** `AfterAgent` with `stop_hook_active` true is treated as a continuation, not a done alert [ASSUMPTION: to confirm]
+
+**Given** the adapter capabilities
+**When** Settings › Agents › Gemini renders
+**Then** blocked is listed as supported only for tool permission prompts, and "Gemini sessions can't show failed" appears (no error event is documented)
+
+**Given** fixture payloads
+**When** CI runs `adapter-fixtures`
+**Then** replayed payloads produce the expected normalized event sequence, including a `ToolPermission` notification cleared by the next tool event
+
+**Open questions:**
+- The first release that shipped hooks (0.26.0 is "enabled by default"; earlier availability is unconfirmed).
+- Other `notification_type` values besides `ToolPermission` (for example an idle or finished notice).
+- Whether `AfterAgent` fires on error or on user cancel, and what `prompt_response` holds then.
+- Whether `SessionEnd` fires on a killed terminal.
+- Session log format under `~/.gemini/tmp/<project_hash>/chats/` (undocumented; a transcript tier is out of scope until documented).
+- Gemini CLI's own notification or bell setting (not found in the docs).
+
+### Story 14.5: Gemini CLI usage provider (legacy)
+
+**Status:** ON HOLD, specified, not scheduled (2026-12-04). Nothing to build until a scriptable quota source exists.
+
+As a Gemini CLI user,
+I want my Gemini usage shown if Gemini exposes it locally,
+So that I track it alongside my other agents.
+
+**Requirements:** FR56, FR47, UX-DR78 (daily window), PRD FR-29, A46 · **Depends on:** Story 7.1, Story 7.10, Story 14.4
+
+**Acceptance Criteria:**
+
+**Given** the current docs
+**When** the story is reviewed
+**Then** the recorded finding is: quota is shown only by the interactive `/stats` command; no file or endpoint is documented; the daily caps seen in secondary sources (1000 Code Assist individual, 250 free key, 1500 Standard, 2000 Enterprise) are unverified and are not hard-coded
+
+**Given** no scriptable quota source exists
+**When** Settings › Agents › Gemini renders
+**Then** it states that usage is not available (A46) and no ring appears
+
+**Given** a documented source is confirmed
+**When** the story is reopened
+**Then** the `gemini` provider contributes tokens and cost (if pricing is known) and, if a daily limit is available, a daily window shown as a single ring with `DAILY QUOTA ONLY` card meta; each Account's location is read separately (added 2026-11-06)
+**And** token counts may come from telemetry (`outfile` target, events `gemini_cli.user_prompt` and `tool_call`) or from headless `--output-format stream-json` `result` stats; both are options to verify, and Vigie never enables telemetry in the user's settings without the same diff-and-consent step as hooks
+
+**Open questions:** format of the session logs in `~/.gemini/tmp/<project_hash>/chats/`; whether telemetry to a local `outfile` carries token counts per model; how a paid API key is metered.
 
 ## Epic 15: Encrypted quick notes
 
@@ -4918,7 +5063,7 @@ So that I never have to remember it.
 - **NFR coverage:** ~~27 / 27 active (NFR21 superseded)~~ ~~28 / 28 active, NFR21 superseded (updated 2026-11-07: NFR29 → 19.2)~~ 29 / 29 active (updated 2026-11-25: NFR21 reinstated → 1.1, 19.2). **UX-DR coverage:** ~~79 / 79 (UX-DR74 Support pane superseded)~~ 106 / 106 active UX-DRs map to at least one story AC (UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded; updated 2026-11-07). No uncovered requirement.
 - **Update run 2026-11-07 (step 1, requirements inventory):** NFR29 and UX-DR80–UX-DR107 added, UX-DR20 superseded by UX-DR83; inventory now NFR1–NFR29 (28 active) and UX-DR1–UX-DR107. The coverage counts above were recomputed in step 3.
 - **Update run 2026-11-07 (step 3, story ACs):** acceptance criteria updated so every PRD FR, NFR29, AD requirement and UX-DR1–UX-DR107 is tested by at least one story AC (changed ACs struck through and marked *Amended 2026-11-07*, new ACs marked *(added 2026-11-07)*); Stories 3.9 (peek concurrency, from 3.2) and 12.11 (script page, from 12.5) split out for size; Epic 20 build order noted (old numbers 20.1 → 20.2 → 20.5 → 20.6 → 20.3 → 20.4; renumbered in step 4 so the numbers follow it); A41 and A42 superseded; AD-13 amended (Pomodoro work-phase end = `time.break_reminder`).
-- **Totals:** 21 epics; 130 stories (recounted 2026-11-07; the earlier figure of 127 was one short), of which 129 active and 1 superseded (17.3); 9.10, 3.9 and 12.11 added 2026-11-07.
+- **Totals:** 21 epics; 132 stories (recounted 2026-11-07; the earlier figure of 127 was one short), of which 131 active and 1 superseded (17.3); 9.10, 3.9 and 12.11 added 2026-11-07; 14.4 and 14.5 added 2026-12-04.
 - **Architecture amendments (done 2026-11-06):** stories 3.8, 7.10, 8.4, 9.8, 9.9, 12.8–12.10, 20.x, 21.x and changed 6.2/6.3 cite the amended AD-6, AD-13, AD-16, AD-18, AD-20, AD-23 and the new AD-24 (Privacy mode), AD-25 (Away service), AD-26 (activity log).
 - **Starter:** no starter template; Epic 1 Story 1 is the SwiftPM-first scaffold from the Structural Seed (AD-2). Module, adapter and terminal packages are created by the first story that needs them (no big upfront package creation).
 - **Data creation:** stores are created when first needed — `sessions.json` (4.5), shelf index (9.2), usage GRDB database (7.1), notes files (15.2), `local.toml` (2.3).
@@ -4989,7 +5134,7 @@ Every judgement call made while running the workflow unattended. Format: **id �
 - **A43** **[RULED 2026-11-06: shelf-expiry and script warnings use the quota-warning yellow (Stories 9.4, 12.5; DESIGN and EXPERIENCE updated)]** — Story 9.4 (EXPERIENCE OQ22) — Shelf expiry and script warn thresholds keep the working hue (as specified), not the quota-warning yellow. · *Alternative: use quota-warning yellow.*
 - **A44** **[RULED 2026-11-06: accepted as proposed]** — Story 4.8 — Ignored paths: all events of a session whose `cwd` is under an ignored path are dropped at SessionStore (no glyph, no alert). · *Alternative: track but hide from the notch.*
 - **A45** **[RULED 2026-11-06: accepted as proposed]** — Stories 4.6, 8.1, 14.1 — Agent CLI facts in SPEC are unverified; each adapter story starts by recording real fixtures and confirming capabilities. · *Alternative: a separate research story per adapter.*
-- **A46** **[RULED 2026-11-06: accepted as proposed]** — Story 14.3 — Gemini usage may have no usable local source; the story can close with "not available" recorded. · *Alternative: drop Gemini usage from v0.3.*
+- **A46** **[RULED 2026-11-06: accepted as proposed]** — Stories 14.3 and 14.5 — Antigravity and Gemini usage may have no usable local source (both on hold 2026-12-04); the story can close with "not available" recorded. · *Alternative: drop Gemini usage from v0.3.*
 - **A47** **[RULED 2026-11-06: accepted as proposed]** — Step 4 — Some stories are at the upper end of one dev-agent session (2.5, 2.10, 4.2, 4.5, 7.7, 12.5, 17.1, 18.1) and may need splitting at sprint planning. · *Alternative: split them now.*
 - **A48** **[RULED 2026-11-06: accepted as proposed]** — Epics 1, 6 — CI (`ci.yml`) is in Epic 1 so agent work is gated from day one; the signed release pipeline closes v0.1 in Epic 6. · *Alternative: release pipeline first, right after the scaffold.*
 - **A49** **[RULED 2026-11-06: accepted as proposed]** — Story 6.1 (§14.9) — Apple and GitHub prerequisites (org Developer ID, App Store Connect key, provisioning profiles, Sparkle keys, `release` environment, GitHub org name such as `vigie-app`) are manual tasks for Romain, documented as a checklist. · *Alternative: a dedicated non-code setup story in Epic 1.*
