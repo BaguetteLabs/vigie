@@ -112,6 +112,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     public let liveness: any ProcessLiveness
     /// Where `~` in `ignored_paths` points.
     public let homeDirectory: URL
+    /// Reads a project's `.git` to name the repository of a session first seen mid-way (``ProjectFolder``).
+    public let projectFileSystem: any ProjectFileSystem
 
     @ObservationIgnored var eventTask: Task<Void, Never>?
     @ObservationIgnored var readyTask: Task<Void, Never>?
@@ -175,6 +177,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         adapterSettingsStores: [AgentID: any AdapterSettingsStore] = [:],
         liveness: any ProcessLiveness = SystemProcessLiveness(),
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        projectFileSystem: any ProjectFileSystem = DiskProjectFileSystem(),
         openSettings: (@MainActor @Sendable (String) -> Void)? = nil
     ) {
         self.adapters = adapters
@@ -185,6 +188,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         self.openSettings = openSettings
         self.liveness = liveness
         self.homeDirectory = homeDirectory
+        self.projectFileSystem = projectFileSystem
     }
 
     public func start(context: any ModuleContext) async throws {
@@ -226,6 +230,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
             await persister.write(store.snapshot, generation: store.generation)
         }
         syncState()
+        await resolveLaunchFolders()
 
         // Subscribe before returning (AD-6 launch order: modules subscribe before the spool replay).
         let stream = context.events.subscribe(topicPrefix: "agent.")
@@ -240,6 +245,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 let save = await self?.apply(
                     batch.events, replayed: message.replayed, accountLocation: batch.accountLocation)
                 if let save { await persister.write(save.sessions, generation: save.generation) }
+                await self?.resolveLaunchFolders()
             }
         }
 
@@ -450,6 +456,21 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         guard let location, let adapter = adapters.adapter(for: agent) else { return .default }
         let settings = adapterContexts[agent]?.settings ?? DefaultsReadOnlySettings(descriptors: adapter.settings)
         return AgentAccounts.attribute(location, among: adapter.accounts(settings: settings), home: homeDirectory)
+    }
+
+    /// Pins the launch folder of every session that has none: the repository holding its `cwd` (a session first
+    /// seen mid-way, or saved before the folder was pinned). The disk reads run off the main actor; persists.
+    nonisolated func resolveLaunchFolders() async {
+        let pending = await store.unpinnedFolders
+        guard !pending.isEmpty else { return }
+        let fileSystem = projectFileSystem
+        let roots = pending.mapValues { ProjectFolder.repositoryRoot(containing: $0, fileSystem: fileSystem) }
+        guard let save = await pinLaunchFolders(roots), let persister = await persister else { return }
+        await persister.write(save.sessions, generation: save.generation)
+    }
+
+    func pinLaunchFolders(_ folders: [SessionKey: URL]) -> (sessions: [Session], generation: Int)? {
+        store.pinLaunchFolders(folders) ? (store.snapshot, store.generation) : nil
     }
 
     /// One liveness pass with the processes checked off the main actor; persists any removal.

@@ -173,7 +173,7 @@ final class RecordingHost: HostControl, @unchecked Sendable {
         #expect(alert.kind == "session.failed")
         #expect(alert.category == "HOST SLEPT")
         #expect(alert.body == "Run interrupted during Bash")
-        #expect(alert.title == "www / a")
+        #expect(alert.title == "a")
         #expect(alert.action == .module(id: "agents.sessions", actionID: "focus", payload: Data("fake:a".utf8)))
 
         let row = try #require(s.module.tabSnapshot(now: Self.wokeAt + 120).rows.first { $0.id == "fake:a" })

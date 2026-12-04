@@ -265,18 +265,6 @@
         }
       }
     },
-    "agentsSessions.alert.title" : {
-      "comment" : "Session alert title: parent folder / project folder.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ / %2$@"
-          }
-        }
-      }
-    },
     "agentsSessions.alert.blocked.tool" : {
       "comment" : "Blocked alert detail: agent name, then the tool waiting for approval (e.g. Claude Code wants to run Bash).",
       "extractionState" : "manual",

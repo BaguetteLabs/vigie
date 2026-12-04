@@ -175,6 +175,13 @@ public enum SessionReducer {
         }
         let context = event.context
         set(\.cwd, context.cwd)
+        // Pinned once (never `overwrite`): later `cd`s must not rename the project.
+        if session.launchFolder == nil {
+            var sessionStartCwd: URL?
+            if case .sessionStart = event { sessionStartCwd = context.cwd }
+            session.launchFolder = ProjectFolder.pinnedFolder(
+                projectDir: context.projectDir, sessionStartCwd: sessionStartCwd)
+        }
         set(\.tty, context.tty)
         set(\.terminal, context.terminal)
         set(\.agentProcess, context.agentProcess)
@@ -308,6 +315,29 @@ public final class SessionStore {
         refresh()
         generation += 1
         return true
+    }
+
+    /// Sessions with a `cwd` but no pinned launch folder yet, with the `cwd` to look the repository up from.
+    public var unpinnedFolders: [SessionKey: URL] {
+        table.compactMapValues { $0.launchFolder == nil ? $0.cwd : nil }
+    }
+
+    /// Pins the launch folder found for sessions that had none (a session first seen mid-way, or saved by an
+    /// older version). Never replaces a folder already pinned. Persisted. Returns true when a session changed.
+    @discardableResult
+    public func pinLaunchFolders(_ folders: [SessionKey: URL]) -> Bool {
+        var changed = false
+        for (key, folder) in folders {
+            guard var session = table[key], session.launchFolder == nil else { continue }
+            session.launchFolder = folder
+            table[key] = session
+            changed = true
+        }
+        if changed {
+            refresh()
+            generation += 1
+        }
+        return changed
     }
 
     /// The table to persist, in urgency order.

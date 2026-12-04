@@ -18,7 +18,11 @@ public struct Session: Hashable, Sendable, Identifiable {
     public internal(set) var lastEventAt: Date
     /// The last tool the agent ran (`tool.start` / `tool.end`).
     public internal(set) var lastAction: String?
+    /// The agent's current folder; it follows `cd`. Focus matching reads this one.
     public internal(set) var cwd: URL?
+    /// The folder the session was launched in, pinned for its lifetime (see ``ProjectFolder``). nil until known:
+    /// the project then reads from `cwd`, and the module looks the repository up off the main actor.
+    public internal(set) var launchFolder: URL?
     public internal(set) var tty: String?
     public internal(set) var terminal: TerminalHint?
     public internal(set) var agentProcess: AgentProcessRef?
@@ -44,11 +48,9 @@ public struct Session: Hashable, Sendable, Identifiable {
 
     public var id: SessionKey { key }
     public var agentID: AgentID { key.agentID }
-    /// The project name: the last path component of `cwd`.
+    /// The project name: the last path component of the launch folder, else of `cwd`.
     public var projectName: String? {
-        guard let cwd else { return nil }
-        let name = cwd.standardizedFileURL.lastPathComponent
-        return name.isEmpty || name == "/" ? nil : name
+        ProjectFolder.name(of: launchFolder ?? cwd)
     }
 
     public init(
@@ -58,6 +60,7 @@ public struct Session: Hashable, Sendable, Identifiable {
         lastEventAt: Date,
         lastAction: String? = nil,
         cwd: URL? = nil,
+        launchFolder: URL? = nil,
         tty: String? = nil,
         terminal: TerminalHint? = nil,
         agentProcess: AgentProcessRef? = nil,
@@ -75,6 +78,7 @@ public struct Session: Hashable, Sendable, Identifiable {
         self.lastEventAt = lastEventAt
         self.lastAction = lastAction
         self.cwd = cwd
+        self.launchFolder = launchFolder
         self.tty = tty
         self.terminal = terminal
         self.agentProcess = agentProcess
@@ -104,6 +108,7 @@ extension Session: Codable {
         case lastEventAt = "last_event_at"
         case lastAction = "last_action"
         case cwd
+        case launchFolder = "launch_folder"
         case tty
         case terminal
         case agentProcess = "agent_process"
@@ -129,6 +134,9 @@ extension Session: Codable {
         lastEventAt = try container.decode(Date.self, forKey: .lastEventAt)
         lastAction = try container.decodeIfPresent(String.self, forKey: .lastAction)
         cwd = try container.decodeIfPresent(String.self, forKey: .cwd).map { URL(fileURLWithPath: $0) }
+        // Sessions saved before the launch folder was pinned have none: the module looks it up at launch.
+        launchFolder = try container.decodeIfPresent(String.self, forKey: .launchFolder)
+            .map { URL(fileURLWithPath: $0) }
         tty = try container.decodeIfPresent(String.self, forKey: .tty)
         terminal = try container.decodeIfPresent(TerminalHint.self, forKey: .terminal)
         agentProcess = try container.decodeIfPresent(AgentProcessRef.self, forKey: .agentProcess)
@@ -150,6 +158,7 @@ extension Session: Codable {
         try container.encode(lastEventAt, forKey: .lastEventAt)
         try container.encodeIfPresent(lastAction, forKey: .lastAction)
         try container.encodeIfPresent(cwd?.path, forKey: .cwd)
+        try container.encodeIfPresent(launchFolder?.path, forKey: .launchFolder)
         try container.encodeIfPresent(tty, forKey: .tty)
         try container.encodeIfPresent(terminal, forKey: .terminal)
         try container.encodeIfPresent(agentProcess, forKey: .agentProcess)

@@ -74,7 +74,7 @@ final class RecordingNotifier: Notifier, @unchecked Sendable {
         let event = try #require(events.first)
         #expect(event.kind == "session.blocked")
         #expect(event.severity == .critical)
-        #expect(event.title == "www / vigie")
+        #expect(event.title == "vigie")
         #expect(event.body == "Fake wants to run Bash")
         #expect(event.category == "NEEDS INPUT")
         #expect(event.dedupeKey == "fake:a")

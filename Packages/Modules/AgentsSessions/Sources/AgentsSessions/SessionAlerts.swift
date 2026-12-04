@@ -156,14 +156,9 @@ extension AgentsSessionsModule {
             category: category)
     }
 
-    /// `project / branch-or-path`. Branches arrive with Epic 8; until then the last two components of `cwd`
-    /// (`www / vigie`), or the project alone.
+    /// The project name (the launch folder, not the current subfolder or worktree).
     func alertTitle(_ session: Session) -> String {
-        let project = rowText.project(session)
-        guard let cwd = session.cwd?.standardizedFileURL else { return project }
-        let parent = cwd.deletingLastPathComponent().lastPathComponent
-        guard !parent.isEmpty, parent != "/", parent != project else { return project }
-        return SessionRowText.format("agentsSessions.alert.title", parent, project)
+        rowText.project(session)
     }
 
     /// `Claude Code wants to run Bash` (the tool from the last `tool.start`), else the agent's own message, else
