@@ -63,7 +63,7 @@ public struct WidgetCard<Content: View>: View {
         .background(theme.color(.surfaceCard), in: shape)
         .overlay(alignment: .top) {
             if !theme.usesCornerMarks {
-                IrisFilament().clipShape(shape)
+                IrisFilament(followingRadius: theme.radius(.card))
             }
         }
         .overlay {
@@ -113,23 +113,53 @@ public struct WidgetCard<Content: View>: View {
 struct IrisFilament: View {
     @Environment(\.vigieTheme) private var theme
     @State private var phase: CGFloat = 0
+    /// When set, the filament is drawn as the top part of a rounded card border of this corner radius
+    /// (the 1px line bends down both corner arcs); nil draws a straight 1px line.
+    var followingRadius: CGFloat?
 
     var body: some View {
+        if let radius = followingRadius {
+            rim(radius: radius)
+        } else {
+            line
+        }
+    }
+
+    /// The gradient stroked along the card's rounded border, kept to the top band of one corner radius so
+    /// it ends where the arcs turn vertical.
+    private func rim(radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return
+            gradient
+            .mask { shape.strokeBorder(Color.black, lineWidth: theme.a11y.hairlineWidth) }
+            .mask(alignment: .top) { Rectangle().frame(height: radius) }
+            .opacity(theme.a11y.solidHairlines ? 1 : ComponentMetrics.filamentOpacity(theme.look))
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+            .onAppear(perform: start)
+            .onChange(of: theme.loopsEnabled) { start() }
+    }
+
+    private var gradient: some View {
         let colors = [
             theme.color(.filament1), theme.color(.filament2), theme.color(.filament3), theme.color(.filament1),
         ]
-        GeometryReader { proxy in
+        return GeometryReader { proxy in
             let width = proxy.size.width
             LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
-                .frame(width: width * 2)
+                .frame(width: width * 2, alignment: .leading)
                 .offset(x: -width * phase)
         }
-        .frame(height: ComponentMetrics.hairline)
-        // Increase contrast: decorative elements reach 3:1 (the resolver floors `filament-*`); full strength.
-        .opacity(theme.a11y.solidHairlines ? 1 : ComponentMetrics.filamentOpacity(theme.look))
-        .accessibilityHidden(true)
-        .onAppear(perform: start)
-        .onChange(of: theme.loopsEnabled) { start() }
+    }
+
+    private var line: some View {
+        gradient
+            .frame(height: ComponentMetrics.hairline)
+            // Increase contrast: decorative elements reach 3:1 (the resolver floors `filament-*`); full strength.
+            .opacity(theme.a11y.solidHairlines ? 1 : ComponentMetrics.filamentOpacity(theme.look))
+            .accessibilityHidden(true)
+            .onAppear(perform: start)
+            .onChange(of: theme.loopsEnabled) { start() }
     }
 
     private func start() {
