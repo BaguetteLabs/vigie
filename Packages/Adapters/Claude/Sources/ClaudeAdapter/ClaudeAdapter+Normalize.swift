@@ -19,7 +19,8 @@ extension ClaudeAdapter {
     /// - `PreToolUse` / `PostToolUse` → `tool.start` / `tool.end` (`tool_name`)
     /// - `Notification` with `notification_type == "permission_prompt"` → `needs.input(.permissionPrompt)`;
     ///   a type containing `error` → `session.error`; `idle_prompt` and anything else → nothing
-    /// - `Stop` → `turn.end`, also while `background_tasks` still run
+    /// - `Stop` → `turn.end`, with `backgroundTasks` = the `background_tasks` entries of `type` `subagent` whose
+    ///   `status` is `running` (fixture `Stop.background_tasks`); other task types are not counted (no fixture)
     /// - `SubagentStop` → `subagent.end`, except Claude Code's internal helpers (`agent_type` empty or absent)
     /// - `SessionEnd` → `session.end` (`reason`)
     /// - anything else (incl. `PermissionRequest`, not installed and not in the fixtures), or no `session_id` → `[]`
@@ -58,7 +59,7 @@ extension ClaudeAdapter {
             }
             return []
         case "Stop":
-            return [.turnEnd(context)]
+            return [.turnEnd(context, backgroundTasks: Self.runningSubagents(in: raw["background_tasks"]))]
         case "SubagentStop":
             guard Self.nonEmpty(raw["agent_type"]) != nil else { return [] }
             return [.subagentEnd(context)]
@@ -67,6 +68,14 @@ extension ClaudeAdapter {
         default:
             return []
         }
+    }
+
+    /// Entries of `background_tasks` with `type == "subagent"` and `status == "running"`.
+    private static func runningSubagents(in value: JSONValue?) -> Int {
+        guard case .array(let tasks)? = value else { return 0 }
+        return tasks.filter {
+            $0["type"]?.stringValue == "subagent" && $0["status"]?.stringValue == "running"
+        }.count
     }
 
     private static func nonEmpty(_ value: JSONValue?) -> String? {

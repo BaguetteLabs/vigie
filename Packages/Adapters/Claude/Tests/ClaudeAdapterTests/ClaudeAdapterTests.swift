@@ -208,6 +208,36 @@ func makeContext(settings: [String: any SettingValue] = [:], paths: [String: URL
         #expect(try Self.normalize("Stop.background_tasks").map(\.name) == [.turnEnd])
     }
 
+    @Test func stopCountsRunningBackgroundSubagents() throws {
+        guard case .turnEnd(_, let running)? = try Self.normalize("Stop.background_tasks").first else {
+            Issue.record("no turn.end")
+            return
+        }
+        #expect(running == 1)
+        guard case .turnEnd(_, let plain)? = try Self.normalize("Stop").first else {
+            Issue.record("no turn.end")
+            return
+        }
+        #expect(plain == 0)
+    }
+
+    @Test func stopIgnoresFinishedAndNonSubagentTasks() {
+        let tasks: JSONValue = .array([
+            .object(["type": .string("subagent"), "status": .string("completed")]),
+            .object(["type": .string("shell"), "status": .string("running")]),
+            .object(["type": .string("subagent")]),
+        ])
+        let raw: JSONValue = .object([
+            "hook_event_name": .string("Stop"), "session_id": .string("s"), "background_tasks": tasks,
+        ])
+        let events = ClaudeAdapter().normalize(Self.hook(raw), sentAt: Self.sentAt)
+        guard case .turnEnd(_, let count)? = events.first else {
+            Issue.record("no turn.end")
+            return
+        }
+        #expect(count == 0)
+    }
+
     @Test func errorNotificationIsSessionError() {
         let raw: JSONValue = .object([
             "hook_event_name": .string("Notification"), "session_id": .string("s"),

@@ -17,7 +17,11 @@ yields `session.error`.
 ## Other variants
 
 - `SubagentStop.internal.json`: `agent_type: ""`, Claude Code's internal helper (next-prompt suggestion). Ignored.
-- `Stop.background_tasks.json`: `Stop` while a background subagent still runs. Still `turn.end`.
+- `Stop.background_tasks.json`: `Stop` while a background subagent still runs. `background_tasks` is a list of
+  `{agent_type, description, id, status: "running", type: "subagent"}`; `id` equals the `agent_id` of that
+  subagent's later `SubagentStop` (which still lists itself as `running`). Still `turn.end`, with the count of
+  running `subagent` entries: the session stays working, no done. The session turns done at the `Stop` with an
+  empty list that follows the synthetic `<agent-message …>` prompt. Shell task entries: no fixture yet.
 - `UserPromptSubmit.agent_message.json`: synthetic `<agent-message …>` prompt after a background subagent hands
   back. `prompt.submit`: Claude works again.
 - `SessionStart.print.json` / `SessionEnd.print.json`: headless `claude -p` (no `model`; `reason: "other"`).
