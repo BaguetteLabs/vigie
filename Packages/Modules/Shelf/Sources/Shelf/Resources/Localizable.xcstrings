@@ -517,6 +517,42 @@
         }
       }
     },
+    "shelf.stash.problem.body" : {
+      "comment" : "Setup problem body; %@ is the list of error domains and codes, never a path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie could not keep a reference or a copy of it (%@)."
+          }
+        }
+      }
+    },
+    "shelf.stash.problem.category" : {
+      "comment" : "Kicker category of the Stash setup problem peek.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHELF"
+          }
+        }
+      }
+    },
+    "shelf.stash.problem.title" : {
+      "comment" : "Setup problem title when a Stash drop could be neither referenced nor copied.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf could not store your file"
+          }
+        }
+      }
+    },
     "shelf.stash.release" : {
       "comment" : "Drop display: Stash zone line while a drag hovers it.",
       "extractionState" : "manual",

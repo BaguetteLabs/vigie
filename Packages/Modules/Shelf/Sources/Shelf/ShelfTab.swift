@@ -159,10 +159,13 @@ extension ShelfModule {
             }
             return ShelfFileAccess(url: url) {}
         }
-        guard let bookmark = item.bookmark, let resolved = try? scope.resolve(bookmark) else { return nil }
+        let scoped = item.plainBookmark != true
+        guard let bookmark = item.bookmark, let resolved = try? scope.resolve(bookmark, scoped: scoped) else {
+            return nil
+        }
         let url = resolved.url
         let scope = scope
-        let started = scope.startAccessing(url)
+        let started = scoped && scope.startAccessing(url)
         let access = ShelfFileAccess(url: url) { if started { scope.stopAccessing(url) } }
         guard FileManager.default.fileExists(atPath: url.path) else {
             access.close()

@@ -11,7 +11,8 @@ import os
 /// ``ShelfStore/withSecurityScopedAccess(_:_:)``.
 ///
 /// A Stash drop that cannot be stored adds nothing, returns `DropResult.readout("NOT STASHED")` (the host shows
-/// it on the left wing for 2 s) and writes a `shelf.stash` activity entry; no alert, peek or sound (UX-DR101).
+/// it on the left wing for 2 s) and writes a `shelf.stash` activity entry; no alert, peek or sound (UX-DR101),
+/// except a `setup.problem` when a file got no bookmark and no copy.
 ///
 /// AirDrop (Story 9.8, `AirDrop.swift`): files dropped on it open the system AirDrop picker; nothing is stashed.
 ///
@@ -31,6 +32,7 @@ public final class ShelfModule: NotchModule {
     public nonisolated static let stashZoneID = "shelf.stash"
     /// Activity entry kind of a Stash outcome.
     nonisolated static let stashActivityKind = "shelf.stash"
+    nonisolated static let setupProblemKind = "setup.problem"
     /// How often the expiry sweep runs.
     public nonisolated static let sweepInterval: Duration = .seconds(60)
 
@@ -70,7 +72,7 @@ public final class ShelfModule: NotchModule {
                 scope: .synced,
                 help: LocalizedStringResource("shelf.setting.imageToText.help", bundle: bundle)),
         ],
-        alertKinds: ["shelf.expiring"],
+        alertKinds: ["shelf.expiring", setupProblemKind],
         defaultEnabled: true
     )
 
@@ -131,6 +133,7 @@ public final class ShelfModule: NotchModule {
     @ObservationIgnored var settings: (any ModuleSettings)?
     @ObservationIgnored var activity: (any ActivityLog)?
     @ObservationIgnored var log: Logger?
+    @ObservationIgnored var notifier: (any Notifier)?
     /// `context.clipboard` (copy-only), for Image to Text.
     @ObservationIgnored var clipboard: (any ClipboardService)?
     /// `context.dropZones`: the running modules' zones (the `SEND TO` card, Story 9.7).
@@ -172,6 +175,7 @@ public final class ShelfModule: NotchModule {
         settings = context.settings
         activity = context.activity
         log = context.log
+        notifier = context.notifier
         clipboard = context.clipboard
         zoneDirectory = context.dropZones
         let store = ShelfStore(storage: context.storage, scope: scope, log: context.log)
@@ -315,8 +319,18 @@ public final class ShelfModule: NotchModule {
                 ActivityEntry(
                     at: now(), category: .module, kind: Self.stashActivityKind, outcome: .custom("failed"),
                     detail: detail))
+            if failure == .bookmarkFailed { notifier?.post(Self.stashProblem(causes: causes)) }
             return .readout(ShelfText.resource("shelf.stash.notStashed"))
         }
+    }
+
+    /// The setup problem for a Stash drop that got no bookmark and no copy: the error domains and codes only.
+    nonisolated static func stashProblem(causes: String) -> NotifierEvent {
+        NotifierEvent(
+            kind: setupProblemKind, severity: .warn, title: ShelfText.string("shelf.stash.problem.title"),
+            body: ShelfText.format("shelf.stash.problem.body", causes),
+            action: .openSettings(pane: staticManifest.id.rawValue), dedupeKey: "shelf.stash.problem",
+            category: ShelfText.string("shelf.stash.problem.category"))
     }
 
     // MARK: Drop zones

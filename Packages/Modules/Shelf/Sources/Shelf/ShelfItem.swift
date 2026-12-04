@@ -28,8 +28,10 @@ public struct ShelfItem: Codable, Hashable, Sendable, Identifiable {
     public var sourceApp: String?
     public var addedAt: Date
     public var mode: ShelfItemMode
-    /// Security-scoped bookmark of the original (`REF` only).
+    /// Bookmark of the original (`REF` only), security-scoped unless ``plainBookmark``.
     public var bookmark: Data?
+    /// True when the bookmark has no security scope (the fallback bookmark); nil or false: security-scoped.
+    public var plainBookmark: Bool?
     /// Path under the module folder (`items/<id>/<name>`, `COPY` and `SAVED` only).
     public var relativePath: String?
     public var pinned: Bool
@@ -41,7 +43,8 @@ public struct ShelfItem: Codable, Hashable, Sendable, Identifiable {
 
     public init(
         id: UUID = UUID(), name: String, size: Int64, sourceApp: String? = nil, addedAt: Date, mode: ShelfItemMode,
-        bookmark: Data? = nil, relativePath: String? = nil, pinned: Bool = false, expiresAt: Date?
+        bookmark: Data? = nil, plainBookmark: Bool? = nil, relativePath: String? = nil, pinned: Bool = false,
+        expiresAt: Date?
     ) {
         self.id = id
         self.name = name
@@ -50,6 +53,7 @@ public struct ShelfItem: Codable, Hashable, Sendable, Identifiable {
         self.addedAt = addedAt
         self.mode = mode
         self.bookmark = bookmark
+        self.plainBookmark = plainBookmark
         self.relativePath = relativePath
         self.pinned = pinned
         self.expiresAt = expiresAt

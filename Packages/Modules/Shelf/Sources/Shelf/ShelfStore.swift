@@ -11,7 +11,7 @@ public enum StashFailure: String, Error, Equatable, Sendable {
     case unreadable
     /// The volume holding the module folder is full.
     case diskFull
-    /// The security-scoped bookmark could not be created.
+    /// No bookmark (scoped or plain) and no copy could be made for a dropped file.
     case bookmarkFailed
     /// Any other failure writing into the module folder.
     case writeFailed
@@ -148,28 +148,60 @@ public actor ShelfStore {
         let id = UUID()
         switch mode {
         case .reference:
-            let bookmark: Data
-            do {
-                bookmark = try scope.bookmark(for: url)
-            } catch {
-                let cause = StashCause(error)
-                log.notice("\(StashCause.logLine("bookmark", cause), privacy: .public)")
-                throw StashError(.bookmarkFailed, causes: [cause])
-            }
+            return try stashReference(url, id: id, name: name, size: size, ttl: ttl, now: now, created: &created)
+        case .copy:
+            return try copyFile(url, id: id, name: name, size: size, ttl: ttl, now: now, created: &created)
+        }
+    }
+
+    /// A reference, by a chain of attempts: a security-scoped bookmark, a plain bookmark of the standardized
+    /// and symlink-resolved URL, then a copy under the module folder (so a drop always shows up unless the
+    /// copy fails too). When all three fail it throws ``StashFailure/bookmarkFailed`` with every cause.
+    private func stashReference(
+        _ url: URL, id: UUID, name: String, size: Int64, ttl: Duration, now: Date, created: inout [URL]
+    ) throws -> ShelfItem {
+        let expiry = ShelfItem.expiry(addedAt: now, ttl: ttl, pinned: false)
+        var causes: [StashCause] = []
+        do {
+            let bookmark = try scope.bookmark(for: url)
+            return ShelfItem(
+                id: id, name: name, size: size, addedAt: now, mode: .reference, bookmark: bookmark, expiresAt: expiry)
+        } catch {
+            causes.append(StashCause(error))
+            log.notice("\(StashCause.logLine("bookmark (scoped)", causes[0]), privacy: .public)")
+        }
+        do {
+            let bookmark = try scope.plainBookmark(for: url)
             return ShelfItem(
                 id: id, name: name, size: size, addedAt: now, mode: .reference, bookmark: bookmark,
-                expiresAt: ShelfItem.expiry(addedAt: now, ttl: ttl, pinned: false))
-        case .copy:
-            let (folder, relative) = try makeFolder(for: id, name: name, created: &created)
-            do {
-                try fileManager.copyItem(at: url, to: folder.appendingPathComponent(name))
-            } catch {
-                throw Self.failure(for: error)
-            }
-            return ShelfItem(
-                id: id, name: name, size: size, addedAt: now, mode: .copy, relativePath: relative,
-                expiresAt: ShelfItem.expiry(addedAt: now, ttl: ttl, pinned: false))
+                plainBookmark: true, expiresAt: expiry)
+        } catch {
+            causes.append(StashCause(error))
+            log.notice("\(StashCause.logLine("bookmark (plain)", causes[1]), privacy: .public)")
         }
+        do {
+            let item = try copyFile(url, id: id, name: name, size: size, ttl: ttl, now: now, created: &created)
+            log.notice("Stash fell back to a copy after \(causes.count, privacy: .public) bookmark failure(s)")
+            return item
+        } catch {
+            causes.append(StashCause(error))
+            log.notice("\(StashCause.logLine("copy fallback", causes[2]), privacy: .public)")
+            throw StashError(.bookmarkFailed, causes: causes)
+        }
+    }
+
+    private func copyFile(
+        _ url: URL, id: UUID, name: String, size: Int64, ttl: Duration, now: Date, created: inout [URL]
+    ) throws -> ShelfItem {
+        let (folder, relative) = try makeFolder(for: id, name: name, created: &created)
+        do {
+            try FileManager.default.copyItem(at: url, to: folder.appendingPathComponent(name))
+        } catch {
+            throw Self.failure(for: error)
+        }
+        return ShelfItem(
+            id: id, name: name, size: size, addedAt: now, mode: .copy, relativePath: relative,
+            expiresAt: ShelfItem.expiry(addedAt: now, ttl: ttl, pinned: false))
     }
 
     private func save(_ data: Data, name: String, ttl: Duration, now: Date, created: inout [URL]) throws -> ShelfItem {
@@ -260,7 +292,7 @@ public actor ShelfStore {
         return changed
     }
 
-    /// Runs `body` with the item's file: a reference's bookmark is resolved (`.withSecurityScope`), access is
+    /// Runs `body` with the item's file: a reference's bookmark is resolved (`.withSecurityScope` unless it is a plain bookmark), access is
     /// started before `body` and stopped after it returns or throws; a stale bookmark is replaced by a fresh one.
     /// Copies and saved items need no scope. `body` must finish reading the file before it returns.
     public func withSecurityScopedAccess<T: Sendable>(
@@ -273,12 +305,14 @@ public actor ShelfStore {
             }
             return try await body(url)
         }
-        guard let bookmark = item.bookmark, let resolved = try? scope.resolve(bookmark) else {
+        let scoped = item.plainBookmark != true
+        guard let bookmark = item.bookmark, let resolved = try? scope.resolve(bookmark, scoped: scoped) else {
             throw ShelfAccessError.unresolvable
         }
-        let started = scope.startAccessing(resolved.url)
+        let started = scoped && scope.startAccessing(resolved.url)
         defer { if started { scope.stopAccessing(resolved.url) } }
-        if resolved.isStale, let fresh = try? scope.bookmark(for: resolved.url),
+        if resolved.isStale,
+            let fresh = try? (scoped ? scope.bookmark(for: resolved.url) : scope.plainBookmark(for: resolved.url)),
             let index = items.firstIndex(where: { $0.id == id })
         {
             items[index].bookmark = fresh

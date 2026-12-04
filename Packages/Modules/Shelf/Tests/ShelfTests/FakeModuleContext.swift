@@ -157,28 +157,38 @@ final class RecordingActivity: ActivityLog, @unchecked Sendable {
     func record(_ entry: ActivityEntry) { lock.withLock { all.append(entry) } }
 }
 
-/// Real bookmarks, counted start/stop calls; `failBookmarks` makes bookmark creation throw.
+/// Real bookmarks, counted start/stop calls; `failBookmarks` makes every bookmark creation throw,
+/// `failScoped` / `failPlain` only the scoped / plain one.
 final class CountingScope: SecurityScopedResources, @unchecked Sendable {
     private let lock = NSLock()
     private let system = SystemSecurityScope()
-    private var counts = (starts: 0, stops: 0, bookmarks: 0)
+    private var counts = (starts: 0, stops: 0, bookmarks: 0, plain: 0)
     var failBookmarks = false
+    var failScoped = false
+    var failPlain = false
     var reportStale = false
 
     var starts: Int { lock.withLock { counts.starts } }
     var stops: Int { lock.withLock { counts.stops } }
     var bookmarks: Int { lock.withLock { counts.bookmarks } }
+    var plainBookmarks: Int { lock.withLock { counts.plain } }
 
     struct Failure: Error {}
 
     func bookmark(for url: URL) throws -> Data {
-        if lock.withLock({ failBookmarks }) { throw Failure() }
+        if lock.withLock({ failBookmarks || failScoped }) { throw Failure() }
         lock.withLock { counts.bookmarks += 1 }
         return try system.bookmark(for: url)
     }
 
-    func resolve(_ bookmark: Data) throws -> (url: URL, isStale: Bool) {
-        let resolved = try system.resolve(bookmark)
+    func plainBookmark(for url: URL) throws -> Data {
+        if lock.withLock({ failBookmarks || failPlain }) { throw Failure() }
+        lock.withLock { counts.plain += 1 }
+        return try system.plainBookmark(for: url)
+    }
+
+    func resolve(_ bookmark: Data, scoped: Bool) throws -> (url: URL, isStale: Bool) {
+        let resolved = try system.resolve(bookmark, scoped: scoped)
         return (resolved.url, lock.withLock { reportStale } || resolved.isStale)
     }
 

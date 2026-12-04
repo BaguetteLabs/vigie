@@ -50,7 +50,7 @@ extension DropResult {
         #expect(manifest.settings[2].kind == .bool(default: false))
         #expect(manifest.settings[3].kind == .bool(default: true))
         #expect(manifest.settings[4].kind == .bool(default: false))
-        #expect(manifest.alertKinds == ["shelf.expiring"])
+        #expect(manifest.alertKinds == ["shelf.expiring", "setup.problem"])
     }
 
     @Test func referenceModeStoresABookmarkAndLeavesTheFile() async throws {
@@ -197,18 +197,6 @@ extension DropResult {
         #expect(entry.category == .module)
         #expect(entry.outcome == .custom("failed"))
         #expect(entry.detail["reason"] == "unreadable")
-        #expect(h.context.fakeNotifier.posted.isEmpty)
-    }
-
-    @Test func bookmarkFailureIsNotStashed() async throws {
-        let h = ShelfHarness()
-        try await h.start()
-        h.scope.failBookmarks = true
-        let result = await h.drop(ShelfHarness.files(makeFile()))
-        #expect(result.readoutText == "NOT STASHED")
-        #expect(h.module.items.isEmpty)
-        #expect(h.context.fakeActivity.entries.first?.detail["reason"] == "bookmarkFailed")
-        #expect(h.context.fakeActivity.entries.first?.detail["cause"]?.contains(":") == true)
         #expect(h.context.fakeNotifier.posted.isEmpty)
     }
 
