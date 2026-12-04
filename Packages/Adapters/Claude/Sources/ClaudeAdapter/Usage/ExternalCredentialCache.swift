@@ -19,6 +19,10 @@ public actor ExternalCredentialCache {
     private var logins: [String: Login] = [:]
     /// Descriptor id → why and until when the Keychain is not asked again.
     private var backoffs: [String: Backoff] = [:]
+    /// Descriptor ids whose Keychain item this process has already tried to read.
+    private var attempted: Set<String> = []
+    /// Descriptor id → why the next read happens, when it is not a plain refresh.
+    private var pendingReasons: [String: ClaudeLoginRead.Reason] = [:]
 
     /// A refused, failed or expired read: the Keychain is not asked again before `until`, and each fetch in the
     /// meantime throws `error`.
@@ -33,8 +37,11 @@ public actor ExternalCredentialCache {
 
     func hold(_ login: Login, for id: String) { logins[id] = login }
 
-    /// Forgets the held login: the next fetch reads the Keychain again.
-    func drop(_ id: String) { logins[id] = nil }
+    /// Forgets the held login: the next fetch reads the Keychain again. `reason` is logged with that read.
+    func drop(_ id: String, reason: ClaudeLoginRead.Reason? = nil) {
+        logins[id] = nil
+        if let reason { pendingReasons[id] = reason }
+    }
 
     func backoff(for id: String) -> Backoff? { backoffs[id] }
 
@@ -45,9 +52,17 @@ public actor ExternalCredentialCache {
 
     func clearBackoff(_ id: String) { backoffs[id] = nil }
 
+    /// Why the Keychain is about to be read, and marks that it has been tried.
+    func takeReadReason(_ id: String) -> ClaudeLoginRead.Reason {
+        let reason = pendingReasons.removeValue(forKey: id) ?? (attempted.contains(id) ? .refresh : .launch)
+        attempted.insert(id)
+        return reason
+    }
+
     /// Forgets the held login and the back-off (consent granted or revoked in Settings).
     func reset(_ id: String) {
         logins[id] = nil
         backoffs[id] = nil
+        pendingReasons[id] = .consentGranted
     }
 }

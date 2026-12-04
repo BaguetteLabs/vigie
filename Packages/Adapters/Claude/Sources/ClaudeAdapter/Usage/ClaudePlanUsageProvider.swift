@@ -1,6 +1,7 @@
 import AgentKit
 import Foundation
 import Security
+import os
 
 /// The remote half of the single `claude` usage provider (Story 7.3, AD-23): plan windows from the endpoint in
 /// ``ClaudePlanUsageClient``, through `AdapterContext.http` only (AD-16). `agents.usage` calls it only while the
@@ -13,8 +14,8 @@ import Security
 /// A refused Keychain prompt throws `.credentialDenied` and the Keychain is not asked again for
 /// ``denialBackoff`` (or until consent is granted again, or the next launch). A read that fails otherwise, or
 /// returns an expired or unusable login, backs off for ``failureBackoff`` the same way, so a Claude Code that
-/// rewrites its item (which can drop Vigie's trust and prompt again) is not read at each refresh. Nothing is
-/// logged, written to disk or renewed.
+/// rewrites its item (which can drop Vigie's trust and prompt again) is not read at each refresh. Each read
+/// attempt logs one line from ``ClaudeLoginRead`` (never a value). Nothing is written to disk or renewed.
 public struct ClaudePlanUsageProvider: UsageProvider {
     public static let refreshInterval: Duration = .seconds(300)
     /// How long a refused Keychain prompt keeps the provider from asking again.
@@ -71,7 +72,7 @@ public struct ClaudePlanUsageProvider: UsageProvider {
         } catch PlanUsageError.unauthorized {
             // The held login was rejected: forget it, the next fetch reads the Keychain again (not this one, so
             // a refresh reads it at most once).
-            if let held { await credentials.drop(held.id) }
+            if let held { await credentials.drop(held.id, reason: .afterRejection) }
             throw PlanUsageError.unauthorized
         }
     }
@@ -122,34 +123,43 @@ public struct ClaudePlanUsageProvider: UsageProvider {
             guard current >= backoff.until else { throw backoff.error }
             await credentials.clearBackoff(descriptor.id)
         }
+        let reason = await credentials.takeReadReason(descriptor.id)
         let text: String
         do {
             text = try await context.secrets.readExternal(descriptor)
         } catch SecretStoreError.consentRequired {
             throw .consentRequired
         } catch SecretStoreError.failed(let status) where Self.denialStatuses.contains(status) {
-            throw await backOff(descriptor, .credentialDenied, denial: true, current)
+            throw await backOff(descriptor, .credentialDenied, .denied(status), reason, context, current)
+        } catch SecretStoreError.notFound {
+            throw await backOff(descriptor, .credentialMissing, .missing, reason, context, current)
+        } catch SecretStoreError.failed(let status) {
+            throw await backOff(descriptor, .credentialMissing, .error(status), reason, context, current)
         } catch {
-            // Not found, another failure: no prompt shown, but no reason to ask again at each refresh.
-            throw await backOff(descriptor, .credentialMissing, denial: false, current)
+            throw await backOff(descriptor, .credentialMissing, .error(nil), reason, context, current)
         }
         do {
             let login = try ClaudeCodeCredential.login(fromJSON: text)
             let token = try ClaudeCodeCredential.accessToken(of: login, now: current)
             await credentials.hold(login, for: descriptor.id)
+            context.log.notice(
+                "\(ClaudeLoginRead.line(reason: reason, outcome: .held, backoff: false), privacy: .public)")
             return token
         } catch {
-            throw await backOff(descriptor, error, denial: false, current)
+            let outcome: ClaudeLoginRead.Outcome = error == .credentialExpired ? .expired : .malformed
+            throw await backOff(descriptor, error, outcome, reason, context, current)
         }
     }
 
-    /// Starts the back-off for a read that did not give a usable login, returns `error`.
+    /// Starts the back-off for a read that did not give a usable login, logs the attempt, returns `error`.
     private func backOff(
-        _ descriptor: ExternalCredentialDescriptor, _ error: PlanUsageError, denial: Bool, _ current: Date
+        _ descriptor: ExternalCredentialDescriptor, _ error: PlanUsageError, _ outcome: ClaudeLoginRead.Outcome,
+        _ reason: ClaudeLoginRead.Reason, _ context: any AdapterContext, _ current: Date
     ) async -> PlanUsageError {
-        let length = denial ? Self.denialBackoff : Self.failureBackoff
+        let length = outcome.isDenial ? Self.denialBackoff : Self.failureBackoff
         await credentials.backOff(
             descriptor.id, until: current.addingTimeInterval(Double(length.components.seconds)), error: error)
+        context.log.notice("\(ClaudeLoginRead.line(reason: reason, outcome: outcome, backoff: true), privacy: .public)")
         return error
     }
 }
