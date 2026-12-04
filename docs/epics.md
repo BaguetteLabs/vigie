@@ -40,7 +40,7 @@ This document provides the complete epic and story breakdown for Vigie, decompos
 
 **Reconciled with the PRD (2026-11-06).** The real PRD now exists: `prds/prd-vigie-2026-11-06/prd.md` (final, FR-1..FR-64), with `addendum.md` and `.memlog.md` (the memlog is authoritative on decisions). This file keeps its own numbering (FR1–FR111, NFR1–NFR29, UX-DR1–107; NFR29 and UX-DR80–107 added 2026-11-07) and adds a **PRD traceability** table that maps every PRD FR to these FRs and stories. PRD FRs are always written with a hyphen and a "PRD" prefix (`PRD FR-23`) to avoid confusion with this file's `FR23`. Changes made in the reconciliation are marked *Added 2026-11-06*, **[Changed by PRD]** or **[SUPERSEDED]**; nothing was renumbered. The architecture spine was amended the same day (AD-6 carve-out for `vigie run`, AD-16/AD-18 script install and signing, AD-23 multi-Account, AD-13 new alert kinds, AD-20 Screen Recording and public release hosting) and gained AD-24 Privacy mode, AD-25 Away service and AD-26 activity log.
 
-**Totals:** 21 epics, 137 stories (136 active, 1 superseded: 17.3; recounted again on 2026-12-04 from the story headings, the earlier 130 was stale: 135 headings before 14.4 and 14.5; 1.7 and 19.3 added by the rulings, 2026-11-06; 14.4 and 14.5 added 2026-12-04 (Epic 14 split for `agy` and Gemini CLI); 9.10 added by the 2026-11-07 UX review; 3.9 and 12.11 split out in the 2026-11-07 AC update). Coverage: PRD FR-1..FR-64 64/64; FR1–FR111 110 active / 111 (FR109 superseded); NFR1–NFR29 28 active / 29 (NFR21 superseded; NFR29 added 2026-11-07, AC in Story 19.2); UX-DR1–UX-DR107 (UX-DR80–107 added 2026-11-07; UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded); every active UX-DR maps to at least one story AC (AC update step done 2026-11-07).
+**Totals:** 21 epics, 138 stories (137 active, 1 superseded: 17.3; recounted again on 2026-12-04 from the story headings, the earlier 130 was stale: 135 headings before 14.4 and 14.5; 1.7 and 19.3 added by the rulings, 2026-11-06; 14.4 and 14.5 added 2026-12-04 (Epic 14 split for `agy` and Gemini CLI); 4.15 added 2026-12-04; 9.10 added by the 2026-11-07 UX review; 3.9 and 12.11 split out in the 2026-11-07 AC update). Coverage: PRD FR-1..FR-64 64/64; FR1–FR111 110 active / 111 (FR109 superseded); NFR1–NFR29 28 active / 29 (NFR21 superseded; NFR29 added 2026-11-07, AC in Story 19.2); UX-DR1–UX-DR107 (UX-DR80–107 added 2026-11-07; UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded); every active UX-DR maps to at least one story AC (AC update step done 2026-11-07).
 
 It was produced **unattended**: every point where the workflow would normally stop for a decision was decided by the facilitator and logged in **Assumptions to rule on** at the end of this file (A1, A2, …). Stories cite the assumptions they depend on. Items the PRD or its memlog have since decided are marked **[RESOLVED]** or **[SUPERSEDED]** there; A79 and later were added by the PRD reconciliation.
 
@@ -498,7 +498,7 @@ FR41: Epic 2, 3, 4, 17 (2.14, 3.7, 4.7, 17.2) — agents.sessions settings: enab
 FR42: Epic 4 (4.8) — Sessions whose project path is under an ignored path are not tracked.
 FR43: Epic 1, 5 (1.5, 1.6, 5.1, 5.2, 5.3, 5.4, 5.5) — Terminal focus: a TerminalAdapter captures a locator at session.start and…
 FR44: Epic 4, 5 (4.10, 5.1, 5.4, 5.5) — If focusing the tab fails, the terminal app is activated without selecting a…
-FR45: Epic 4 (4.12, changed) — Opt-in idle-sleep prevention (off by default) while any session is working.
+FR45: Epic 4 (4.12, changed; 4.15 specified, not scheduled) — Opt-in idle-sleep prevention (off by default) while any session is working.
 FR46: Epic 4 (4.12) — On wake, local sessions that were working when the Mac slept become failed…
 FR47: Epic 7, 8, 14 (7.1, 7.3, 8.3, 14.3, 14.5) — Each agent adapter can provide usage, enabled separately: token counts and…
 FR48: Epic 7 (7.1) — Claude Code local-log usage reads `~/.claude/projects/**/*.jsonl`, works offline…
@@ -2344,6 +2344,58 @@ So that a later version can prevent the interruption instead of only reporting i
 **Given** the findings
 **When** they show a feasible approach
 **Then** a follow-up story is proposed for the backlog; no user-facing feature ships in this story
+
+### Story 4.15: Hold idle sleep and warn when a sleep will interrupt running agents
+
+*Status: specified, not scheduled (accepted by Romain 2026-12-04; not urgent). Source: `docs/decisions/pre-sleep-warning.md`, "Proposed follow-up story".*
+
+As Romain,
+I want Vigie to keep the Mac awake through idle time while an agent works and tell me when a sleep I started is about to interrupt a run,
+So that a run does not die silently because of a closed lid or a Sleep command.
+
+**Requirements:** FR45, FR46, FR33, SPEC §7.1.2, §10, §14.14, A25, AD-5 (sleep/wake), AD-13 (Notifier kinds), AD-17 (paths), AD-19 (power), AD-20 (no helper, no entitlement)
+
+**Acceptance Criteria:**
+
+**Given** `hold_idle_sleep = true` under `[modules."agents.sessions"]` and at least one session `working`
+**When** macOS sends `kIOMessageCanSystemSleep` (idle sleep)
+**Then** Vigie vetoes it with `IOCancelPowerChange` within 1 s and shows no peek
+**And** `pmset -g assertions` lists one Vigie assertion with the reason `Vigie: an agent session is working`; with `hold_idle_sleep = false` or no working session Vigie answers `IOAllowPowerChange`
+**And** the `ProcessInfo.beginActivity(.idleSystemSleepDisabled)` token of Story 4.12 stays the primary hold; the veto only covers the moments the assertion is not yet in place
+
+**Given** the existing `[general] prevent_idle_sleep` key
+**When** the config is loaded
+**Then** `ConfigStore` migrates it to `hold_idle_sleep` (default `false`, opt-in) and keeps the user's current value, and `prevent_idle_sleep` is no longer read or written
+**And** the Settings toggle formerly under General, "Prevent idle sleep while an agent works", reads and writes `hold_idle_sleep` only through `ConfigStore`
+
+**Given** `warn_before_sleep = true` (default) and at least one session `working`
+**When** a forced sleep starts (`kIOMessageSystemWillSleep`: Apple menu, power button, hot corner, lid close)
+**Then** Vigie posts one `session.sleep_warning` alert through `Notifier` (`dedupe_key = "sleep_warning"`, severity `warn`, action Open Agents) as a peek that does not take focus
+**And** `IOAllowPowerChange` is called within 2 s whether or not the peek was shown, so Vigie never delays a sleep by the 30 s timeout
+**And** the wake-time `host_slept` marking of Story 4.12 is unchanged
+
+**Given** the forced sleep cannot be cancelled and can only be delayed by at most about 30 s
+**When** the alert copy is written
+**Then** it states what will happen (`<n> sessions will be interrupted by sleep`) and never offers or promises to prevent or cancel the sleep, in any string, the Settings help text or the alert
+
+**Given** `session.sleep_warning` is a new Notifier kind (added to the AD-13 canonical list and SPEC §10)
+**When** Settings › Alerts is generated from the declared kinds
+**Then** it is configurable like the other kinds (mute, outputs; default outputs `["peek"]`) under `[modules."agents.sessions".notify."session.sleep_warning"]`
+**And** Focus, Focus Filter and quiet hours apply through `Notifier` like every alert, and no module posts the alert by any other path
+
+**Given** no session is `working`, or `warn_before_sleep = false`, or Focus or quiet hours silence the kind
+**When** any sleep starts
+**Then** Vigie shows no peek and acknowledges `kIOMessageCanSystemSleep` and `kIOMessageSystemWillSleep` immediately
+
+**Given** the new Settings text and the alert copy
+**When** shown
+**Then** every user-facing string comes from the String Catalog of its package (`bundle: .module`), with English and French entries, and no English is hard-coded in a view
+**And** no path literal is added: any path comes from `AppEnvironment` (AD-17)
+
+**Given** `CorePowerService` in VigieCore owns the single IOKit root-domain registration (`IORegisterForSystemPower`, AD-19; modules never import IOKit) and `SleepWakeEvent` gains `.willSleepWarning(cause: .idle | .forced)`
+**When** the power service is unit-tested with a fake root-domain port
+**Then** the tests cover `CanSystemSleep` allow and veto, `WillSleep` acknowledged within the 2 s bound, `WillNotSleep` and wake messages not acknowledged, the config migration keeping the old value, and the Notifier rules for the new kind
+**And** a manual check on a real Mac records which message each cause produced on macOS 15 and later, closing the "Unverified" rows of `docs/decisions/pre-sleep-warning.md`
 
 ## Epic 5: Jump to the exact terminal tab
 
@@ -5063,7 +5115,7 @@ So that I never have to remember it.
 - **NFR coverage:** ~~27 / 27 active (NFR21 superseded)~~ ~~28 / 28 active, NFR21 superseded (updated 2026-11-07: NFR29 → 19.2)~~ 29 / 29 active (updated 2026-11-25: NFR21 reinstated → 1.1, 19.2). **UX-DR coverage:** ~~79 / 79 (UX-DR74 Support pane superseded)~~ 106 / 106 active UX-DRs map to at least one story AC (UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded; updated 2026-11-07). No uncovered requirement.
 - **Update run 2026-11-07 (step 1, requirements inventory):** NFR29 and UX-DR80–UX-DR107 added, UX-DR20 superseded by UX-DR83; inventory now NFR1–NFR29 (28 active) and UX-DR1–UX-DR107. The coverage counts above were recomputed in step 3.
 - **Update run 2026-11-07 (step 3, story ACs):** acceptance criteria updated so every PRD FR, NFR29, AD requirement and UX-DR1–UX-DR107 is tested by at least one story AC (changed ACs struck through and marked *Amended 2026-11-07*, new ACs marked *(added 2026-11-07)*); Stories 3.9 (peek concurrency, from 3.2) and 12.11 (script page, from 12.5) split out for size; Epic 20 build order noted (old numbers 20.1 → 20.2 → 20.5 → 20.6 → 20.3 → 20.4; renumbered in step 4 so the numbers follow it); A41 and A42 superseded; AD-13 amended (Pomodoro work-phase end = `time.break_reminder`).
-- **Totals:** 21 epics; 137 stories (recounted again on 2026-12-04 from the story headings; the earlier figure of 130 was stale, 135 headings before 14.4 and 14.5), of which 136 active and 1 superseded (17.3); 9.10, 3.9 and 12.11 added 2026-11-07; 14.4 and 14.5 added 2026-12-04.
+- **Totals:** 21 epics; 138 stories (recounted again on 2026-12-04 from the story headings; the earlier figure of 130 was stale, 135 headings before 14.4 and 14.5), of which 137 active and 1 superseded (17.3); 9.10, 3.9 and 12.11 added 2026-11-07; 14.4 and 14.5 added 2026-12-04; 4.15 added 2026-12-04.
 - **Architecture amendments (done 2026-11-06):** stories 3.8, 7.10, 8.4, 9.8, 9.9, 12.8–12.10, 20.x, 21.x and changed 6.2/6.3 cite the amended AD-6, AD-13, AD-16, AD-18, AD-20, AD-23 and the new AD-24 (Privacy mode), AD-25 (Away service), AD-26 (activity log).
 - **Starter:** no starter template; Epic 1 Story 1 is the SwiftPM-first scaffold from the Structural Seed (AD-2). Module, adapter and terminal packages are created by the first story that needs them (no big upfront package creation).
 - **Data creation:** stores are created when first needed — `sessions.json` (4.5), shelf index (9.2), usage GRDB database (7.1), notes files (15.2), `local.toml` (2.3).
