@@ -235,7 +235,7 @@ public final class ShelfModule: NotchModule {
         let notify = settings?.value("expiry_notification", as: Bool.self) ?? false
         let report = await sweeper.sweep(store, now: date, notify: notify)
         if !report.expired.isEmpty {
-            log?.info(
+            log?.notice(
                 "Shelf: \(report.expired.count, privacy: .public) item(s) expired, \(report.recycled.count, privacy: .public) moved to the Trash"
             )
         }
@@ -282,15 +282,22 @@ public final class ShelfModule: NotchModule {
 
     /// The Stash zone handler: stores the payload, or answers `NOT STASHED`.
     public func stash(_ payload: DropPayload) async -> DropResult {
-        guard let store, isRunning else { return .rejected }
+        guard let store, isRunning else {
+            log?.notice(
+                "Stash refused: store=\(self.store != nil, privacy: .public) running=\(self.isRunning, privacy: .public)"
+            )
+            return .rejected
+        }
         do {
             let added = try await store.stash(payload, mode: mode, ttl: ttl, now: now())
-            log?.info("Stashed \(added.count, privacy: .public) item(s)")
             await sweep()
+            log?.notice(
+                "Stashed \(added.count, privacy: .public) item(s); shelf now holds \(self.items.count, privacy: .public)"
+            )
             return .accepted
         } catch {
             let failure = (error as? StashFailure) ?? .writeFailed
-            log?.error("Stash failed: \(failure.reason, privacy: .public)")
+            log?.notice("Stash failed: \(failure.reason, privacy: .public)")
             activity?.record(
                 ActivityEntry(
                     at: now(), category: .module, kind: Self.stashActivityKind, outcome: .custom("failed"),

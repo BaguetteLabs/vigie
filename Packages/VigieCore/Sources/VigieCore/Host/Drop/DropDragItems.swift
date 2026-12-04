@@ -35,11 +35,15 @@ public struct DropDragItems {
     public var sequence: Int
     /// The operations the source allows.
     public var sourceOperations: NSDragOperation
+    /// The pasteboard type identifiers the drag offered (diagnostics only; never file names or paths).
+    public var pasteboardTypes: [String]
 
     public init(
         fileURLs: [URL] = [], promises: [any PromisedFileReceiving] = [], count: Int? = nil, sequence: Int = 0,
-        sourceOperations: NSDragOperation = .every, text: String? = nil, webURL: URL? = nil, imageData: Data? = nil
+        sourceOperations: NSDragOperation = .every, text: String? = nil, webURL: URL? = nil, imageData: Data? = nil,
+        pasteboardTypes: [String] = []
     ) {
+        self.pasteboardTypes = pasteboardTypes
         self.fileURLs = fileURLs
         self.promises = promises
         self.text = text
@@ -128,7 +132,8 @@ public struct DropDragItems {
             fileURLs: urls, promises: promises,
             count: max(info.numberOfValidItemsForDrop, pasteboard.pasteboardItems?.count ?? 0, 0),
             sequence: info.draggingSequenceNumber, sourceOperations: info.draggingSourceOperationMask,
-            text: text, webURL: webURL, imageData: imageData)
+            text: text, webURL: webURL, imageData: imageData,
+            pasteboardTypes: (pasteboard.types ?? []).map(\.rawValue))
     }
 
     /// The operation the destination answers: copy when the source allows it (the host never moves the user's

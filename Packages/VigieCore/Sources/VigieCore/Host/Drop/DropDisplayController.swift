@@ -200,16 +200,24 @@ public final class DropDisplayController {
     /// runs that zone's handler once (``pendingDrop``). Elsewhere: no action. The display retracts either way.
     @discardableResult
     public func performDrop(at point: CGPoint, items: DropDragItems) -> Bool {
-        guard isOpen else { return false }
+        guard isOpen else {
+            logger.notice("Drop released while the display was closed; no action")
+            return false
+        }
         defer { close() }
+        let types = items.pasteboardTypes.joined(separator: ",")
+        logger.notice(
+            "Drop released: types=[\(types, privacy: .public)] items=\(items.count, privacy: .public) files=\(items.fileURLs.count, privacy: .public) promises=\(items.promises.count, privacy: .public) text=\(items.text != nil, privacy: .public) link=\(items.webURL != nil, privacy: .public) image=\(items.imageData != nil, privacy: .public)"
+        )
         guard let id = zoneID(at: point), let zone = openZones[id] else {
-            logger.debug("Drop released outside every zone; no action")
+            logger.notice("Drop released outside every zone; no action")
             return false
         }
         guard zone.accepts(contentTypes: items.contentTypes, loose: items.looseContent) else {
-            logger.debug("Drop zone \(id, privacy: .public) does not take the dragged items")
+            logger.notice("Drop zone \(id, privacy: .public) does not take the dragged items")
             return false
         }
+        logger.notice("Drop on zone \(id, privacy: .public) accepted by the display; delivering")
         let modifiers = Self.eventModifiers(modifierFlags())
         let pending: FilePromiseMaterializer.PendingFiles
         do {
@@ -258,14 +266,14 @@ public final class DropDisplayController {
         let result = await Task.detached { await handler(payload) }.value
         lastDrop = (id, payload, result)
         switch result {
-        case .accepted: logger.info("Drop on \(id, privacy: .public) accepted")
-        case .rejected: logger.info("Drop on \(id, privacy: .public) rejected by its module")
+        case .accepted: logger.notice("Drop on \(id, privacy: .public) accepted")
+        case .rejected: logger.notice("Drop on \(id, privacy: .public) rejected by its module")
         case .failed: logger.error("Drop on \(id, privacy: .public) failed")
         case .readout(let text):
-            logger.info("Drop on \(id, privacy: .public) not taken; readout shown")
+            logger.notice("Drop on \(id, privacy: .public) not taken; readout shown")
             onReadout?(String(localized: text))
         case .confirmation(let readout):
-            logger.info("Drop on \(id, privacy: .public) confirmed; readout shown")
+            logger.notice("Drop on \(id, privacy: .public) confirmed; readout shown")
             onConfirmation?(
                 .confirmation(
                     String(localized: readout.text),
