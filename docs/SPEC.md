@@ -307,7 +307,7 @@ Example: the cause of the Peon Ping noise is configured away explicitly:
 "time.break_reminder" = { outputs = ["peek"], reminder = "10m" }
 ```
 
-**Alert kinds** (canonical list in the architecture spine, AD-13): `session.blocked`, `session.done`, `session.failed` (§7.1), `usage.quota_warning` (§7.2), `shelf.expiring` (§7.3), `ocr.done` (§7.3, Image to Text finished; amended 2026-12-11, user ruling), `time.timer_end` and `time.break_reminder` (§7.7), `calendar.reminder` (§7.5), `setup.problem` (§5.2).
+**Alert kinds** (canonical list in the architecture spine, AD-13): `session.blocked`, `session.done`, `session.failed` (§7.1), `usage.quota_warning` (§7.2), `shelf.expiring` (§7.3), `ocr.done` (§7.3, Image to Text finished; amended 2026-12-11, user ruling), `session.sleep_warning` (§7.1.2, a sleep started while sessions work; peek only, no sound; amended 2026-12-11), `time.timer_end` and `time.break_reminder` (§7.7), `calendar.reminder` (§7.5), `setup.problem` (§5.2).
 
 **Privacy mode** applies to every output, including macOS notifications (§10.3).
 
@@ -394,7 +394,8 @@ v1 supports exactly these four terminals.
 
 #### 7.1.2 Sleep
 
-- **Keep-awake** (opt-in, off by default, key `prevent_idle_sleep`): while any session is working, Vigie prevents idle sleep. It can't cover lid close or manual sleep.
+- **Keep-awake** (opt-in, off by default, key `hold_idle_sleep` under `[modules."agents.sessions"]`, which replaces `[general] prevent_idle_sleep` and keeps its value; Story 4.15): while any session is working, Vigie prevents idle sleep. It can't cover lid close or manual sleep.
+- **Sleep warning** (`warn_before_sleep`, default on; Story 4.15): when a sleep that cannot be refused starts (Apple menu, power button, hot corner, lid close) while a session is working, Vigie posts one `session.sleep_warning` peek, `<n> sessions will be interrupted by sleep`, action Open Agents, without taking focus. It never offers to prevent or cancel the sleep.
 - **Interrupted by sleep:** on wake, local sessions that were working when the Mac slept become **failed** (`FAILED · HOST SLEPT`, with the interrupted action) and raise one failed alert for the wake: the usual alert with Focus when one session was interrupted, or a single summary (`<n> sessions interrupted by sleep`, action Open Agents) when several were. Each session is still marked failed in the Agents tab. Detection method and a pre-sleep warning are open (§14).
 
 ### 7.2 `agents.usage`: AI usage
@@ -710,7 +711,6 @@ open_on_hover = false         # click to open by default
 close_on_leave = false
 hover_delay = "150ms"
 expand_hotkey = "cmd+shift+space"
-prevent_idle_sleep = false    # while an agent is working (§7.1.2)
 launch_at_login = false       # local; onboarding preselects it on
 tab_order = []                # module ids in tab order after Home; empty = default order (A74)
 home_after = "2m"             # re-open within this delay keeps the last tab; "never" | "0s" (Story 11.4)
@@ -786,6 +786,8 @@ ignored_paths = []            # sessions whose cwd is under these paths are igno
 ask_default_agent = "claude"
 ask_cwd = "file_folder"       # home | file_folder | "<path>"
 ask_alt_cwd = "~/Code"        # used when ⌥ is held on drop
+hold_idle_sleep = false       # keep the Mac from idle-sleeping while an agent works (§7.1.2); replaces [general] prevent_idle_sleep
+warn_before_sleep = true      # peek when a sleep starts while an agent works (§7.1.2)
 
 [modules."agents.sessions".local]   # local
 terminal = "warp"             # terminal | warp | ghostty | iterm
