@@ -361,9 +361,19 @@ public protocol PermissionsService: Sendable {
 
 // MARK: - Power (implemented in Story 4.12)
 
+/// Why a sleep started (Story 4.15): `idle` is the idle timer, which an assertion or a veto can prevent;
+/// `forced` is the Apple menu, the power button, a hot corner or a lid close, which cannot be refused.
+public enum SleepCause: Hashable, Sendable {
+    case idle
+    case forced
+}
+
 public enum SleepWakeEvent: Hashable, Sendable {
     case willSleep
     case didWake
+    /// The root power domain announced a sleep while a keep-awake request was open (a working session). Sent in
+    /// addition to `.willSleep`, from `kIOMessageSystemWillSleep` (Story 4.15, AD-19).
+    case willSleepWarning(cause: SleepCause)
 }
 
 public protocol PowerService: Sendable {

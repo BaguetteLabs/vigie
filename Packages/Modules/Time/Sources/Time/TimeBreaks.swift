@@ -182,6 +182,8 @@ extension TimeModule {
             breakTick()
             pomodoroTick()
             evaluate()
+        case .willSleepWarning:
+            break  // Story 4.15: only `agents.sessions` warns before a sleep.
         }
     }
 
