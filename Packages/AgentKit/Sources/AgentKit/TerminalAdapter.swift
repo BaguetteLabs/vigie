@@ -63,6 +63,22 @@ public protocol TerminalAdapter: Sendable {
     /// Default: ``openTab(argv:cwd:context:)``, then `.running`.
     func openTab(argv: [String], cwd: URL?, typedText: String?, context: any AdapterContext) async throws
         -> OpenTabOutcome
+
+    /// Whether the terminal can open a new tab as well as a new window for Ask AI. A terminal that cannot always
+    /// opens a new window and ignores ``TerminalOpenMode/tab`` (`docs/decisions/ask-ai-terminal.md`). Default: false.
+    var supportsNewTab: Bool { get }
+
+    /// Ask AI with the user's `ask_open_in` choice: like ``openTab(argv:cwd:typedText:context:)`` in a new window
+    /// or a new tab. Callers pass `.window` when ``supportsNewTab`` is false. Default: ignores `mode` and calls
+    /// ``openTab(argv:cwd:typedText:context:)``.
+    func open(argv: [String], cwd: URL?, typedText: String?, mode: TerminalOpenMode, context: any AdapterContext)
+        async throws -> OpenTabOutcome
+}
+
+/// Where Ask AI opens the command (`ask_open_in`).
+public enum TerminalOpenMode: String, Hashable, Sendable, CaseIterable {
+    case window
+    case tab
 }
 
 /// What ``TerminalAdapter/openTab(argv:cwd:typedText:context:)`` achieved.
@@ -82,6 +98,14 @@ extension TerminalAdapter {
     }
 
     public var supportsTypedText: Bool { false }
+
+    public var supportsNewTab: Bool { false }
+
+    public func open(
+        argv: [String], cwd: URL?, typedText: String?, mode: TerminalOpenMode, context: any AdapterContext
+    ) async throws -> OpenTabOutcome {
+        try await openTab(argv: argv, cwd: cwd, typedText: typedText, context: context)
+    }
 
     public func capture(env: [String: String], pid: Int32?, tty: String?, cwd: URL?) -> TerminalLocator? {
         capture(env: env, pid: pid, tty: tty)

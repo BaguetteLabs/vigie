@@ -55,8 +55,10 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
             SettingDescriptor(
                 key: "terminal",
                 label: LocalizedStringResource("agentsSessions.setting.terminal", bundle: bundle),
-                kind: .string(default: "terminal"),
-                scope: .local),
+                kind: .string(default: autoTerminal),
+                scope: .local,
+                help: LocalizedStringResource("agentsSessions.setting.terminal.help", bundle: bundle),
+                customControl: true),
             SettingDescriptor(
                 key: "adapters",
                 label: LocalizedStringResource("agentsSessions.setting.adapters", bundle: bundle),
@@ -74,7 +76,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 kind: .list(of: .string, default: []),
                 scope: .synced,
                 help: LocalizedStringResource("agentsSessions.setting.ignoredPaths.help", bundle: bundle)),
-        ] + askSettings,
+        ] + askSettings + [askOpenInSetting],
         alertKinds: AlertKind.allCases.map(\.rawValue) + [setupProblemKind],
         defaultEnabled: true
     )
@@ -174,6 +176,10 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     @ObservationIgnored var clipboard: (any ClipboardService)?
     /// The open `Ask AI: <agent> is not installed` alert.
     @ObservationIgnored var askAlert: AlertHandle?
+    /// The open `Ask AI: <terminal> is not installed` alert.
+    @ObservationIgnored var askTerminalAlert: AlertHandle?
+    /// Whether a terminal app is installed (Ask AI's `terminal` choice and the Settings picker).
+    @ObservationIgnored let installedApps: any InstalledAppChecking
     /// Settings › Agents connect flow (Story 4.7); built at start from `context.integrations`.
     public private(set) var integrations: AgentIntegrationsModel?
 
@@ -186,6 +192,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         liveness: any ProcessLiveness = SystemProcessLiveness(),
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         projectFileSystem: any ProjectFileSystem = DiskProjectFileSystem(),
+        installedApps: any InstalledAppChecking = WorkspaceInstalledApps(),
         openSettings: (@MainActor @Sendable (String) -> Void)? = nil,
         versionRetryDelays: [Duration]? = nil,
         retrySleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
@@ -198,6 +205,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         self.adapterSettingsStores = adapterSettingsStores
         self.terminalContexts = terminalContexts
         self.openSettings = openSettings
+        self.installedApps = installedApps
         self.liveness = liveness
         self.homeDirectory = homeDirectory
         self.projectFileSystem = projectFileSystem
@@ -302,6 +310,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         isRunning = false
         askAlert?.resolve()
         askAlert = nil
+        askTerminalAlert?.resolve()
+        askTerminalAlert = nil
         sleepTask?.cancel()
         sleepTask = nil
         supportTask?.cancel()
@@ -332,7 +342,11 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     /// Disconnect with diff confirmation (Story 4.7).
     public func settingsView() -> AnyView? {
         guard let integrations, !adapters.adapters.isEmpty else { return nil }
-        return AnyView(AgentIntegrationsView(model: integrations))
+        return AnyView(
+            VStack(alignment: .leading, spacing: IntegrationMetrics.rowSpacing) {
+                AskTerminalSettingsView(module: self)
+                AgentIntegrationsView(model: integrations)
+            })
     }
 
     /// The right-wing content (FR37, A19). `ClosedNotchArbiter` routes `agents.sessions` items to the trailing

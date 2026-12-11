@@ -147,15 +147,22 @@ extension AgentsSessionsModule {
 
         let copyLine = ShellQuote.commandLine(
             argv: LaunchPlan(command: command, executable: executable, terminalTypesText: false).argv, cwd: cwd)
-        guard let terminal = terminals.anyAdapter(for: preferredTerminal) ?? terminals.fallback,
-            let terminalContext = terminalContexts[terminal.id] ?? fallbackTerminalContext
+        let (chosen, unavailable) = resolveAskTerminal()
+        if let unavailable {
+            reportAskTerminalUnavailable(unavailable)
+        } else {
+            askTerminalAlert?.resolve()
+            askTerminalAlert = nil
+        }
+        guard let terminal = chosen, let terminalContext = terminalContexts[terminal.id] ?? fallbackTerminalContext
         else {
             return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
         }
         let plan = LaunchPlan(command: command, executable: executable, terminalTypesText: terminal.supportsTypedText)
         do {
-            let outcome = try await terminal.openTab(
-                argv: plan.argv, cwd: cwd, typedText: plan.typedText, context: terminalContext)
+            let outcome = try await terminal.open(
+                argv: plan.argv, cwd: cwd, typedText: plan.typedText, mode: effectiveOpenMode(for: terminal),
+                context: terminalContext)
             resolvePermissionAlerts(for: terminal.id)
             switch outcome {
             case .running:
@@ -168,7 +175,8 @@ extension AgentsSessionsModule {
             reportMissingPermission(permission, adapter: terminal)
             return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
         } catch {
-            log?.error("Ask AI: openTab failed: \(String(describing: error), privacy: .public)")
+            // Only the terminal id and the outcome are logged: an error can carry the script, hence a path.
+            log?.error("Ask AI: \(terminal.id.rawValue, privacy: .public) failed, command copied")
             return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
         }
     }

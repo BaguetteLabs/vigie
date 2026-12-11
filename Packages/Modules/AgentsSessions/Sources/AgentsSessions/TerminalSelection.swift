@@ -7,7 +7,7 @@ import ModuleKit
 extension AgentsSessionsModule {
     /// The core setup-problem kind (AD-13). Declared in the manifest: AlertCenter drops undeclared kinds.
     public nonisolated static let setupProblemKind = "setup.problem"
-    /// The `terminal` local setting's default (SPEC §11).
+    /// The adapter a session whose env names no terminal gets when `terminal` is `auto` or unknown.
     nonisolated static let defaultTerminal: TerminalID = "terminal"
 
     /// An open permission alert and the adapter it is about.
@@ -16,9 +16,11 @@ extension AgentsSessionsModule {
         let handle: AlertHandle
     }
 
-    /// The `terminal` local setting: the adapter used when a session's env names no terminal (and for `openTab`).
+    /// The `terminal` local setting: the adapter used when a session's env names no terminal. `auto` (or a value
+    /// that is no adapter id) keeps Terminal.app here; Ask AI resolves `auto` itself (``resolveAskTerminal()``).
     var preferredTerminal: TerminalID {
-        settings?.value("terminal", as: String.self).flatMap(TerminalID.init) ?? Self.defaultTerminal
+        terminalSetting == Self.autoTerminal
+            ? Self.defaultTerminal : TerminalID(terminalSetting) ?? Self.defaultTerminal
     }
 
     // MARK: Selection

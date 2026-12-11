@@ -1344,6 +1344,150 @@
           }
         }
       }
+    },
+    "agentsSessions.ask.terminalMissing.body" : {
+      "comment" : "Setup-problem alert body when the chosen Ask AI terminal is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI used another terminal. Choose one in Settings › Agents."
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.terminalMissing.title" : {
+      "comment" : "Setup-problem alert title when the chosen Ask AI terminal is missing. %@: terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI: %@ is not installed"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.auto" : {
+      "comment" : "Settings picker option: Vigie picks the terminal (the one in use, else the first installed).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.help" : {
+      "comment" : "Settings help under the Ask AI terminal pickers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI opens this terminal. Warp cannot run a command: Vigie opens it and copies the command for you to paste."
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.label" : {
+      "comment" : "Settings picker label: the terminal app Ask AI opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal for Ask AI"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.notInstalled" : {
+      "comment" : "Settings picker option for a chosen terminal that is not installed. %@: terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (not installed)"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.openIn" : {
+      "comment" : "Settings picker label: whether Ask AI opens a new window or a new tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.tab" : {
+      "comment" : "Settings picker option: Ask AI opens a new terminal tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tab"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.window" : {
+      "comment" : "Settings picker option: Ask AI opens a new terminal window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New window"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.askOpenIn" : {
+      "comment" : "Setting label: new window or new tab for Ask AI.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI opens in"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.askOpenIn.help" : {
+      "comment" : "Setting help for ask_open_in. Keep the values window and tab untranslated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "window or tab. Only terminals that can open tabs use tab."
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.terminal.help" : {
+      "comment" : "Setting help for the terminal key. Keep the values untranslated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auto, terminal, warp, ghostty or iterm."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

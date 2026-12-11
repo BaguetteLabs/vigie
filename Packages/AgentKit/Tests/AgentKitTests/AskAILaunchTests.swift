@@ -65,6 +65,7 @@ struct AskAILaunchTests {
     func defaults() async {
         let terminal = Bare()
         #expect(!terminal.supportsTypedText)
+        #expect(!terminal.supportsNewTab)
         let context = AdapterContextBox(
             settings: DefaultsReadOnlySettings(descriptors: []), secrets: NoSecrets(),
             executables: NoExecutables(), http: URLSessionHTTPClient(),
@@ -72,5 +73,25 @@ struct AskAILaunchTests {
         await #expect(throws: AdapterError.notSupported) {
             _ = try await terminal.openTab(argv: ["/bin/x"], cwd: nil, typedText: nil, context: context)
         }
+        await #expect(throws: AdapterError.notSupported) {
+            _ = try await terminal.open(argv: ["/bin/x"], cwd: nil, typedText: nil, mode: .tab, context: context)
+        }
+    }
+
+    @Test(
+        "shell quoting keeps a hostile path in one literal word",
+        arguments: [
+            ("/a b/c.swift", "'/a b/c.swift'"),
+            ("/it's/a.swift", "'/it'\\''s/a.swift'"),
+            ("/$HOME/`id`/$(id)", "'/$HOME/`id`/$(id)'"),
+            ("/a\"b/*.swift", "'/a\"b/*.swift'"),
+            ("/a\nb/c;rm -rf ~", "'/a\nb/c;rm -rf ~'"),
+            ("/café/日本語/\u{1F600}.md", "'/café/日本語/\u{1F600}.md'"),
+        ])
+    func quoting(path: String, quoted: String) {
+        #expect(ShellQuote.quote(path) == quoted)
+        #expect(
+            ShellQuote.commandLine(argv: ["/bin/claude", path], cwd: URL(fileURLWithPath: "/w/x y"))
+                == "cd '/w/x y' && '/bin/claude' \(quoted)")
     }
 }
