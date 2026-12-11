@@ -1029,6 +1029,30 @@
         }
       }
     },
+    "shelf.imageToText.peek.title" : {
+      "comment" : "Peek title after Image to Text copied the text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text copied"
+          }
+        }
+      }
+    },
+    "shelf.imageToText.peek.kicker" : {
+      "comment" : "Peek kicker for the Image to Text result; shown uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image to Text"
+          }
+        }
+      }
+    },
     "shelf.setting.airdrop" : {
       "comment" : "Settings › Shelf: toggle for the AirDrop drop zone.",
       "extractionState" : "manual",

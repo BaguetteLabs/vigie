@@ -17,6 +17,12 @@ extension ShelfModule {
     nonisolated static let imageToTextSetting = "image_to_text"
     /// Activity entry kind of a failed recognition.
     nonisolated static let imageToTextActivityKind = "shelf.image_to_text"
+    /// Alert kind of the Image to Text peek (`ocr.done`, user ruling 2026-12-11).
+    public nonisolated static let imageToTextAlertKind = "ocr.done"
+    /// A new result replaces the previous peek.
+    nonisolated static let imageToTextDedupeKey = "shelf.image_to_text"
+    /// Characters of the copied text the peek shows.
+    nonisolated static let peekBodyLimit = 100
     /// The types the zone takes: images and PDFs (and loose image data).
     public nonisolated static let imageToTextTypes: [UTType] = [.image, .pdf]
 
@@ -69,12 +75,15 @@ extension ShelfModule {
         Self.deleteMaterialized(payload)
         switch outcome {
         case .success(let lines) where !lines.isEmpty:
-            clipboard?.copy(lines.joined(separator: "\n"), clearAfter: nil)
+            let text = lines.joined(separator: "\n")
+            clipboard?.copy(text, clearAfter: nil)
+            notifier?.post(Self.copiedPeek(text: text))
             lastImageToText = ImageToTextRun(lines: lines.count, at: now())
             log?.info("Image to Text copied \(lines.count, privacy: .public) line(s)")
             return Self.copiedResult(lines: lines.count)
         case .success:
             log?.info("Image to Text found no text")
+            notifier?.post(Self.noTextPeek)
             return Self.noTextResult
         case .failure(let error):
             log?.error("Image to Text failed: \(String(describing: error), privacy: .public)")
@@ -84,6 +93,30 @@ extension ShelfModule {
                     detail: ["reason": String(describing: error)]))
             return Self.noTextResult
         }
+    }
+
+    /// The peek after a copy: the first ``peekBodyLimit`` characters of the text, on one line of whitespace.
+    /// Title and body are `Sensitive` on the event, so Privacy mode masks the recognized text.
+    nonisolated static func copiedPeek(text: String) -> NotifierEvent {
+        NotifierEvent(
+            kind: imageToTextAlertKind, severity: .info, title: ShelfText.string("shelf.imageToText.peek.title"),
+            body: peekPreview(text), dedupeKey: imageToTextDedupeKey,
+            kicker: ShelfText.string("shelf.imageToText.peek.kicker"))
+    }
+
+    /// The peek when nothing was recognized.
+    nonisolated static var noTextPeek: NotifierEvent {
+        NotifierEvent(
+            kind: imageToTextAlertKind, severity: .info, title: ShelfText.string("shelf.imageToText.noText.a11y"),
+            dedupeKey: imageToTextDedupeKey, kicker: ShelfText.string("shelf.imageToText.peek.kicker"))
+    }
+
+    /// `text` with every run of whitespace and newlines as one space, trimmed, cut after `limit` characters
+    /// (grapheme clusters, never inside one) with an ellipsis.
+    nonisolated static func peekPreview(_ text: String, limit: Int = peekBodyLimit) -> String {
+        let collapsed = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        guard collapsed.count > limit else { return collapsed }
+        return String(collapsed.prefix(limit)).trimmingCharacters(in: .whitespaces) + "\u{2026}"
     }
 
     /// `COPIED · 3 LINES`, announced "Copied 3 lines", with the drain line.

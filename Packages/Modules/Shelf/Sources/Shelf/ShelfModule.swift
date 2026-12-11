@@ -72,7 +72,7 @@ public final class ShelfModule: NotchModule {
                 scope: .synced,
                 help: LocalizedStringResource("shelf.setting.imageToText.help", bundle: bundle)),
         ],
-        alertKinds: ["shelf.expiring", setupProblemKind],
+        alertKinds: ["shelf.expiring", imageToTextAlertKind, setupProblemKind],
         defaultEnabled: true
     )
 

@@ -50,7 +50,7 @@ extension DropResult {
         #expect(manifest.settings[2].kind == .bool(default: false))
         #expect(manifest.settings[3].kind == .bool(default: true))
         #expect(manifest.settings[4].kind == .bool(default: false))
-        #expect(manifest.alertKinds == ["shelf.expiring", "setup.problem"])
+        #expect(manifest.alertKinds == ["shelf.expiring", "ocr.done", "setup.problem"])
     }
 
     @Test func referenceModeStoresABookmarkAndLeavesTheFile() async throws {

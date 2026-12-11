@@ -22,6 +22,11 @@ struct FailingRecognizer: TextRecognizing {
     func lines(in source: TextSource) throws -> [String] { throw TextRecognitionError.unreadable }
 }
 
+struct StubRecognizer: TextRecognizing {
+    let result: [String]
+    func lines(in source: TextSource) throws -> [String] { result }
+}
+
 extension DropResult {
     var confirmation: DropReadout? { if case .confirmation(let readout) = self { readout } else { nil } }
     var confirmationText: String? { confirmation.map { String(localized: $0.text) } }
@@ -175,6 +180,70 @@ extension DropResult {
         try await on.start()
         #expect(await on.module.imageToText(ShelfHarness.files(makeFile("notes.txt"))).isRejected)
         #expect(on.context.fakeClipboard.copied.isEmpty)
+    }
+
+    // MARK: Peek
+
+    static func peeked(_ lines: [String]) async throws -> (ShelfHarness, [NotifierEvent]) {
+        let h = harness(recognizer: StubRecognizer(result: lines))
+        try await h.start()
+        _ = await h.module.imageToText(ShelfHarness.files(TextFixtures.png()))
+        return (h, h.context.fakeNotifier.posted)
+    }
+
+    @Test func aCopyPostsOnePeekWithTheTextCollapsed() async throws {
+        let (h, posted) = try await Self.peeked(["  Hello   world ", "second\tline", "", "third"])
+        let event = try #require(posted.first)
+        #expect(posted.count == 1)
+        #expect(event.kind == "ocr.done")
+        #expect(event.severity == .info)
+        #expect(event.title == "Text copied")
+        #expect(event.body == "Hello world second line third")
+        #expect(event.action == nil)
+        #expect(event.dedupeKey == "shelf.image_to_text")
+        #expect(h.context.fakeClipboard.copied == ["  Hello   world \nsecond\tline\n\nthird"])
+    }
+
+    @Test func aLongTextIsCutAtAGraphemeBoundaryWithAnEllipsis() {
+        let long = String(repeating: "a", count: 99) + "e\u{301}" + "tail"
+        let preview = ShelfModule.peekPreview(long)
+        #expect(preview == String(repeating: "a", count: 99) + "e\u{301}\u{2026}")
+        let emoji = String(repeating: "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}", count: 150)
+        let cut = ShelfModule.peekPreview(emoji)
+        #expect(cut.count == 101)
+        #expect(cut.hasSuffix("\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{2026}"))
+        #expect(ShelfModule.peekPreview(String(repeating: "b", count: 100)) == String(repeating: "b", count: 100))
+    }
+
+    @Test func noTextPostsThePeekAndLeavesTheClipboardAlone() async throws {
+        let (h, posted) = try await Self.peeked([])
+        let event = try #require(posted.first)
+        #expect(posted.count == 1)
+        #expect(event.kind == "ocr.done")
+        #expect(event.title == "No text found")
+        #expect(event.body == nil)
+        #expect(h.context.fakeClipboard.copied.isEmpty)
+    }
+
+    @Test func aFailurePostsNoPeek() async throws {
+        let h = Self.harness(recognizer: FailingRecognizer())
+        try await h.start()
+        _ = await h.module.imageToText(ShelfHarness.files(TextFixtures.png()))
+        #expect(h.context.fakeNotifier.posted.isEmpty)
+    }
+
+    @Test func thePeekTextIsSensitiveAndMaskedUnderPrivacyMode() async throws {
+        let (_, posted) = try await Self.peeked(["SEEDED-SECRET text"])
+        let event = try #require(posted.first)
+        #expect(event.body == "SEEDED-SECRET text")
+        #expect(event.$title.value(privacyActive: true) == PrivacyMask.text)
+        #expect(event.$body.value(privacyActive: true) == PrivacyMask.text)
+        #expect(event.$body.value(privacyActive: false) == "SEEDED-SECRET text")
+    }
+
+    @Test func theKindIsDeclaredSoTheNotifierCanMuteIt() {
+        #expect(ShelfModule.staticManifest.alertKinds.contains("ocr.done"))
+        #expect(ShelfModule.imageToTextAlertKind == "ocr.done")
     }
 
     // MARK: Zone
