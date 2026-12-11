@@ -358,7 +358,7 @@ extension AgentEvent {
     @Test(arguments: [
         ("2.1.319 (Claude Code)", "supported"), ("2.1.0", "supported"), ("2.1.400", "assumed"),
         ("2.2.0", "unsupported"),
-        ("1.9.0", "unsupported"), ("", "unsupported"),
+        ("1.9.0", "unsupported"), ("garbage", "unsupported"), ("", "unknown"),
     ])
     func supportMatrix(raw: String, expected: String) {
         let version = AgentVersion(raw: raw)
@@ -366,6 +366,7 @@ extension AgentEvent {
             switch expected {
             case "supported": .supported(version)
             case "assumed": .assumed(version)
+            case "unknown": .unknown
             default: .unsupported(version)
             }
         #expect(ClaudeAdapter().support(for: version) == expectedSupport)
@@ -384,7 +385,7 @@ extension AgentEvent {
         #expect(runner.calls.count == 1)
         #expect(runner.calls.first?.0 == Self.claude)
         #expect(runner.calls.first?.1 == ["--version"])
-        #expect(runner.calls.first?.2 == .seconds(3))
+        #expect(runner.calls.first?.2 == ClaudeAdapter.versionTimeout)
     }
 
     @Test func executableSettingWins() async {
@@ -406,11 +407,23 @@ extension AgentEvent {
         #expect(runner.calls.isEmpty)
     }
 
-    @Test func failingCLIIsUnsupported() async {
+    @Test func failingCLIIsUnknownNotUnsupported() async {
         let adapter = ClaudeAdapter(runner: RecordingRunner(.failure(.timedOut)))
         let version = await adapter.detectVersion(context: makeContext(paths: ["claude": Self.claude]))
         #expect(version == AgentVersion(raw: ""))
-        #expect(adapter.support(for: version) == .unsupported(AgentVersion(raw: "")))
+        let support = adapter.support(for: version)
+        #expect(support == .unknown)
+        #expect(support.emitsEvents)
+    }
+
+    @Test func aSuccessfulRunWithGarbageIsUnsupported() async {
+        let adapter = ClaudeAdapter(runner: RecordingRunner(.success("command not found")))
+        let version = await adapter.detectVersion(context: makeContext(paths: ["claude": Self.claude]))
+        #expect(adapter.support(for: version) == .unsupported(AgentVersion(raw: "command not found")))
+    }
+
+    @Test func theVersionRunMayTakeTenSeconds() {
+        #expect(ClaudeAdapter.versionTimeout == .seconds(10))
     }
 }
 

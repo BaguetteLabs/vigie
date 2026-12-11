@@ -15,6 +15,8 @@ import Testing
         ("2.0.999", "unsupported"),
         ("1.9.0", "unsupported"),
         ("garbage", "unsupported"),
+        ("", "unknown"),
+        ("  \n", "unknown"),
     ])
     func classifies(raw: String, expected: String) {
         let version = AgentVersion(raw: raw)
@@ -25,10 +27,11 @@ import Testing
             case .assumed: "assumed"
             case .unsupported: "unsupported"
             case .notInstalled: "notInstalled"
+            case .unknown: "unknown"
             }
         #expect(label == expected)
-        #expect(support.version == version)
-        #expect(support.emitsEvents == (expected == "supported" || expected == "assumed"))
+        #expect(support.version == (expected == "unknown" ? nil : version))
+        #expect(support.emitsEvents == (expected != "unsupported"))
     }
 
     @Test func nilIsNotInstalled() {

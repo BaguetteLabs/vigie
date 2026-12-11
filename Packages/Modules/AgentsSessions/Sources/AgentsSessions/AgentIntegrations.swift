@@ -488,6 +488,7 @@ enum IntegrationText {
         case .assumed(let version): format("agentsSessions.integration.version.assumed", version.display)
         case .unsupported(let version): format("agentsSessions.integration.version.unsupported", version.display)
         case .notInstalled: string("agentsSessions.integration.version.notInstalled")
+        case .unknown: string("agentsSessions.integration.version.unknown")
         }
     }
 

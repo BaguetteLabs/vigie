@@ -35,7 +35,7 @@ import Testing
     @Test(arguments: [
         ("codex-cli 0.167.0", "supported"), ("codex-cli 0.167.4", "assumed"), ("codex-cli 0.168.0", "unsupported"),
         ("codex-cli 0.166.9", "unsupported"), ("codex-cli 1.0.0", "unsupported"), ("garbage", "unsupported"),
-        ("", "unsupported"),
+        ("", "unknown"),
     ])
     func classifiesVersions(output: String, expected: String) {
         let support = CodexAdapter().support(for: AgentVersion(raw: output))
@@ -45,9 +45,10 @@ import Testing
             case .assumed: "assumed"
             case .unsupported: "unsupported"
             case .notInstalled: "notInstalled"
+            case .unknown: "unknown"
             }
         #expect(label == expected)
-        #expect(support.emitsEvents == (expected == "supported" || expected == "assumed"))
+        #expect(support.emitsEvents == (expected != "unsupported"))
     }
 
     @Test func notInstalledEmitsNothing() {
@@ -74,12 +75,12 @@ import Testing
         #expect(call.2 == CodexAdapter.versionTimeout)
     }
 
-    @Test func missingCLIIsNotInstalledAndAFailingOneIsUnsupported() async {
+    @Test func missingCLIIsNotInstalledAndAFailingOneIsUnknown() async {
         let missing = await CodexAdapter(runner: RecordingRunner(.success(""))).detectVersion(context: makeContext())
         #expect(missing == nil)
         let context = makeContext(paths: ["codex": URL(fileURLWithPath: "/x/codex")])
         let failing = await CodexAdapter(runner: RecordingRunner(.failure(.timedOut))).detectVersion(context: context)
-        #expect(CodexAdapter().support(for: failing) == .unsupported(AgentVersion(raw: "")))
+        #expect(CodexAdapter().support(for: failing) == .unknown)
     }
 
     @Test func theSetupAlertTextNamesTheAdapterAndVersion() {

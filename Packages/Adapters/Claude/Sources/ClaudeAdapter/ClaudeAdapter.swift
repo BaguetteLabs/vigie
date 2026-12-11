@@ -8,7 +8,7 @@ public struct ClaudeAdapter: AgentAdapter {
     /// The executable name resolved through `ExecutableResolver` when the `executable` setting is unset.
     public static let executableName = "claude"
     /// How long `claude --version` may take before the version counts as unreadable.
-    public static let versionTimeout: Duration = .seconds(3)
+    public static let versionTimeout: Duration = .seconds(10)
 
     /// Fixture-tested Claude Code versions (AD-23). Every tested range's upper bound has a folder under
     /// `Tests/Fixtures/<version>/` (checked by `FixtureCatalogTests`). Rule: a newer patch of a tested `major.minor`
@@ -150,8 +150,8 @@ public struct ClaudeAdapter: AgentAdapter {
     // MARK: Version gate (AD-23)
 
     /// Resolves `claude` (the `executable` setting first, else by name) and runs `<path> --version` off the main
-    /// actor with a 3 s timeout. nil when the CLI is not found; a CLI that fails or times out reports an empty
-    /// version, which `support(for:)` classifies `unsupported`.
+    /// actor with a ``versionTimeout``. nil when the CLI is not found; a CLI that fails or times out reports an
+    /// empty version, which `support(for:)` classifies `unknown` (not `unsupported`: the module retries).
     public func detectVersion(context: any AdapterContext) async -> AgentVersion? {
         guard let url = await executableURL(context: context) else { return nil }
         do {

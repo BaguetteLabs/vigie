@@ -33,6 +33,7 @@ extension AgentsSessionsModule: DiagnosticsContributing {
             case .assumed: "assumed (newer than tested)"
             case .unsupported: "unsupported (events ignored)"
             case .notInstalled: "not installed"
+            case .unknown: "unknown (version unreadable, events flow)"
             }
         let hookText =
             switch hook {

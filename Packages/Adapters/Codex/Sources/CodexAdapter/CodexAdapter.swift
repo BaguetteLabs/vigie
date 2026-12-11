@@ -9,7 +9,7 @@ public struct CodexAdapter: AgentAdapter {
     /// The executable name resolved through `ExecutableResolver` when the `executable` setting is unset.
     public static let executableName = "codex"
     /// How long `codex --version` may take before the version counts as unreadable.
-    public static let versionTimeout: Duration = .seconds(3)
+    public static let versionTimeout: Duration = .seconds(10)
 
     /// Fixture-tested Codex CLI versions (AD-23). Every tested range's upper bound has a folder under
     /// `Tests/Fixtures/<version>/` (checked by `FixtureCatalogTests`). A newer patch of a tested `major.minor` is
@@ -67,9 +67,9 @@ public struct CodexAdapter: AgentAdapter {
 
     // MARK: Version gate (AD-23)
 
-    /// Resolves `codex` and runs `<path> --version` off the main actor with a 3 s timeout. nil when the CLI is not
-    /// found; a CLI that fails or times out reports an empty version, which `support(for:)` classifies
-    /// `unsupported`. Output such as `codex-cli 0.167.0`.
+    /// Resolves `codex` and runs `<path> --version` off the main actor with a ``versionTimeout``. nil when the CLI
+    /// is not found; a CLI that fails or times out reports an empty version, which `support(for:)` classifies
+    /// `unknown` (not `unsupported`: the module retries). Output such as `codex-cli 0.167.0`.
     public func detectVersion(context: any AdapterContext) async -> AgentVersion? {
         guard let url = await executableURL(context: context) else { return nil }
         do {

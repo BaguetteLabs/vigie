@@ -9,15 +9,19 @@ public enum AdapterSupport: Hashable, Sendable {
     /// Outside the tested range but accepted by the adapter's tolerance rule (e.g. a newer patch of a tested
     /// minor). Events flow; the adapter's settings show a warning.
     case assumed(AgentVersion)
-    /// Outside the tested range and the tolerance rule, or a version that cannot be parsed. No events.
+    /// Outside the tested range and the tolerance rule, or a CLI that printed text with no version. No events.
     case unsupported(AgentVersion)
     /// The CLI was not found. No events.
     case notInstalled
+    /// The CLI is there but its version could not be read (the run failed, timed out or printed nothing). Not a
+    /// verdict: hook events do not depend on the version command, so events flow and no alert is raised. The module
+    /// checks again later.
+    case unknown
 
     /// Whether normalized events from this adapter may reach the `SessionStore`.
     public var emitsEvents: Bool {
         switch self {
-        case .supported, .assumed: true
+        case .supported, .assumed, .unknown: true
         case .unsupported, .notInstalled: false
         }
     }
@@ -26,7 +30,7 @@ public enum AdapterSupport: Hashable, Sendable {
     public var version: AgentVersion? {
         switch self {
         case .supported(let version), .assumed(let version), .unsupported(let version): version
-        case .notInstalled: nil
+        case .notInstalled, .unknown: nil
         }
     }
 }
@@ -45,10 +49,12 @@ public struct VersionSupportMatrix: Hashable, Sendable {
         self.assumesNewerPatches = assumesNewerPatches
     }
 
-    /// nil → `notInstalled`; unparsable → `unsupported`; in a tested range → `supported`; a newer patch of a
+    /// nil → `notInstalled`; empty text (the version command failed or printed nothing) → `unknown`; text that has
+    /// no version → `unsupported`; in a tested range → `supported`; a newer patch of a
     /// tested range's upper `major.minor` (when allowed) → `assumed`; anything else → `unsupported`.
     public func support(for version: AgentVersion?) -> AdapterSupport {
         guard let version else { return .notInstalled }
+        guard !version.raw.isEmpty else { return .unknown }
         guard let semver = version.semver else { return .unsupported(version) }
         if testedRanges.contains(where: { $0.contains(semver) }) { return .supported(version) }
         if assumesNewerPatches,

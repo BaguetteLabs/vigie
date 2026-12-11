@@ -793,6 +793,18 @@
         }
       }
     },
+    "agentsSessions.integration.version.unknown" : {
+      "comment" : "Version line: the agent CLI's version could not be read (the command failed or timed out); Vigie keeps trying and still uses its events.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version could not be read yet. Vigie keeps trying."
+          }
+        }
+      }
+    },
     "agentsSessions.integration.version.notInstalled" : {
       "comment" : "Version line: the agent CLI was not found.",
       "extractionState" : "manual",

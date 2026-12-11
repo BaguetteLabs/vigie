@@ -163,6 +163,11 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     @ObservationIgnored var moduleSecrets: (any SecretStore)?
     @ObservationIgnored var moduleExecutables: (any ExecutableResolver)?
     @ObservationIgnored var supportTask: Task<Void, Never>?
+    /// The background re-checks of adapters whose version was `unknown`, by adapter (`AdapterSupportGate.swift`).
+    @ObservationIgnored var versionRetryTasks: [AgentID: Task<Void, Never>] = [:]
+    /// Delays between those re-checks, and how the module waits them out (a test seam).
+    @ObservationIgnored let versionRetryDelays: [Duration]
+    @ObservationIgnored let retrySleep: @Sendable (Duration) async throws -> Void
     /// True between `start` and `stop`: the Ask AI zone shows and takes drops only then (Story 9.6, A72).
     public internal(set) var isRunning = false
     /// `context.clipboard`, for Ask AI's copied command or paths (Story 9.6).
@@ -181,8 +186,12 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         liveness: any ProcessLiveness = SystemProcessLiveness(),
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         projectFileSystem: any ProjectFileSystem = DiskProjectFileSystem(),
-        openSettings: (@MainActor @Sendable (String) -> Void)? = nil
+        openSettings: (@MainActor @Sendable (String) -> Void)? = nil,
+        versionRetryDelays: [Duration]? = nil,
+        retrySleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
+        self.versionRetryDelays = versionRetryDelays ?? Self.versionRetryDelays
+        self.retrySleep = retrySleep
         self.adapters = adapters
         self.terminals = terminals
         self.adapterContexts = contexts
@@ -297,6 +306,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         sleepTask = nil
         supportTask?.cancel()
         supportTask = nil
+        cancelVersionRetries()
         releaseKeepAwake()
         sleepSnapshot = nil
         livenessPaused = false
