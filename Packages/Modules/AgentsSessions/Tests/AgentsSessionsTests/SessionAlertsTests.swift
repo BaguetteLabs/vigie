@@ -50,7 +50,8 @@ final class RecordingNotifier: Notifier, @unchecked Sendable {
 
     @Test func manifestDeclaresItsKinds() {
         let kinds = AgentsSessionsModule.staticManifest.alertKinds
-        #expect(kinds == ["session.blocked", "session.done", "session.failed", "setup.problem"])
+        #expect(
+            kinds == ["session.blocked", "session.done", "session.failed", "session.sleep_warning", "setup.problem"])
         for kind in AgentsSessionsModule.AlertKind.allCases {
             #expect(!String(localized: kind.label).hasPrefix("agentsSessions."), "\(kind) label in catalog")
         }

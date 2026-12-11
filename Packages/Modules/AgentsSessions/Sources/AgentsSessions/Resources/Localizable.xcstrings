@@ -997,6 +997,114 @@
         }
       }
     },
+    "agentsSessions.keepAwake.reason" : {
+      "comment" : "Reason of the idle-sleep hold, shown by pmset -g assertions and Activity Monitor while an agent session works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie: an agent session is working"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.holdIdleSleep" : {
+      "comment" : "Setting label: keep the Mac awake through idle time while an agent works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the Mac awake while an agent works"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.holdIdleSleep.help" : {
+      "comment" : "Help under the hold-idle-sleep setting. States that only idle sleep is covered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While an agent session is working, Vigie keeps the Mac from going to sleep on its own. This covers idle sleep only: closing the lid, Sleep in the Apple menu and the power button still put the Mac to sleep, and a run interrupted that way is marked failed on wake."
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.warnBeforeSleep" : {
+      "comment" : "Setting label: show a note when a sleep starts while agents work.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warn when a sleep interrupts agents"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.warnBeforeSleep.help" : {
+      "comment" : "Help under the warn-before-sleep setting. Never offers to prevent or cancel the sleep.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the Mac starts to sleep while an agent session is working, Vigie shows a note with the number of sessions the sleep will interrupt. The sleep goes ahead."
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.one" : {
+      "comment" : "Title of the sleep warning peek when one working session will be interrupted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session will be interrupted by sleep"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.other" : {
+      "comment" : "Title of the sleep warning peek. %ld: the number of working sessions (2 or more).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions will be interrupted by sleep"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.action" : {
+      "comment" : "Primary action label of the sleep warning peek: opens the Agents tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Agents"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.category" : {
+      "comment" : "Peek kicker category of the sleep warning: the kicker reads 'ALERT · SLEEP'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SLEEP"
+          }
+        }
+      }
+    },
     "agentsSessions.row.hostSlept" : {
       "comment" : "Status label of an Agents tab row for a session failed because the Mac slept.",
       "extractionState" : "manual",
@@ -1029,18 +1137,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Run interrupted during %@"
-          }
-        }
-      }
-    },
-    "agentsSessions.settings.keepAwake" : {
-      "comment" : "Note under Settings › Agents pointing to the core Keep-awake setting (PRD FR-19).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep awake: turn on “Prevent idle sleep while an agent works” in Settings › General. It prevents idle sleep only; closing the lid or putting the Mac to sleep by hand is not covered."
           }
         }
       }

@@ -44,6 +44,7 @@ import Wire
         #expect(
             settings.map(\.key) == [
                 "done_to_idle", "terminal", "adapters", "stale_after", "ignored_paths",
+                "hold_idle_sleep", "warn_before_sleep",
                 "ask_default_agent", "ask_cwd", "ask_alt_cwd", "ask_open_in",
             ])
         #expect(settings[0].kind == .duration(default: .seconds(900)))

@@ -76,8 +76,20 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 kind: .list(of: .string, default: []),
                 scope: .synced,
                 help: LocalizedStringResource("agentsSessions.setting.ignoredPaths.help", bundle: bundle)),
+            SettingDescriptor(
+                key: holdIdleSleepKey,
+                label: LocalizedStringResource("agentsSessions.setting.holdIdleSleep", bundle: bundle),
+                kind: .bool(default: false),
+                scope: .synced,
+                help: LocalizedStringResource("agentsSessions.setting.holdIdleSleep.help", bundle: bundle)),
+            SettingDescriptor(
+                key: warnBeforeSleepKey,
+                label: LocalizedStringResource("agentsSessions.setting.warnBeforeSleep", bundle: bundle),
+                kind: .bool(default: true),
+                scope: .synced,
+                help: LocalizedStringResource("agentsSessions.setting.warnBeforeSleep.help", bundle: bundle)),
         ] + askSettings + [askOpenInSetting],
-        alertKinds: AlertKind.allCases.map(\.rawValue) + [setupProblemKind],
+        alertKinds: AlertKind.allCases.map(\.rawValue) + [sleepWarningKind, setupProblemKind],
         defaultEnabled: true
     )
 
@@ -155,6 +167,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     /// The open `<n> sessions interrupted by sleep` alert.
     @ObservationIgnored var sleepSummary: SleepSummaryAlert?
     @ObservationIgnored var sleepTask: Task<Void, Never>?
+    /// The open `<n> sessions will be interrupted by sleep` alert (Story 4.15).
+    @ObservationIgnored var sleepWarning: AlertHandle?
     /// Decodes and normalizes hooks behind the version gate (AD-23); built at start.
     @ObservationIgnored var pipeline: HookPipeline?
     /// Each adapter's support from the last version check (`AdapterSupportGate.swift`).
@@ -333,6 +347,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         resolveAllAlerts()
         resolveAllPermissionAlerts()
         resolveSleepSummary()
+        resolveSleepWarning()
         resolveAllSupportAlerts()
         integrations?.stopObserving()
         integrations = nil

@@ -9,13 +9,25 @@ import VigieUI
 /// (stale sessions do not count) and cancels it when none does. It always asks: the power service honours
 /// `[general] prevent_idle_sleep` and keeps the request inert when the setting is off.
 ///
+/// Hold (Story 4.15): `hold_idle_sleep` (default off, migrated from `[general] prevent_idle_sleep`) is read by the
+/// core power service, which holds the activity and vetoes idle sleep while a request is open. Warning: on
+/// `.willSleepWarning(.forced)` the module posts one `session.sleep_warning` alert with the working count.
+///
 /// Sleep/wake (see `docs/decisions/host-slept-detection.md`): on `.willSleep` the module notes the sessions
 /// that are working and pauses liveness. On `.didWake` it first marks each noted session that is still working,
 /// and has had no event since the sleep, `failed (host_slept)` through the reducer, persists, posts one alert
 /// for the wake, and only then resumes liveness and runs a pass.
 extension AgentsSessionsModule {
-    /// The `preventIdleSleep` reason (shown by `pmset -g assertions`).
-    nonisolated static let keepAwakeReason = "Agent session working"
+    /// The `preventIdleSleep` reason (shown by `pmset -g assertions`): `Vigie: an agent session is working`.
+    nonisolated static var keepAwakeReason: String { string("agentsSessions.keepAwake.reason") }
+    /// `[modules."agents.sessions"] hold_idle_sleep`: read by the core power service, declared here for Settings.
+    nonisolated static let holdIdleSleepKey = "hold_idle_sleep"
+    /// `[modules."agents.sessions"] warn_before_sleep` (Story 4.15).
+    nonisolated static let warnBeforeSleepKey = "warn_before_sleep"
+    /// The Notifier kind of the pre-sleep warning (AD-13, Story 4.15).
+    public nonisolated static let sleepWarningKind = "session.sleep_warning"
+    /// The pre-sleep warning's dedupe key.
+    nonisolated static let sleepWarningDedupeKey = "sleep_warning"
     /// The sleep-summary alert's primary action: open the Agents tab.
     nonisolated static let openAgentsActionID = "open-agents"
     /// The sleep-summary alert's dedupe key.
@@ -63,13 +75,47 @@ extension AgentsSessionsModule {
             sleepSnapshot = SleepSnapshot(
                 at: now, working: Dictionary(uniqueKeysWithValues: working.map { ($0.key, $0.lastAction) }))
             livenessPaused = true
+        case .willSleepWarning(let cause):
+            warnBeforeSleep(cause: cause)
         case .didWake:
+            resolveSleepWarning()
             if let save = markInterrupted(wakeAt: now), let persister {
                 await persister.write(save.sessions, generation: save.generation)
             }
             livenessPaused = false
             await runLiveness(now: now)
         }
+    }
+
+    /// Story 4.15: a sleep that cannot be refused has started while sessions work: one peek that says how many it
+    /// will interrupt. Idle sleep is not announced (the hold or the wake alert covers it), and a sleep with no
+    /// working session, or with `warn_before_sleep` off, posts nothing. The copy never offers to prevent the sleep.
+    func warnBeforeSleep(cause: SleepCause) {
+        guard cause == .forced, let notifier else { return }
+        guard settings?.value(Self.warnBeforeSleepKey, as: Bool.self) ?? true else { return }
+        let working = displayStatuses.values.filter { $0 == .working }.count
+        guard working > 0 else { return }
+        sleepWarning?.resolve()
+        sleepWarning = notifier.post(sleepWarningEvent(count: working))
+    }
+
+    /// `ALERT · SLEEP` · `<n> sessions will be interrupted by sleep` · Open Agents. Only a count: no project name.
+    func sleepWarningEvent(count: Int) -> NotifierEvent {
+        NotifierEvent(
+            kind: Self.sleepWarningKind,
+            severity: .warn,
+            title: count == 1
+                ? Self.string("agentsSessions.alert.sleepWarning.one")
+                : SessionRowText.format("agentsSessions.alert.sleepWarning.other", count),
+            action: .module(id: manifest.id, actionID: Self.openAgentsActionID, payload: Data()),
+            dedupeKey: Self.sleepWarningDedupeKey,
+            category: Self.string("agentsSessions.alert.sleepWarning.category"),
+            primaryLabel: Self.string("agentsSessions.alert.sleepWarning.action"))
+    }
+
+    func resolveSleepWarning() {
+        sleepWarning?.resolve()
+        sleepWarning = nil
     }
 
     /// Marks the sessions the sleep interrupted `failed (host_slept)` and posts the wake alert. Returns the table

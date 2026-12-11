@@ -307,6 +307,133 @@ final class RecordingHost: HostControl, @unchecked Sendable {
         #expect(saved.first?.failureReason == .hostSlept)
     }
 
+    // MARK: Warning before a sleep (Story 4.15)
+
+    static func working(_ module: AgentsSessionsModule, _ ids: [String]) {
+        for id in ids {
+            module.apply([.promptSubmit(Self.context(id, at: Self.now))], now: Self.now)
+        }
+    }
+
+    @Test func aForcedSleepWithAWorkingSessionPostsOneWarning() async {
+        let s = Self.setup()
+        Self.working(s.module, ["a"])
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        let event = s.notifier.events.last
+        #expect(event?.kind == "session.sleep_warning")
+        #expect(event?.severity == .warn)
+        #expect(event?.title == "1 session will be interrupted by sleep")
+        #expect(event?.dedupeKey == "sleep_warning")
+        #expect(event?.primaryLabel == "Open Agents")
+        if case .module(let id, let actionID, _)? = event?.action {
+            #expect(id == "agents.sessions")
+            #expect(actionID == "open-agents")
+        } else {
+            Issue.record("expected the Open Agents module action")
+        }
+        #expect(s.notifier.events.count == 1)
+    }
+
+    @Test func theWarningCountsWorkingSessionsOnlyAndNamesNoProject() async {
+        let s = Self.setup()
+        Self.working(s.module, ["alpha-secret", "beta-secret"])
+        s.module.apply([.needsInput(Self.context("gamma-secret", at: Self.now), reason: .question)], now: Self.now)
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        let event = s.notifier.events.last
+        #expect(event?.title == "2 sessions will be interrupted by sleep")
+        // Only a count: nothing here reveals a project, so Privacy mode has nothing to mask.
+        let text = [event?.title, event?.body, event?.category].compactMap { $0 }.joined(separator: " ")
+        #expect(!text.contains("secret"))
+        #expect(event?.body == nil)
+    }
+
+    @Test func noWorkingSessionPostsNoWarning() async {
+        let s = Self.setup()
+        s.module.apply([.sessionStart(Self.context("a", at: Self.now), model: nil)], now: Self.now)
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        #expect(s.notifier.events.isEmpty)
+    }
+
+    @Test func anIdleSleepPostsNoWarning() async {
+        let s = Self.setup()
+        Self.working(s.module, ["a"])
+        await s.module.handleSleepWake(.willSleepWarning(cause: .idle))
+        #expect(s.notifier.events.isEmpty)
+    }
+
+    @Test func theWarningSettingOffPostsNothing() async {
+        let s = Self.setup()
+        s.module.settings = FakeSettings(values: ["warn_before_sleep": false])
+        Self.working(s.module, ["a"])
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        #expect(s.notifier.events.isEmpty)
+    }
+
+    @Test func aSecondWarningReplacesTheFirst() async {
+        let s = Self.setup()
+        Self.working(s.module, ["a"])
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        #expect(s.notifier.events.count == 2)
+        #expect(s.notifier.openKinds.filter { $0 == "session.sleep_warning" }.count == 1)
+    }
+
+    @Test func theWarningResolvesOnWakeAndOnStop() async throws {
+        let s = Self.setup()
+        Self.working(s.module, ["a"])
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        await s.module.handleSleepWake(.didWake)
+        #expect(!s.notifier.openKinds.contains("session.sleep_warning"))
+        await s.module.handleSleepWake(.willSleepWarning(cause: .forced))
+        #expect(s.notifier.openKinds.contains("session.sleep_warning"))
+        await s.module.stop()
+        #expect(!s.notifier.openKinds.contains("session.sleep_warning"))
+    }
+
+    @Test func theWarningArrivesThroughContextPower() async throws {
+        let power = FakePower()
+        let notifier = RecordingNotifier()
+        let context = FakeModuleContext(notifier: notifier, power: power)
+        let module = AgentsSessionsModule(
+            adapters: AgentAdapters([FakeAdapter()]),
+            terminals: TerminalAdapters([], fallback: FakeTerminal(id: "generic", program: nil, appName: "App")),
+            liveness: FakeLiveness())
+        try await module.start(context: context)
+        module.apply([.promptSubmit(Self.context("a", at: Date()))])
+        power.send(.willSleepWarning(cause: .forced))
+        for _ in 0..<100 where notifier.events.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(notifier.events.last?.kind == "session.sleep_warning")
+        await module.stop()
+    }
+
+    @Test func theManifestDeclaresTheKindAndTheTwoSettings() {
+        let manifest = AgentsSessionsModule.staticManifest
+        #expect(manifest.alertKinds.contains("session.sleep_warning"))
+        let hold = manifest.settings.first { $0.key == "hold_idle_sleep" }
+        let warn = manifest.settings.first { $0.key == "warn_before_sleep" }
+        #expect(hold != nil && warn != nil)
+        if case .bool(let value)? = hold?.kind { #expect(value == false) } else { Issue.record("bool") }
+        if case .bool(let value)? = warn?.kind { #expect(value == true) } else { Issue.record("bool") }
+        #expect(hold?.scope == .synced)
+        #expect(warn?.scope == .synced)
+    }
+
+    @Test func theKeepAwakeReasonIsHuman() {
+        #expect(AgentsSessionsModule.keepAwakeReason == "Vigie: an agent session is working")
+    }
+
+    @Test func noWarningCopyPromisesToPreventTheSleep() {
+        let keys = [
+            "agentsSessions.setting.holdIdleSleep.help", "agentsSessions.setting.warnBeforeSleep.help",
+            "agentsSessions.alert.sleepWarning.one", "agentsSessions.alert.sleepWarning.other",
+            "agentsSessions.alert.sleepWarning.action",
+        ]
+        for key in keys {
+            let text = AgentsSessionsModule.string(key).lowercased()
+            #expect(!text.contains("prevent the sleep") && !text.contains("cancel") && !text.contains("stop the sleep"))
+        }
+    }
+
     // MARK: Reducer
 
     @Test func reducerMarksOnlyWorkingSessions() {
