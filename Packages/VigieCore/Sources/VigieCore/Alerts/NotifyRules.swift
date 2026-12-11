@@ -150,8 +150,11 @@ public struct NotifyRule: Hashable, Sendable {
     /// Kinds whose default outputs differ from ``defaultOutputs(for:)`` (AD-13 alert table). `shelf.expiring`
     /// is a macOS notification only, never a peek or a sound (SPEC §7.3, Story 9.4); the module posts it only
     /// when the user turned `expiry_notification` on, so the notifications permission stays opt-in.
+    /// `ocr.done` (Image to Text finished) is a peek only: no sound key exists for it and the system
+    /// notification stays opt-in (user ruling 2026-12-11).
     public static let kindDefaultOutputs: [String: Set<AlertOutput>] = [
-        "shelf.expiring": [.system]
+        "shelf.expiring": [.system],
+        "ocr.done": [.peek],
     ]
 
     /// Outputs of `kind` when no layer sets `outputs`.

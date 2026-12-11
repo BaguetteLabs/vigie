@@ -115,4 +115,10 @@ func parisDate(_ hour: Int, _ minute: Int, day: Int = 7) -> Date {
         #expect(NotifyRule(outputs: [.peek]).effectiveOutputs(for: .info, kind: "shelf.expiring") == [.peek])
         #expect(AlertSettings.defaultOutputs(kind: "shelf.expiring") == [.system])
     }
+
+    @Test func imageToTextDefaultsToPeekOnlyAndHasNoSound() {
+        #expect(NotifyRule.defaultOutputs(for: .info, kind: "ocr.done") == [.peek])
+        #expect(AlertSettings.defaultOutputs(kind: "ocr.done") == [.peek])
+        #expect(SoundTable.key(for: "ocr.done") == nil)
+    }
 }

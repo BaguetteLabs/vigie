@@ -1081,6 +1081,18 @@
         }
       }
     },
+    "settings.alerts.kind.ocr.done": {
+      "comment": "Alert kind label: Image to Text finished and copied the text.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image to Text finished"
+          }
+        }
+      }
+    },
     "settings.alerts.kind.session.blocked": {
       "comment": "Alert kind label: an agent session needs the user.",
       "extractionState": "manual",
