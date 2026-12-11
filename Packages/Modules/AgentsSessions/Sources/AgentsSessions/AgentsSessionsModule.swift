@@ -127,6 +127,9 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     @ObservationIgnored var notifier: (any Notifier)?
     /// The open alert per session and the status it was posted for (AD-13: resolved when the session leaves it).
     @ObservationIgnored var alertHandles: [SessionKey: OpenAlert] = [:]
+    /// The git branch per working folder (`cwd` path), for the peek's secondary line. Rebuilt off the main actor
+    /// by ``refreshBranches(adding:)``; a folder without git has no entry. Not persisted, never logged.
+    @ObservationIgnored var branches: [String: String] = [:]
     /// The focus started by the last alert action (tests await it).
     @ObservationIgnored var alertActionTask: Task<FocusResult, Never>?
     /// Built at start from the module context, for terminal adapters without their own context.
@@ -231,6 +234,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         }
         syncState()
         await resolveLaunchFolders()
+        await refreshBranches(adding: [])
 
         // Subscribe before returning (AD-6 launch order: modules subscribe before the spool replay).
         let stream = context.events.subscribe(topicPrefix: "agent.")
@@ -242,6 +246,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
             for await message in stream {
                 let batch = pipeline.normalizeBatch(message)
                 guard !batch.events.isEmpty else { continue }
+                // HEAD is read before the batch applies, so an alert in it names the branch as of now.
+                await self?.refreshBranches(adding: batch.events.compactMap { $0.context.cwd })
                 let save = await self?.apply(
                     batch.events, replayed: message.replayed, accountLocation: batch.accountLocation)
                 if let save { await persister.write(save.sessions, generation: save.generation) }
@@ -467,6 +473,24 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         let roots = pending.mapValues { ProjectFolder.repositoryRoot(containing: $0, fileSystem: fileSystem) }
         guard let save = await pinLaunchFolders(roots), let persister = await persister else { return }
         await persister.write(save.sessions, generation: save.generation)
+    }
+
+    /// Reads the branch of every session's current folder, plus `folders` (the batch's), off the main actor. HEAD
+    /// is a tiny file; the whole map is rebuilt, so a checkout shows at the next batch and gone sessions drop out.
+    nonisolated func refreshBranches(adding folders: [URL]) async {
+        let known = await store.table.values.compactMap(\.cwd)
+        let fileSystem = projectFileSystem
+        var found: [String: String] = [:]
+        for folder in known + folders where found[folder.path] == nil {
+            if let branch = GitBranch.current(containing: folder, fileSystem: fileSystem) {
+                found[folder.path] = branch
+            }
+        }
+        await setBranches(found)
+    }
+
+    func setBranches(_ found: [String: String]) {
+        branches = found
     }
 
     func pinLaunchFolders(_ folders: [SessionKey: URL]) -> (sessions: [Session], generation: Int)? {

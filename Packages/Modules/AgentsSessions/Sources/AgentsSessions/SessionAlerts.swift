@@ -149,7 +149,7 @@ extension AgentsSessionsModule {
             kind: kind.rawValue,
             severity: kind.severity,
             title: alertTitle(session),
-            body: body,
+            body: peekDetail(body, session: session),
             action: .module(id: manifest.id, actionID: Self.focusActionID, payload: Data(session.key.description.utf8)),
             dedupeKey: session.key.description,
             metrics: metrics,
@@ -159,6 +159,25 @@ extension AgentsSessionsModule {
     /// The project name (the launch folder, not the current subfolder or worktree).
     func alertTitle(_ session: Session) -> String {
         rowText.project(session)
+    }
+
+    /// The git branch of the session's current folder (the worktree the agent works in), nil without git.
+    func branch(of session: Session) -> String? {
+        session.cwd.flatMap { branches[$0.standardizedFileURL.path] }
+    }
+
+    /// The peek's one secondary line: `<branch> · <detail>`, the detail alone without git. The branch is never
+    /// the title (UX-DR21 keeps the project there). The line is Sensitive, so Privacy mode masks it with the title.
+    func peekDetail(_ detail: String, session: Session) -> String {
+        guard let branch = branch(of: session) else { return detail }
+        return SessionRowText.format("agentsSessions.alert.branchDetail", Self.shortened(branch), detail)
+    }
+
+    /// A very long branch name keeps its start and end so the detail stays visible on the peek's single line.
+    nonisolated static func shortened(_ branch: String, limit: Int = 32) -> String {
+        guard branch.count > limit else { return branch }
+        let head = (limit - 1) / 2
+        return branch.prefix(head) + "…" + branch.suffix(limit - 1 - head)
     }
 
     /// `Claude Code wants to run Bash` (the tool from the last `tool.start`), else the agent's own message, else
