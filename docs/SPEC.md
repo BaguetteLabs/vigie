@@ -307,7 +307,7 @@ Example: the cause of the Peon Ping noise is configured away explicitly:
 "time.break_reminder" = { outputs = ["peek"], reminder = "10m" }
 ```
 
-**Alert kinds** (canonical list in the architecture spine, AD-13): `session.blocked`, `session.done`, `session.failed` (§7.1), `usage.quota_warning` (§7.2), `shelf.expiring` (§7.3), `time.timer_end` and `time.break_reminder` (§7.7), `calendar.reminder` (§7.5), `setup.problem` (§5.2).
+**Alert kinds** (canonical list in the architecture spine, AD-13): `session.blocked`, `session.done`, `session.failed` (§7.1), `usage.quota_warning` (§7.2), `shelf.expiring` (§7.3), `ocr.done` (§7.3, Image to Text finished; amended 2026-12-11, user ruling), `time.timer_end` and `time.break_reminder` (§7.7), `calendar.reminder` (§7.5), `setup.problem` (§5.2).
 
 **Privacy mode** applies to every output, including macOS notifications (§10.3).
 
