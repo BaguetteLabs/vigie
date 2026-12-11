@@ -5,7 +5,8 @@ import Foundation
 public protocol ProjectFileSystem: Sendable {
     /// Whether `path` is a directory (`true`), a file (`false`), or missing (`nil`). Follows symlinks.
     func isDirectory(_ path: String) -> Bool?
-    /// The text of the file at `path`, nil when unreadable. Used for a git worktree's `.git` file only.
+    /// The first 4 KB of the file at `path` as text, nil when unreadable. Used for a git worktree's `.git` file
+    /// and for `HEAD`.
     func readTextFile(_ path: String) -> String?
 }
 
