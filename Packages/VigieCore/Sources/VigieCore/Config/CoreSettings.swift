@@ -97,7 +97,6 @@ public enum CoreSettings {
         make("general", "close_on_leave", .bool(default: false)),
         make("general", "hover_delay", .duration(default: .milliseconds(150))),
         make("general", "expand_hotkey", .hotkey(default: "cmd+shift+space")),
-        make("general", "prevent_idle_sleep", .bool(default: false), help: true),
         make("general", "launch_at_login", .bool(default: false), .local),
         make("general", "tab_order", .list(of: .string, default: [])),
         // A duration or "never" (Story 11.4); the options are the Settings choices, any other duration is accepted.

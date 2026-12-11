@@ -151,10 +151,12 @@ public struct NotifyRule: Hashable, Sendable {
     /// is a macOS notification only, never a peek or a sound (SPEC §7.3, Story 9.4); the module posts it only
     /// when the user turned `expiry_notification` on, so the notifications permission stays opt-in.
     /// `ocr.done` (Image to Text finished) is a peek only: no sound key exists for it and the system
-    /// notification stays opt-in (user ruling 2026-12-11).
+    /// notification stays opt-in (user ruling 2026-12-11). `session.sleep_warning` (a sleep is starting while
+    /// agents work) is a peek only too: it has no sound key and the system notification stays opt-in (Story 4.15).
     public static let kindDefaultOutputs: [String: Set<AlertOutput>] = [
         "shelf.expiring": [.system],
         "ocr.done": [.peek],
+        "session.sleep_warning": [.peek],
     ]
 
     /// Outputs of `kind` when no layer sets `outputs`.

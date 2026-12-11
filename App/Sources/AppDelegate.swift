@@ -334,7 +334,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let contextFactory = CoreModuleContextFactory(
             environment: environment, eventBus: eventBus, configStore: configStore,
             permissions: coordinator, hotkeyCenter: hotkeyCenter, alertCenter: alertCenter,
-            activityStore: activityStore, executables: executables, secretStore: secretStore,
+            activityStore: activityStore, executables: executables, rootDomain: IOKitRootDomainPort(),
+            secretStore: secretStore,
             hostControl: { CoreHostControl(moduleID: $0, link: hostLink) },
             dropZones: CoreDropZoneDirectory(link: hostLink), privacy: privacy, scriptInstalls: scriptInstalls)
         let registry = ModuleRegistry(

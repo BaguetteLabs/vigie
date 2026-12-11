@@ -1129,6 +1129,18 @@
         }
       }
     },
+    "settings.alerts.kind.session.sleep_warning": {
+      "comment": "Alert kind label: a sleep is starting while agent sessions work and will interrupt them.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep will interrupt agents"
+          }
+        }
+      }
+    },
     "settings.alerts.kind.setup.problem": {
       "comment": "Alert kind label: something needs fixing in setup.",
       "extractionState": "manual",

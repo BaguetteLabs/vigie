@@ -121,4 +121,10 @@ func parisDate(_ hour: Int, _ minute: Int, day: Int = 7) -> Date {
         #expect(AlertSettings.defaultOutputs(kind: "ocr.done") == [.peek])
         #expect(SoundTable.key(for: "ocr.done") == nil)
     }
+
+    @Test func sleepWarningDefaultsToPeekOnlyAndHasNoSound() {
+        #expect(NotifyRule.defaultOutputs(for: .warn, kind: "session.sleep_warning") == [.peek])
+        #expect(AlertSettings.defaultOutputs(kind: "session.sleep_warning") == [.peek])
+        #expect(SoundTable.key(for: "session.sleep_warning") == nil)
+    }
 }

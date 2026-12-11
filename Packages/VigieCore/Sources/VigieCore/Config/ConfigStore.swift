@@ -178,7 +178,28 @@ public final class ConfigStore {
         for message in created { logger.info("\(message, privacy: .public)") }
         didCreateConfigThisLaunch = created.contains("Created \(configURL.lastPathComponent)")
         await reload()
+        await migrateLegacyKeys()
         armWatches()
+    }
+
+    /// `[general] prevent_idle_sleep` (Story 4.12) became `[modules."agents.sessions"] hold_idle_sleep` (Story 4.15).
+    static let legacyPreventIdleSleep = ConfigKeyPath(["general", "prevent_idle_sleep"])
+    static let holdIdleSleep = ConfigKeyPath(["modules", "agents.sessions", "hold_idle_sleep"])
+
+    /// Moves `prevent_idle_sleep` to `hold_idle_sleep`, keeping the user's value, then removes the old key. A
+    /// `hold_idle_sleep` already in the file wins and is not touched. Runs once per launch, after the first load;
+    /// without the old key it does nothing. A failed write leaves both keys in place and is retried next launch.
+    func migrateLegacyKeys() async {
+        guard case .bool(let old)? = configFile.document.value(at: Self.legacyPreventIdleSleep) else { return }
+        do {
+            if configFile.document.value(at: Self.holdIdleSleep) == nil {
+                try await write(Self.holdIdleSleep, value: .bool(old), local: false)
+            }
+            try await write(Self.legacyPreventIdleSleep, value: nil, local: false)
+            logger.info("Migrated general.prevent_idle_sleep to modules.agents.sessions.hold_idle_sleep")
+        } catch {
+            logger.error("Could not migrate general.prevent_idle_sleep: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// Watches the config folder (a symlinked folder is watched at its target, since opening it follows the link),

@@ -133,8 +133,10 @@ public struct CoreModuleContextFactory: ModuleContextFactory {
     ///     recording sinks until ConfigStore and the outputs are wired.
     ///   - activityStore: the app-wide activity log store (AD-26); defaults to one for `environment`.
     ///   - executables: the launch's resolver; defaults to one that runs the user's login shell.
-    ///   - power: the launch's power service; defaults to one reading `[general] prevent_idle_sleep` from
-    ///     `configStore` (off without one) and following that key's changes.
+    ///   - power: the launch's power service; defaults to one reading `[modules."agents.sessions"] hold_idle_sleep`
+    ///     from `configStore` (off without one) and following that key's changes.
+    ///   - rootDomain: the root power domain registration for the default power service (Story 4.15); the App
+    ///     passes ``IOKitRootDomainPort``, nil (the default) registers nothing.
     ///   - secretStore: the launch's secret store; defaults to one on the real Keychain for `environment`.
     ///   - notesKey: the notes key store; defaults to a ``KeychainSyncedKeyStore`` for `environment` (it touches
     ///     the Keychain only once the `notes` module uses it).
@@ -158,6 +160,7 @@ public struct CoreModuleContextFactory: ModuleContextFactory {
         alertCenter: AlertCenter? = nil, activityStore: ActivityStore? = nil,
         executables: ExecutableResolverImpl? = nil,
         power: CorePowerService? = nil,
+        rootDomain: (any RootDomainPort)? = nil,
         secretStore: KeychainSecretStore? = nil,
         notesKey: (any SyncedKeyStore)? = nil,
         hostControl: (@MainActor @Sendable (ModuleID) -> any HostControl)? = nil,
@@ -185,7 +188,7 @@ public struct CoreModuleContextFactory: ModuleContextFactory {
         self.executables =
             executables
             ?? ExecutableResolverImpl(log: Logger(subsystem: environment.logSubsystem, category: "executables"))
-        self.power = power ?? Self.makePower(configStore: configStore)
+        self.power = power ?? Self.makePower(configStore: configStore, rootDomain: rootDomain)
         self.secretStore = secretStore ?? KeychainSecretStore(environment: environment)
         self.notesKey = notesKey ?? KeychainSyncedKeyStore(environment: environment)
         self.hostControl =
@@ -280,11 +283,21 @@ public struct CoreModuleContextFactory: ModuleContextFactory {
             activity: activity, logger: logger)
     }
 
-    /// A ``CorePowerService`` bound to `[general] prevent_idle_sleep`.
-    static func makePower(configStore: ConfigStore?) -> CorePowerService {
-        let path = CoreSettings.path("general", "prevent_idle_sleep")
+    /// `[modules."agents.sessions"] hold_idle_sleep` (Story 4.15; replaces `[general] prevent_idle_sleep`).
+    static let holdIdleSleepPath = ConfigKeyPath(["modules", "agents.sessions", "hold_idle_sleep"])
+    /// `[modules."agents.sessions"] warn_before_sleep`.
+    static let warnBeforeSleepPath = ConfigKeyPath(["modules", "agents.sessions", "warn_before_sleep"])
+
+    /// A ``CorePowerService`` bound to `hold_idle_sleep` and `warn_before_sleep`.
+    static func makePower(configStore: ConfigStore?, rootDomain: (any RootDomainPort)? = nil) -> CorePowerService {
+        let path = holdIdleSleepPath
+        let warnPath = warnBeforeSleepPath
         let shared = configStore?.shared
-        let power = CorePowerService(isEnabled: { shared?.value(at: path)?.typed(as: Bool.self) ?? false })
+        let power = CorePowerService(
+            isEnabled: { shared?.value(at: path)?.typed(as: Bool.self) ?? false },
+            rootDomain: rootDomain,
+            warnsBeforeSleep: { shared?.value(at: warnPath)?.typed(as: Bool.self) ?? true })
+        power.startRootDomain()
         if let configStore {
             // The store's change feed (not a key observer): one load may change several keys.
             let changes = configStore.changes

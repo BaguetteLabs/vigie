@@ -92,7 +92,8 @@ public final class IOKitRootDomainPort: RootDomainPort, @unchecked Sendable {
         var port: IONotificationPortRef?
         var notifier: io_object_t = 0
         let connection = IORegisterForSystemPower(
-            refcon, &port, { refcon, _, messageType, argument in
+            refcon, &port,
+            { refcon, _, messageType, argument in
                 guard let refcon else { return }
                 let owner = Unmanaged<IOKitRootDomainPort>.fromOpaque(refcon).takeUnretainedValue()
                 owner.deliver(messageType, token: Int(bitPattern: argument))

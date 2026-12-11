@@ -11,7 +11,6 @@ open_on_hover = false         # click to open by default
 close_on_leave = false
 hover_delay = "150ms"
 expand_hotkey = "cmd+shift+space"
-prevent_idle_sleep = false    # while an agent is working
 tab_order = []                # module ids in tab order after Home; empty = default order
 home_after = "2m"             # re-open within this delay keeps the last tab; "never" | "0s"
 
@@ -63,6 +62,8 @@ ignored_paths = []            # sessions whose cwd is under these paths are igno
 ask_default_agent = "claude"
 ask_cwd = "file_folder"       # home | file_folder | "<path>"
 ask_alt_cwd = "~/Code"        # used when ⌥ is held on drop
+hold_idle_sleep = false       # keep the Mac from idle-sleeping while an agent works (not lid close or Sleep)
+warn_before_sleep = true      # peek when a sleep starts while an agent works
 
 # Per-adapter settings. The table is `adapter` (singular): `adapters` above is the list of enabled adapters.
 # [modules."agents.sessions".adapter.claude]
