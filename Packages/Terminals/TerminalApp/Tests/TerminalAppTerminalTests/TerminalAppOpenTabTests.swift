@@ -38,6 +38,18 @@ struct TerminalAppOpenTabTests {
         #expect(sources.first?.contains("@/x") == false)
     }
 
+    @Test("no tab support: tab and window run the same do script (a new window)")
+    func noTabs() async throws {
+        let scripts = FakeScripts(.success(nil))
+        let adapter = TerminalAppAdapter(scripts: scripts, activator: FakeActivator())
+        #expect(!adapter.supportsNewTab)
+        for mode in TerminalOpenMode.allCases {
+            _ = try await adapter.open(argv: ["/bin/c"], cwd: nil, typedText: nil, mode: mode, context: makeContext())
+        }
+        let sources = await scripts.sources
+        #expect(sources.count == 2 && sources[0] == sources[1])
+    }
+
     @Test("Automation denied → permissionRequired after activating")
     func permission() async {
         let activator = FakeActivator()

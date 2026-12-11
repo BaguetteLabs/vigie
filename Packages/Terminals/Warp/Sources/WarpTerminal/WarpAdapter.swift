@@ -108,18 +108,28 @@ public struct WarpAdapter: TerminalAdapter {
         _ = try await openTab(argv: argv, cwd: cwd, typedText: nil, context: context)
     }
 
+    /// Warp opens a new tab or a new window through its URL scheme.
+    public var supportsNewTab: Bool { true }
+
     /// Warp has no scripting: opens `warp://action/new_tab?path=<cwd>` (a new tab in the folder, no permission
     /// needed), brings Warp forward and returns `.commandNotRun` so the caller copies the command line
-    /// (`docs/decisions/ask-ai-launch.md`). Never throws.
+    /// (`docs/decisions/ask-ai-terminal.md`). Never throws.
     public func openTab(argv: [String], cwd: URL?, typedText: String?, context: any AdapterContext) async throws
         -> OpenTabOutcome
     {
+        try await open(argv: argv, cwd: cwd, typedText: typedText, mode: .tab, context: context)
+    }
+
+    /// Like ``openTab(argv:cwd:typedText:context:)`` with `warp://action/new_window` for `.window`.
+    public func open(
+        argv: [String], cwd: URL?, typedText: String?, mode: TerminalOpenMode, context: any AdapterContext
+    ) async throws -> OpenTabOutcome {
         let order = Self.bundleIDCandidates
-        if let url = Self.newTabURL(cwd: cwd), await urlOpener.open(url) {
+        if let url = Self.actionURL(mode: mode, cwd: cwd), await urlOpener.open(url) {
             _ = await activateRunning(order)
             return .commandNotRun
         }
-        context.log.notice("Warp new-tab URL was not opened; activating Warp")
+        context.log.notice("Warp new-\(mode.rawValue) URL was not opened; activating Warp")
         if await activateRunning(order) { return .commandNotRun }
         for bundleID in order where await activator.launch(bundleID: bundleID) {
             return .commandNotRun
@@ -128,11 +138,14 @@ public struct WarpAdapter: TerminalAdapter {
     }
 
     /// `warp://action/new_tab?path=<cwd>` (`warp://action/new_tab` without a folder).
-    static func newTabURL(cwd: URL?) -> URL? {
+    static func newTabURL(cwd: URL?) -> URL? { actionURL(mode: .tab, cwd: cwd) }
+
+    /// `warp://action/new_window?path=<cwd>` for `.window`, `new_tab` for `.tab`.
+    static func actionURL(mode: TerminalOpenMode, cwd: URL?) -> URL? {
         var components = URLComponents()
         components.scheme = "warp"
         components.host = "action"
-        components.path = "/new_tab"
+        components.path = mode == .window ? "/new_window" : "/new_tab"
         if let cwd { components.queryItems = [URLQueryItem(name: "path", value: cwd.path)] }
         return components.url
     }

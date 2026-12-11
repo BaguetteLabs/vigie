@@ -27,6 +27,33 @@ struct ITermOpenTabTests {
         #expect(ITermAdapter.openTabScript(command: command, typedText: "@\"/a b.md\" @/c\\d.swift ") == expected)
     }
 
+    @Test("script snapshot: window mode always creates a window")
+    func windowSnapshot() {
+        let expected = """
+            tell application id "com.googlecode.iterm2"
+                activate
+                create window with default profile
+                tell current session of current window
+                    write text "cd '/w/it'\\\\''s' && '/opt/bin/claude'"
+                end tell
+            end tell
+            """
+        let command = ShellQuote.commandLine(argv: ["/opt/bin/claude"], cwd: URL(fileURLWithPath: "/w/it's"))
+        #expect(ITermAdapter.openTabScript(command: command, typedText: nil, mode: .window) == expected)
+    }
+
+    @Test("open(mode:) runs the window or the tab script; iTerm2 supports tabs")
+    func modes() async throws {
+        let scripts = FakeScripts(.success(nil))
+        let adapter = ITermAdapter(scripts: scripts, activator: FakeActivator())
+        #expect(adapter.supportsNewTab)
+        _ = try await adapter.open(argv: ["/bin/c"], cwd: nil, typedText: nil, mode: .window, context: makeContext())
+        _ = try await adapter.open(argv: ["/bin/c"], cwd: nil, typedText: nil, mode: .tab, context: makeContext())
+        let sources = await scripts.sources
+        #expect(!sources[0].contains("create tab"))
+        #expect(sources[1].contains("create tab with default profile"))
+    }
+
     @Test("no typed text: no delay, no second write")
     func noTypedText() {
         let script = ITermAdapter.openTabScript(command: "'/bin/x'", typedText: nil)

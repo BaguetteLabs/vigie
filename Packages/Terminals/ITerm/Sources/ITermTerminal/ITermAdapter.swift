@@ -92,14 +92,24 @@ public struct ITermAdapter: PermissionReportingTerminalAdapter {
         _ = try await openTab(argv: argv, cwd: cwd, typedText: nil, context: context)
     }
 
+    /// iTerm2 opens a new tab or a new window (`create tab` / `create window`).
+    public var supportsNewTab: Bool { true }
+
     /// Opens a new tab (a window when none is open) with the default profile, runs `cd <cwd> && <argv>` in it,
     /// then types `typedText` with no Return. Throws `permissionRequired` when Automation is denied (after
     /// activating the app); any other script failure is rethrown.
     public func openTab(argv: [String], cwd: URL?, typedText: String?, context: any AdapterContext) async throws
         -> OpenTabOutcome
     {
+        try await open(argv: argv, cwd: cwd, typedText: typedText, mode: .tab, context: context)
+    }
+
+    /// Ask AI with the `ask_open_in` choice: a new tab, or always a new window.
+    public func open(
+        argv: [String], cwd: URL?, typedText: String?, mode: TerminalOpenMode, context: any AdapterContext
+    ) async throws -> OpenTabOutcome {
         let source = Self.openTabScript(
-            command: ShellQuote.commandLine(argv: argv, cwd: cwd), typedText: typedText)
+            command: ShellQuote.commandLine(argv: argv, cwd: cwd), typedText: typedText, mode: mode)
         do {
             _ = try await scripts.run(source: source)
             return .running
@@ -110,7 +120,7 @@ public struct ITermAdapter: PermissionReportingTerminalAdapter {
         }
     }
 
-    static func openTabScript(command: String, typedText: String?) -> String {
+    static func openTabScript(command: String, typedText: String?, mode: TerminalOpenMode = .tab) -> String {
         let typing =
             typedText.map {
                 """
@@ -119,14 +129,23 @@ public struct ITermAdapter: PermissionReportingTerminalAdapter {
                         write text \(AppleScriptText.literal($0)) newline no
                 """
             } ?? ""
+        let opening: String =
+            switch mode {
+            case .tab:
+                """
+                if (count of windows) is 0 then
+                        create window with default profile
+                    else
+                        tell current window to create tab with default profile
+                    end if
+                """
+            case .window:
+                "create window with default profile"
+            }
         return """
             tell application id "\(bundleID)"
                 activate
-                if (count of windows) is 0 then
-                    create window with default profile
-                else
-                    tell current window to create tab with default profile
-                end if
+                \(opening)
                 tell current session of current window
                     write text \(AppleScriptText.literal(command))\(typing)
                 end tell

@@ -170,6 +170,63 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
         return result
     }
 
+    // MARK: Ask AI
+
+    /// Ghostty 1.3's dictionary has `new tab` and `new window`: Ask AI can open either.
+    public var supportsNewTab: Bool { true }
+
+    public func openTab(argv: [String], cwd: URL?, typedText: String?, context: any AdapterContext) async throws
+        -> OpenTabOutcome
+    {
+        try await open(argv: argv, cwd: cwd, typedText: typedText, mode: .tab, context: context)
+    }
+
+    /// Opens a tab (or window) in `cwd` and types the quoted command plus Return as its `initial input`, so the
+    /// user's login shell (PATH, aliases) runs it and the tab stays open when the agent exits
+    /// (`docs/decisions/ask-ai-terminal.md`). `typedText` is ignored: Ghostty is not ``supportsTypedText``.
+    /// Throws `permissionRequired` when Automation is denied (after activating the app).
+    public func open(
+        argv: [String], cwd: URL?, typedText: String?, mode: TerminalOpenMode, context: any AdapterContext
+    ) async throws -> OpenTabOutcome {
+        let source = Self.openScript(
+            bundleID: Self.bundleID, command: ShellQuote.commandLine(argv: argv, cwd: nil), cwd: cwd, mode: mode)
+        do {
+            _ = try await scripts.run(source: source)
+            return .running
+        } catch let error as AppleScriptError where error.isPermissionDenied {
+            context.log.notice("Ghostty refused Apple Events (\(error.number))")
+            _ = await activateApp(Self.bundleID)
+            throw TerminalFocusError.permissionRequired(.automation(bundleID: Self.bundleID))
+        }
+    }
+
+    /// `new tab in front window` (a window when none is open) or `new window`, with a surface configuration.
+    static func openScript(bundleID: String, command: String, cwd: URL?, mode: TerminalOpenMode) -> String {
+        var fields: [String] = []
+        if let cwd { fields.append("initial working directory:\(AppleScriptText.literal(cwd.path))") }
+        fields.append("initial input:\(AppleScriptText.literal(command)) & return")
+        let configuration = "{" + fields.joined(separator: ", ") + "}"
+        let opening: String =
+            switch mode {
+            case .tab:
+                """
+                if (count of windows) is 0 then
+                        new window with configuration \(configuration)
+                    else
+                        new tab in front window with configuration \(configuration)
+                    end if
+                """
+            case .window:
+                "new window with configuration \(configuration)"
+            }
+        return """
+            tell application id "\(bundleID)"
+                activate
+                \(opening)
+            end tell
+            """
+    }
+
     /// Activation runs after the script finished. The default is the app-level fallback (all windows, cooperative).
     private func activateApp(
         _ bundle: String, options: AppActivationOptions = [.cooperative, .raiseAllWindows]
