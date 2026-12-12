@@ -59,7 +59,7 @@ final class AskTerminalSettingsModel {
     }
 }
 
-/// The Ask AI terminal block of Settings › Agents: a regular macOS window, native controls (like the
+/// The Ask AI terminal block of Settings › Shelf: a regular macOS window, native controls (like the
 /// integration block below it).
 struct AskTerminalSettingsView: View {
     @State private var model: AskTerminalSettingsModel

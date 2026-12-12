@@ -58,7 +58,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 kind: .string(default: autoTerminal),
                 scope: .local,
                 help: LocalizedStringResource("agentsSessions.setting.terminal.help", bundle: bundle),
-                customControl: true),
+                customControl: true,
+                settingsPane: askSettingsPane),
             SettingDescriptor(
                 key: "adapters",
                 label: LocalizedStringResource("agentsSessions.setting.adapters", bundle: bundle),
@@ -361,11 +362,13 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     /// Disconnect with diff confirmation (Story 4.7).
     public func settingsView() -> AnyView? {
         guard let integrations, !adapters.adapters.isEmpty else { return nil }
-        return AnyView(
-            VStack(alignment: .leading, spacing: IntegrationMetrics.rowSpacing) {
-                AskTerminalSettingsView(module: self)
-                AgentIntegrationsView(model: integrations)
-            })
+        return AnyView(AgentIntegrationsView(model: integrations))
+    }
+
+    /// The Ask AI terminal block, drawn in the Shelf pane (Ask AI is a drop zone of the drop display).
+    public func settingsView(hostedIn pane: ModuleID) -> AnyView? {
+        guard pane == Self.askSettingsPane else { return nil }
+        return AnyView(AskTerminalSettingsView(module: self))
     }
 
     /// The right-wing content (FR37, A19). `ClosedNotchArbiter` routes `agents.sessions` items to the trailing

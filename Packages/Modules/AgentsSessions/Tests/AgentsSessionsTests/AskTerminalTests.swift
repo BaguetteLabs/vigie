@@ -222,4 +222,19 @@ struct AskTerminalTests {
         let missing = try await start(["terminal": "iterm"], installed: ["terminal"])
         #expect(AskTerminalSettingsModel(module: missing.module).choices.last?.id == "iterm")
     }
+
+    @Test("every Ask AI setting shows in the Shelf pane, with the same key and scope")
+    func askSettingsLiveInTheShelfPane() async throws {
+        let descriptors = AgentsSessionsModule.staticManifest.settings
+        let ask = ["ask_default_agent", "ask_cwd", "ask_alt_cwd", "ask_open_in", "terminal"]
+        for key in ask {
+            #expect(descriptors.first { $0.key == key }?.settingsPane == "shelf", "\(key)")
+        }
+        #expect(descriptors.filter { $0.settingsPane != nil }.map(\.key).sorted() == ask.sorted())
+        #expect(descriptors.first { $0.key == "ask_cwd" }?.scope == .synced)
+        #expect(descriptors.first { $0.key == "terminal" }?.scope == .local)
+        let h = try await start(installed: ["warp"])
+        #expect(h.module.settingsView(hostedIn: "shelf") != nil)
+        #expect(h.module.settingsView(hostedIn: "calendar") == nil)
+    }
 }

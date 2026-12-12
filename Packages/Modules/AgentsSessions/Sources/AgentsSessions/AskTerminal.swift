@@ -12,7 +12,7 @@ extension AgentsSessionsModule {
     /// on purpose before the one macOS ships (Terminal.app is last, and the final fallback).
     nonisolated static let autoTerminalOrder: [TerminalID] = ["warp", "ghostty", "iterm", "terminal"]
 
-    /// `ask_open_in` descriptor (a custom control in Settings › Agents).
+    /// `ask_open_in` descriptor (a custom control in the Shelf pane).
     nonisolated static var askOpenInSetting: SettingDescriptor {
         SettingDescriptor(
             key: "ask_open_in",
@@ -20,7 +20,8 @@ extension AgentsSessionsModule {
             kind: .enumeration(options: TerminalOpenMode.allCases.map(\.rawValue), default: defaultAskOpenIn.rawValue),
             scope: .synced,
             help: LocalizedStringResource("agentsSessions.setting.askOpenIn.help", bundle: bundle),
-            customControl: true)
+            customControl: true,
+            settingsPane: askSettingsPane)
     }
 
     /// The raw `terminal` value: `auto` when unset or empty.
@@ -79,7 +80,7 @@ extension AgentsSessionsModule {
 
     nonisolated static let askTerminalDedupeKey = "ask:terminal-not-installed"
 
-    /// `SETUP · TERMINAL`: "Ask AI: <terminal> is not installed", Open settings › Agents.
+    /// `SETUP · TERMINAL`: "Ask AI: <terminal> is not installed", Open settings.
     func reportAskTerminalUnavailable(_ raw: String) {
         let name = TerminalID(raw).flatMap { terminals.anyAdapter(for: $0) }.map { String(localized: $0.name) } ?? raw
         log?.notice("Ask AI: terminal \(raw, privacy: .public) is not available, using auto")
@@ -93,7 +94,7 @@ extension AgentsSessionsModule {
             severity: .warn,
             title: SessionRowText.format("agentsSessions.ask.terminalMissing.title", terminal),
             body: string("agentsSessions.ask.terminalMissing.body"),
-            action: .openSettings(pane: settingsPane),
+            action: .openSettings(pane: askSettingsPane.rawValue),
             dedupeKey: askTerminalDedupeKey,
             category: string("agentsSessions.support.category"))
     }

@@ -1328,7 +1328,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install it, or choose another Ask AI agent in Settings › Agents."
+            "value" : "Install it, or choose another Ask AI agent in Settings › Shelf."
           }
         }
       }
@@ -1448,7 +1448,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask AI used another terminal. Choose one in Settings › Agents."
+            "value" : "Ask AI used another terminal. Choose one in Settings › Shelf."
           }
         }
       }

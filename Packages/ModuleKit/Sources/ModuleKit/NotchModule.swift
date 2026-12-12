@@ -38,6 +38,11 @@ public protocol NotchModule: AnyObject, Observable {
     /// them (FR5). Asked only while the module runs. Default: nil.
     func settingsView() -> AnyView?
 
+    /// The part of this module's own settings that its manifest places in another module's pane
+    /// (``SettingDescriptor/settingsPane``): the custom controls for `pane`. Asked only while the module runs.
+    /// Default: nil.
+    func settingsView(hostedIn pane: ModuleID) -> AnyView?
+
     /// Steps this module adds to the first-launch onboarding (Story 17.1, AD-4), asked only while the module
     /// runs. Steps that need agent adapters are composed by App assembly instead. Default: none.
     func onboardingSteps() -> [OnboardingStep]
@@ -53,6 +58,7 @@ extension NotchModule {
     public var dropZones: [DropZone] { [] }
     public func leftWingItems() -> [LeftWingItem] { [] }
     public func settingsView() -> AnyView? { nil }
+    public func settingsView(hostedIn pane: ModuleID) -> AnyView? { nil }
     public func onboardingSteps() -> [OnboardingStep] { [] }
 }
 

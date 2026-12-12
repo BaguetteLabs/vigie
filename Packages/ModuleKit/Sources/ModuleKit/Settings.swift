@@ -41,6 +41,10 @@ public struct SettingDescriptor: Sendable {
     /// The module's `settingsView()` draws this setting (e.g. Calendar's calendar checkboxes, Story 13.1), so the
     /// pane generates no row for it. It stays a known config key that `ModuleSettings.set` writes. Default false.
     public let customControl: Bool
+    /// The module whose Settings pane shows this setting instead of its owner's (Ask AI's rows sit in the Shelf
+    /// pane: Ask AI is a drop zone of the drop display). The config key, scope and owner do not change. Default
+    /// nil: the owner's pane.
+    public let settingsPane: ModuleID?
 
     public init(
         key: String,
@@ -48,8 +52,10 @@ public struct SettingDescriptor: Sendable {
         kind: SettingKind,
         scope: SettingScope = .synced,
         help: LocalizedStringResource? = nil,
-        customControl: Bool = false
+        customControl: Bool = false,
+        settingsPane: ModuleID? = nil
     ) {
+        self.settingsPane = settingsPane
         self.key = key
         self.label = label
         self.kind = kind

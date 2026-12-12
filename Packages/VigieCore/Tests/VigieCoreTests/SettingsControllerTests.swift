@@ -347,6 +347,26 @@ struct SettingsHarness {
         await h.tearDown()
     }
 
+    @Test func aSettingPlacedInAnotherPaneIsGeneratedThereWithItsOwnersPath() async throws {
+        let placed = ModuleManifest(
+            id: "agents.sessions", name: "Agents", icon: "terminal",
+            settings: testManifest.settings + [
+                SettingDescriptor(
+                    key: "ask_cwd", label: "Folder", kind: .string(default: "file_folder"),
+                    settingsPane: "calendar.test")
+            ])
+        let h = try await SettingsHarness(sessions: placed)
+        let hosting = h.controller.moduleRows(calendarManifest).map(\.id)
+        #expect(hosting.contains("modules.\"agents.sessions\".ask_cwd"))
+        #expect(!h.controller.moduleRows(placed).map(\.id).contains("modules.\"agents.sessions\".ask_cwd"))
+        #expect(h.controller.moduleRows(placed).count == placed.settings.count - 1)
+        // The generated row writes the owner's key.
+        let row = try #require(h.controller.moduleRows(calendarManifest).first { $0.id.hasSuffix(".ask_cwd") })
+        try await row.binding.set(.string("home"))
+        #expect(h.configText().contains("ask_cwd = \"home\""))
+        await h.tearDown()
+    }
+
     @Test func customControlSettingsHaveNoGeneratedRow() async throws {
         let h = try await SettingsHarness()
         let manifest = ModuleManifest(

@@ -8,6 +8,9 @@ import UniformTypeIdentifiers
 /// unsent prompt, per `docs/decisions/ask-ai-launch.md`. No dialog.
 extension AgentsSessionsModule {
     nonisolated static let askZoneID = "agents.sessions.ask"
+    /// The Settings pane that shows every Ask AI setting: the Shelf module's (config keys stay under
+    /// `agents.sessions`).
+    nonisolated static let askSettingsPane: ModuleID = "shelf"
     nonisolated static let defaultAskAgent = "claude"
     nonisolated static let defaultAskCwd = AskFolderSetting.fileFolder
     nonisolated static let defaultAskAltCwd = "~"
@@ -20,19 +23,22 @@ extension AgentsSessionsModule {
                 label: LocalizedStringResource("agentsSessions.setting.askDefaultAgent", bundle: bundle),
                 kind: .string(default: defaultAskAgent),
                 scope: .synced,
-                help: LocalizedStringResource("agentsSessions.setting.askDefaultAgent.help", bundle: bundle)),
+                help: LocalizedStringResource("agentsSessions.setting.askDefaultAgent.help", bundle: bundle),
+                settingsPane: askSettingsPane),
             SettingDescriptor(
                 key: "ask_cwd",
                 label: LocalizedStringResource("agentsSessions.setting.askCwd", bundle: bundle),
                 kind: .string(default: defaultAskCwd),
                 scope: .synced,
-                help: LocalizedStringResource("agentsSessions.setting.askCwd.help", bundle: bundle)),
+                help: LocalizedStringResource("agentsSessions.setting.askCwd.help", bundle: bundle),
+                settingsPane: askSettingsPane),
             SettingDescriptor(
                 key: "ask_alt_cwd",
                 label: LocalizedStringResource("agentsSessions.setting.askAltCwd", bundle: bundle),
                 kind: .path(default: defaultAskAltCwd),
                 scope: .synced,
-                help: LocalizedStringResource("agentsSessions.setting.askAltCwd.help", bundle: bundle)),
+                help: LocalizedStringResource("agentsSessions.setting.askAltCwd.help", bundle: bundle),
+                settingsPane: askSettingsPane),
         ]
     }
 
@@ -249,7 +255,7 @@ extension AgentsSessionsModule {
 
     nonisolated static let askDedupeKey = "ask:not-installed"
 
-    /// `SETUP · AGENT`: "Ask AI: <agent> is not installed", Open settings › Agents.
+    /// `SETUP · AGENT`: "Ask AI: <agent> is not installed", Open settings › Shelf.
     func reportAskNotInstalled(agent: String) {
         log?.notice("Ask AI: \(agent, privacy: .public) is not installed")
         guard askAlert == nil, let notifier else { return }
@@ -262,7 +268,7 @@ extension AgentsSessionsModule {
             severity: .warn,
             title: SessionRowText.format("agentsSessions.ask.notInstalled.title", agent),
             body: string("agentsSessions.ask.notInstalled.body"),
-            action: .openSettings(pane: settingsPane),
+            action: .openSettings(pane: askSettingsPane.rawValue),
             dedupeKey: askDedupeKey,
             category: string("agentsSessions.support.category"))
     }

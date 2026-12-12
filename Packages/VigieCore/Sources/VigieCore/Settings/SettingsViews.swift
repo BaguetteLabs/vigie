@@ -343,6 +343,9 @@ struct ModulePaneContent: View {
         if let custom = controller.customSettingsView(manifest.id) {
             Section { custom }
         }
+        ForEach(Array(controller.hostedSettingsViews(manifest.id).enumerated()), id: \.offset) { _, hosted in
+            Section { hosted }
+        }
     }
 
     static func statusText(_ status: ModuleStatus) -> String {

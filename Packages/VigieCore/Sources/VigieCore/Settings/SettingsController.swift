@@ -286,9 +286,15 @@ public final class SettingsController {
 
     /// Rows of a module pane: its descriptors, in manifest order.
     /// The generated rows of a module pane; settings the module draws itself (`customControl`) have none.
+    /// Settings a manifest places in another module's pane (``SettingDescriptor/settingsPane``) are left out
+    /// here and generated in that pane, after its own rows, with their owner's config path.
     public func moduleRows(_ manifest: ModuleManifest) -> [SettingRowModel] {
-        manifest.settings.filter { !$0.customControl }.compactMap { descriptor in
-            rowModel(for: .module(manifest.id, descriptor.key, scope: descriptor.scope))
+        let own = manifest.settings.filter { !$0.customControl && ($0.settingsPane ?? manifest.id) == manifest.id }
+        let hosted = registry.descriptors.map(\.manifest).filter { $0.id != manifest.id }.flatMap { other in
+            other.settings.filter { !$0.customControl && $0.settingsPane == manifest.id }.map { (other.id, $0) }
+        }
+        return (own.map { (manifest.id, $0) } + hosted).compactMap { owner, descriptor in
+            rowModel(for: .module(owner, descriptor.key, scope: descriptor.scope))
         }
     }
 
@@ -333,6 +339,14 @@ public final class SettingsController {
     /// The module's own settings view, shown below the generated rows (only while it runs).
     public func customSettingsView(_ id: ModuleID) -> AnyView? {
         registry.module(id)?.settingsView()
+    }
+
+    /// The custom controls other running modules place in `id`'s pane (``SettingDescriptor/settingsPane``).
+    public func hostedSettingsViews(_ id: ModuleID) -> [AnyView] {
+        registry.descriptors.map(\.manifest).filter { $0.id != id }.compactMap { other in
+            other.settings.contains { $0.settingsPane == id }
+                ? registry.module(other.id)?.settingsView(hostedIn: id) : nil
+        }
     }
 
     /// The permission block of a module pane, when the module waits for a permission.

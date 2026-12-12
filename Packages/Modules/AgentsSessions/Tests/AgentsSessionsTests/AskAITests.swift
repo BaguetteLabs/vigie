@@ -296,7 +296,7 @@ struct AskAITests {
         let event = try #require(harness.notifier.events.first)
         #expect(event.kind == "setup.problem")
         #expect(event.title == "Ask AI: Claude Code is not installed")
-        #expect(event.action == .openSettings(pane: "agents.sessions"))
+        #expect(event.action == .openSettings(pane: "shelf"))
         #expect(event.category == "AGENT")
         _ = await drop(harness, [file])
         #expect(harness.notifier.events.count == 1)
