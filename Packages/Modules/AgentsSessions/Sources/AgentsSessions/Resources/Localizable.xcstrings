@@ -428,7 +428,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie brought %@ to the front but cannot select the session's tab until you allow Automation."
+            "value" : "Vigie cannot control %1$@ until you allow Automation. Grant it in System Settings > Privacy & Security > Automation > Vigie > %1$@."
           }
         }
       }
@@ -1629,6 +1629,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ASK AI"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.launchFailed.title" : {
+      "comment" : "Setup-problem title. %@: the terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI: %@ could not start the command"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.launchFailed.body" : {
+      "comment" : "Setup-problem body. %@: the AppleScript error number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its script failed (AppleScript error %@). The command is copied: paste it in the terminal (Cmd+V)."
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.launchFailed.category" : {
+      "comment" : "Setup-problem kicker category: SETUP · TERMINAL. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TERMINAL"
           }
         }
       }

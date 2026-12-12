@@ -164,6 +164,8 @@ extension AgentsSessionsModule {
                 argv: plan.argv, cwd: cwd, typedText: plan.typedText, mode: effectiveOpenMode(for: terminal),
                 context: terminalContext)
             resolvePermissionAlerts(for: terminal.id)
+            askLaunchAlert?.resolve()
+            askLaunchAlert = nil
             switch outcome {
             case .running:
                 if let paste = plan.pasteText { return copyForPaste(paste, readout: "agentsSessions.ask.pathsCopied") }
@@ -174,6 +176,17 @@ extension AgentsSessionsModule {
         } catch TerminalFocusError.permissionRequired(let permission) {
             reportMissingPermission(permission, adapter: terminal)
             return copyCommand(copyLine, terminalName: String(localized: terminal.name))
+        } catch let error as AppleScriptError {
+            // The script ran and failed: a visible setup problem with the error number only (the message can hold
+            // the script, hence a path), and the command copied so the user is never left with nothing.
+            log?.error(
+                "Ask AI: \(terminal.id.rawValue, privacy: .public) script failed, error \(error.number, privacy: .public)"
+            )
+            let name = String(localized: terminal.name)
+            if askLaunchAlert == nil, let notifier {
+                askLaunchAlert = notifier.post(Self.askLaunchFailedEvent(terminal: name, errorNumber: error.number))
+            }
+            return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
         } catch {
             // Only the terminal id and the outcome are logged: an error can carry the script, hence a path.
             log?.error("Ask AI: \(terminal.id.rawValue, privacy: .public) failed, command copied")
@@ -204,6 +217,19 @@ extension AgentsSessionsModule {
     private func copyCommand(_ line: String, terminalName: String?) -> DropResult {
         notifier?.post(Self.commandCopiedEvent(terminal: terminalName))
         return copyForPaste(line, readout: "agentsSessions.ask.commandCopied")
+    }
+
+    nonisolated static let askLaunchDedupeKey = "ask:launch-failed"
+
+    /// `SETUP · TERMINAL`: the terminal's script failed with `errorNumber`; the command is on the clipboard.
+    nonisolated static func askLaunchFailedEvent(terminal: String, errorNumber: Int) -> NotifierEvent {
+        NotifierEvent(
+            kind: setupProblemKind,
+            severity: .warn,
+            title: SessionRowText.format("agentsSessions.ask.launchFailed.title", terminal),
+            body: SessionRowText.format("agentsSessions.ask.launchFailed.body", String(errorNumber)),
+            dedupeKey: askLaunchDedupeKey,
+            category: string("agentsSessions.ask.launchFailed.category"))
     }
 
     nonisolated static let askCommandCopiedDedupeKey = "ask:command-copied"

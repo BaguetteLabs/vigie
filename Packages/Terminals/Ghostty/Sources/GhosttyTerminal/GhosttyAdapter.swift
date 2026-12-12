@@ -197,34 +197,41 @@ public struct GhosttyAdapter: PermissionReportingTerminalAdapter {
             context.log.notice("Ghostty refused Apple Events (\(error.number))")
             _ = await activateApp(Self.bundleID)
             throw TerminalFocusError.permissionRequired(.automation(bundleID: Self.bundleID))
+        } catch let error as AppleScriptError {
+            // The number only: the message can hold the script, hence a path. The caller reports it.
+            context.log.error("Ghostty open script failed: appleScriptError=\(error.number, privacy: .public)")
+            throw error
         }
     }
 
-    /// `new tab in front window` (a window when none is open) or `new window`, with a surface configuration.
+    /// Built from the dictionary (`sdef /Applications/Ghostty.app`, checked 2026-12-12): `new surface configuration
+    /// from <record>` returns a `surface configuration` (record type with `initial working directory` and `initial
+    /// input`); `new window with configuration <cfg>`; `new tab in <window> with configuration <cfg>` (the target
+    /// is the `in` parameter, a window, not a direct parameter). A tab opens in the front window, or a window when
+    /// none is open.
     static func openScript(bundleID: String, command: String, cwd: URL?, mode: TerminalOpenMode) -> String {
         var fields: [String] = []
         if let cwd { fields.append("initial working directory:\(AppleScriptText.literal(cwd.path))") }
         fields.append("initial input:\(AppleScriptText.literal(command)) & return")
-        let configuration = "{" + fields.joined(separator: ", ") + "}"
-        let opening: String =
+        let record = "{" + fields.joined(separator: ", ") + "}"
+        let opening: [String] =
             switch mode {
             case .tab:
-                """
-                if (count of windows) is 0 then
-                        new window with configuration \(configuration)
-                    else
-                        new tab in front window with configuration \(configuration)
-                    end if
-                """
+                [
+                    "if (count of windows) is 0 then",
+                    "    new window with configuration cfg",
+                    "else",
+                    "    new tab in front window with configuration cfg",
+                    "end if",
+                ]
             case .window:
-                "new window with configuration \(configuration)"
+                ["new window with configuration cfg"]
             }
-        return """
-            tell application id "\(bundleID)"
-                activate
-                \(opening)
-            end tell
-            """
+        let body =
+            [#"activate"#, "set cfg to new surface configuration from \(record)"] + opening
+        return
+            ([#"tell application id "\#(bundleID)""#] + body.map { "    " + $0 } + ["end tell"])
+            .joined(separator: "\n")
     }
 
     /// Activation runs after the script finished. The default is the app-level fallback (all windows, cooperative).

@@ -192,6 +192,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     @ObservationIgnored var askAlert: AlertHandle?
     /// The open `Ask AI: <terminal> is not installed` alert.
     @ObservationIgnored var askTerminalAlert: AlertHandle?
+    /// The open "terminal script failed" setup problem of Ask AI (resolved by the next launch that works).
+    @ObservationIgnored var askLaunchAlert: AlertHandle?
     /// Whether a terminal app is installed (Ask AI's `terminal` choice and the Settings picker).
     @ObservationIgnored let installedApps: any InstalledAppChecking
     /// Settings › Agents connect flow (Story 4.7); built at start from `context.integrations`.
@@ -326,6 +328,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         askAlert = nil
         askTerminalAlert?.resolve()
         askTerminalAlert = nil
+        askLaunchAlert?.resolve()
+        askLaunchAlert = nil
         sleepTask?.cancel()
         sleepTask = nil
         supportTask?.cancel()

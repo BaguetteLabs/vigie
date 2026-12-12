@@ -35,11 +35,15 @@ final class RecordingLaunchTerminal: PermissionReportingTerminalAdapter, @unchec
     let types: Bool
     let outcome: OpenTabOutcome
     let deniesPermission: Bool
+    let scriptError: Int?
     private let lock = NSLock()
     private var _calls: [Call] = []
     var calls: [Call] { lock.withLock { _calls } }
 
-    init(types: Bool = true, outcome: OpenTabOutcome = .running, deniesPermission: Bool = false) {
+    init(
+        types: Bool = true, outcome: OpenTabOutcome = .running, deniesPermission: Bool = false, scriptError: Int? = nil
+    ) {
+        self.scriptError = scriptError
         self.types = types
         self.outcome = outcome
         self.deniesPermission = deniesPermission
@@ -57,6 +61,7 @@ final class RecordingLaunchTerminal: PermissionReportingTerminalAdapter, @unchec
     {
         lock.withLock { _calls.append(Call(argv: argv, cwd: cwd, typedText: typedText)) }
         if deniesPermission { throw TerminalFocusError.permissionRequired(.automation(bundleID: "com.example")) }
+        if let scriptError { throw AppleScriptError(number: scriptError, message: "script /Users/secret/x") }
         return outcome
     }
 }
@@ -249,6 +254,32 @@ struct AskAITests {
         #expect(
             harness.notifier.events.map(\.dedupeKey) == ["permission:rec:automation:com.example", "ask:command-copied"])
         #expect(harness.clipboard.copied.count == 1)
+    }
+
+    @Test("a terminal script error → SETUP · TERMINAL with the number only, and the command copied")
+    func scriptFailure() async throws {
+        let harness = try await start(terminal: RecordingLaunchTerminal(scriptError: -2741))
+        let result = await drop(harness, [file])
+        #expect(readout(result) == "COMMAND COPIED")
+        #expect(harness.clipboard.copied.count == 1)
+        let event = try #require(harness.notifier.events.first)
+        #expect(event.kind == "setup.problem")
+        #expect(event.severity == .warn)
+        #expect(event.title == "Ask AI: Recorder could not start the command")
+        #expect(event.body?.contains("-2741") == true)
+        #expect(event.body?.contains("secret") == false)
+        #expect(event.category == "TERMINAL")
+        _ = await drop(harness, [file])
+        #expect(harness.notifier.events.count == 1, "deduped while open")
+    }
+
+    @Test("the Automation permission text says where to grant it")
+    func permissionText() {
+        let event = AgentsSessionsModule.permissionEvent(
+            .automation(bundleID: "com.mitchellh.ghostty"), adapter: RecordingLaunchTerminal())
+        #expect(event.category == "PERMISSION")
+        #expect(
+            event.body?.contains("System Settings > Privacy & Security > Automation > Vigie > Recorder") == true)
     }
 
     // MARK: Not installed
