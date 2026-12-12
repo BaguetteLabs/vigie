@@ -28,7 +28,7 @@ change. `ask_open_in` follows the flat `ask_*` naming of `ask_cwd`. Default `tab
 
 1. Explicit id, registered and installed: that terminal.
 2. Explicit id not installed or unknown: fall back to `auto` **and** post a `setup.problem` through `Notifier`
-   (`Ask AI: <terminal> is not installed`, opens Settings › Agents; deduped, resolved by the next clean drop).
+   (`Ask AI: <terminal> is not installed`, opens Settings › Shelf; deduped, resolved by the next clean drop).
 3. `auto`: the terminal of the most recently active session (`lastEventAt`) when it is installed, else the first
    installed of Warp, Ghostty, iTerm2, Terminal.app, else Terminal.app, else the generic fallback adapter.
 
@@ -42,8 +42,8 @@ purpose first. "Installed" is a Launch Services lookup of the adapter's bundle i
 |---|---|---|---|---|---|
 | Terminal.app | yes | no | yes | no | AppleScript `do script`. Its dictionary has no new-tab command; a tab needs System Events keystrokes (Accessibility), which the spec forbids. Always a window. |
 | iTerm2 | yes | yes | yes | yes | AppleScript: `create window with default profile`, or `tell current window to create tab with default profile`; `write text`. |
-| Ghostty 1.3 | yes | yes | yes | no | AppleScript `new window` / `new tab in front window` `with configuration {initial working directory, initial input}` (dictionary per `spike-ghostty-focus.md`). The command is typed as `initial input` with Return, so the user's login shell (PATH, aliases) runs it and the tab stays open after the agent exits. |
-| Warp | yes | yes | **no** | no | No AppleScript. URI `warp://action/new_window?path=<cwd>` or `new_tab?path=<cwd>` opens at the folder only. Vigie opens it, brings Warp forward, copies the full command line (`cd '<dir>' && '<agent>' '<prompt>'`) to the clipboard and shows the existing drop readout `COMMAND COPIED`; the user pastes with ⌘V and presses Return. |
+| Ghostty 1.3 | yes | yes | yes | no | AppleScript `set cfg to new surface configuration from {initial working directory:…, initial input:… & return}`, then `new window with configuration cfg` or `new tab in front window with configuration cfg` (checked against `sdef /Applications/Ghostty.app` on 2026-12-12; `new tab` takes its window in the `in` parameter). The command is typed as `initial input` with Return, so the user's login shell (PATH, aliases) runs it and the tab stays open after the agent exits. |
+| Warp | yes | yes | **no** | no | No AppleScript. URI `warp://action/new_window?path=<cwd>` or `new_tab?path=<cwd>` opens at the folder only. Vigie opens it, brings Warp forward, copies the full command line (`cd '<dir>' && '<agent>' '<prompt>'`) to the clipboard and shows the drop readout `COMMAND COPIED` (2 s, easy to miss once Warp is in front) and an info peek "Command copied / Paste it in Warp (Cmd+V)" (kind `setup.problem`, severity `info`, never the command text); the user pastes with ⌘V and presses Return. |
 | Generic fallback | no | no | no | no | Activates a running known terminal, copies the command. |
 
 `TerminalAdapter.supportsNewTab` is the capability. The module passes `.window` to a terminal that does not declare
@@ -52,6 +52,22 @@ selected terminal (or the one `auto` resolves to) supports tabs.
 
 Warp: only Warp's own URI scheme and the strings in its binary were checked (see `ask-ai-launch.md`); its docs were
 not re-read for this change. If Warp later documents a command parameter, only `WarpAdapter.open` changes.
+
+## Settings location (2026-12-12)
+
+The Ask AI rows (`terminal` picker, `ask_open_in`, `ask_default_agent`, `ask_cwd`, `ask_alt_cwd`) show in the Shelf
+pane (Settings › Shelf), not Agents: Ask AI is a zone of the drop display. Config keys, scopes and the owner module
+(`agents.sessions`) did not change, so there is no migration. Mechanism: `SettingDescriptor.settingsPane` (the pane
+that shows the setting) and `NotchModule.settingsView(hostedIn:)` (custom controls for another module's pane);
+`SettingsController.moduleRows` and `hostedSettingsViews` compose them, so no module imports another.
+The setup problems for a missing agent or terminal open the Shelf pane.
+
+## Failed launches (2026-12-12)
+
+A terminal script that fails with an error number other than -1743/-1744 raises `SETUP · TERMINAL` ("Ask AI: <terminal>
+could not start the command", AppleScript error number only) and copies the command, so the user is never left with
+nothing. -1743/-1744 raise `SETUP · PERMISSION`, whose text now says where to grant it (System Settings › Privacy &
+Security › Automation › Vigie › <terminal>), and also copy the command.
 
 ## Safety
 
