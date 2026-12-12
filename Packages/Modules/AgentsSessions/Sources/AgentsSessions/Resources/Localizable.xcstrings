@@ -1584,6 +1584,54 @@
           }
         }
       }
+    },
+    "agentsSessions.ask.commandCopied.title" : {
+      "comment" : "Ask AI peek title: the command is on the clipboard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command copied"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.body" : {
+      "comment" : "Ask AI peek body. %@: the terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste it in %@ (Cmd+V)"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.body.generic" : {
+      "comment" : "Ask AI peek body when no terminal could be chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste it in your terminal (Cmd+V)"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.kicker" : {
+      "comment" : "Ask AI peek kicker. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASK AI"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

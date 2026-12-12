@@ -218,6 +218,27 @@ struct AskAITests {
             harness.clipboard.copied == [
                 "cd '\(project.path)' && '/opt/bin/claude' '@\(file.path) '"
             ])
+        let peek = try #require(harness.notifier.events.first)
+        #expect(peek.kind == "setup.problem")
+        #expect(peek.severity == .info)
+        #expect(peek.title == "Command copied")
+        #expect(peek.body?.hasPrefix("Paste it in ") == true)
+        #expect(peek.body?.hasSuffix(" (Cmd+V)") == true)
+        #expect(peek.kicker == "ASK AI")
+        #expect(peek.action == nil)
+        #expect(peek.dedupeKey == "ask:command-copied")
+        // The peek never carries the command line or any path.
+        let text = [peek.title, peek.body ?? "", peek.kicker ?? ""].joined(separator: " ")
+        #expect(!text.contains(project.path))
+        #expect(!text.contains(file.path))
+        #expect(!text.contains("claude"))
+    }
+
+    @Test("the Command copied peek names the terminal, or says your terminal")
+    func peekIsSensitive() {
+        let event = AgentsSessionsModule.commandCopiedEvent(terminal: "Warp")
+        #expect(event.body == "Paste it in Warp (Cmd+V)")
+        #expect(AgentsSessionsModule.commandCopiedEvent(terminal: nil).body == "Paste it in your terminal (Cmd+V)")
     }
 
     @Test("Automation denied → SETUP · PERMISSION and the command copied")
@@ -225,7 +246,8 @@ struct AskAITests {
         let harness = try await start(terminal: RecordingLaunchTerminal(deniesPermission: true))
         let result = await drop(harness, [file])
         #expect(readout(result) == "COMMAND COPIED")
-        #expect(harness.notifier.events.map(\.dedupeKey) == ["permission:rec:automation:com.example"])
+        #expect(
+            harness.notifier.events.map(\.dedupeKey) == ["permission:rec:automation:com.example", "ask:command-copied"])
         #expect(harness.clipboard.copied.count == 1)
     }
 

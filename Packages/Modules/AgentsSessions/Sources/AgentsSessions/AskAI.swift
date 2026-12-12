@@ -156,7 +156,7 @@ extension AgentsSessionsModule {
         }
         guard let terminal = chosen, let terminalContext = terminalContexts[terminal.id] ?? fallbackTerminalContext
         else {
-            return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
+            return copyCommand(copyLine, terminalName: nil)
         }
         let plan = LaunchPlan(command: command, executable: executable, terminalTypesText: terminal.supportsTypedText)
         do {
@@ -169,15 +169,15 @@ extension AgentsSessionsModule {
                 if let paste = plan.pasteText { return copyForPaste(paste, readout: "agentsSessions.ask.pathsCopied") }
                 return .accepted
             case .commandNotRun:
-                return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
+                return copyCommand(copyLine, terminalName: String(localized: terminal.name))
             }
         } catch TerminalFocusError.permissionRequired(let permission) {
             reportMissingPermission(permission, adapter: terminal)
-            return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
+            return copyCommand(copyLine, terminalName: String(localized: terminal.name))
         } catch {
             // Only the terminal id and the outcome are logged: an error can carry the script, hence a path.
             log?.error("Ask AI: \(terminal.id.rawValue, privacy: .public) failed, command copied")
-            return copyForPaste(copyLine, readout: "agentsSessions.ask.commandCopied")
+            return copyCommand(copyLine, terminalName: String(localized: terminal.name))
         }
     }
 
@@ -197,6 +197,28 @@ extension AgentsSessionsModule {
     private func copyForPaste(_ text: String, readout key: String) -> DropResult {
         clipboard?.copy(text, clearAfter: nil)
         return .readout(LocalizedStringResource(String.LocalizationValue(key), bundle: Self.bundle))
+    }
+
+    /// The command line is on the clipboard: the left-wing readout (2 s, easy to miss when the terminal comes
+    /// forward) and an info peek, which stays until read. The peek never carries the command (it holds paths).
+    private func copyCommand(_ line: String, terminalName: String?) -> DropResult {
+        notifier?.post(Self.commandCopiedEvent(terminal: terminalName))
+        return copyForPaste(line, readout: "agentsSessions.ask.commandCopied")
+    }
+
+    nonisolated static let askCommandCopiedDedupeKey = "ask:command-copied"
+
+    /// `ASK AI` info peek: "Command copied" / "Paste it in Warp (Cmd+V)". Kind `setup.problem` (declared by the
+    /// module; peek and sound by default, no new kind), severity `info`, no action.
+    nonisolated static func commandCopiedEvent(terminal: String?) -> NotifierEvent {
+        NotifierEvent(
+            kind: setupProblemKind,
+            severity: .info,
+            title: string("agentsSessions.ask.commandCopied.title"),
+            body: terminal.map { SessionRowText.format("agentsSessions.ask.commandCopied.body", $0) }
+                ?? string("agentsSessions.ask.commandCopied.body.generic"),
+            dedupeKey: askCommandCopiedDedupeKey,
+            kicker: string("agentsSessions.ask.commandCopied.kicker"))
     }
 
     nonisolated static let askDedupeKey = "ask:not-installed"
