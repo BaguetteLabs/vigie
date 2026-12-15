@@ -7,8 +7,7 @@ import Testing
 @Suite struct CatalogCompletenessTests {
     /// Repo-relative paths of catalogs that still lack French. A catalog in this list that is complete fails
     /// too, so the entry gets removed.
-    static let pending: Set<String> = [
-    ]
+    static let pending: Set<String> = []
 
     static func repoRoot(from file: String = #filePath) -> URL? {
         var dir = URL(fileURLWithPath: file).deletingLastPathComponent()
