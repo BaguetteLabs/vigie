@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Usage: check-locales.sh <path/to/Vigie.app>
 # Fails if a shipped locale has no <locale>.lproj in the app bundle or in any embedded
-# package resource bundle (Contents/Resources/*.bundle). English only for now (AD-15).
+# package resource bundle (Contents/Resources/*.bundle). English and French (AD-15).
 set -euo pipefail
 
-SHIPPED_LOCALES=(en)
+SHIPPED_LOCALES=(en fr)
 # Third-party resource bundles that ship no user-facing strings (only a privacy manifest), so they hold no
 # .lproj. Vigie's own package bundles are never listed here.
 STRINGLESS_BUNDLES=(GRDB_GRDB.bundle)
