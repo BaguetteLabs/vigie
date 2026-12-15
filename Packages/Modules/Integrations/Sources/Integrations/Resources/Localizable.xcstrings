@@ -10,6 +10,12 @@
             "state": "translated",
             "value": "Scripts"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "EVERY %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TOUS LES %@"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state": "translated",
             "value": "%@: needs exactly one of open, run or copy."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : exactement une action parmi open, run ou copy est requise."
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "the document"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le document"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state": "translated",
             "value": "%1$@: “%2$@” is listed twice."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : « %2$@ » est listé deux fois."
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: must not be empty."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : ne doit pas être vide."
           }
         }
       }
@@ -82,6 +118,12 @@
             "state": "translated",
             "value": "%1$@: “%2$@” is not %3$@."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : « %2$@ » n'est pas %3$@."
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: required key is missing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : clé obligatoire manquante."
           }
         }
       }
@@ -106,6 +154,12 @@
             "state": "translated",
             "value": "%@: must be greater than zero."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : doit être supérieur à zéro."
+          }
         }
       }
     },
@@ -117,6 +171,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: “%2$@” is reserved by Vigie (enabled, side, priority, surfaces, notify)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : « %2$@ » est réservé par Vigie (enabled, side, priority, surfaces, notify)."
           }
         }
       }
@@ -130,6 +190,12 @@
             "state": "translated",
             "value": "%@: unknown key."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : clé inconnue."
+          }
         }
       }
     },
@@ -141,6 +207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: unknown value “%2$@” (expected one of: %3$@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : valeur « %2$@ » inconnue (attendu : %3$@)."
           }
         }
       }
@@ -154,6 +226,12 @@
             "state": "translated",
             "value": "%1$@: schema version %2$lld is not supported by this version of Vigie (it reads up to %3$lld)."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : la version de schéma %2$lld n'est pas prise en charge par cette version de Vigie (elle lit jusqu'à %3$lld)."
+          }
         }
       }
     },
@@ -165,6 +243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: expected %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : %2$@ attendu."
           }
         }
       }
@@ -178,6 +262,12 @@
             "state": "translated",
             "value": "a duration such as 30s, 5m or 1h30m"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une durée telle que 30s, 5m ou 1h30m"
+          }
         }
       }
     },
@@ -189,6 +279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "an SF Symbol name such as arrow.triangle.pull"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un nom de SF Symbol tel que arrow.triangle.pull"
           }
         }
       }
@@ -202,6 +298,12 @@
             "state": "translated",
             "value": "a duration above zero such as 30s, 5m or 1h30m"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une durée supérieure à zéro telle que 30s, 5m ou 1h30m"
+          }
         }
       }
     },
@@ -213,6 +315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "a valid id (lowercase and dotted, e.g. github.prs)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un identifiant valide (minuscules et points, p. ex. github.prs)"
           }
         }
       }
@@ -226,6 +334,12 @@
             "state": "translated",
             "value": "an executable name such as bash or python3"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un nom d'exécutable tel que bash ou python3"
+          }
         }
       }
     },
@@ -237,6 +351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "a snake_case key"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une clé en snake_case"
           }
         }
       }
@@ -250,6 +370,12 @@
             "state": "translated",
             "value": "a URL with a scheme such as https://"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une URL avec un schéma tel que https://"
+          }
         }
       }
     },
@@ -261,6 +387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "a list"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une liste"
           }
         }
       }
@@ -274,6 +406,12 @@
             "state": "translated",
             "value": "true or false"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "true ou false"
+          }
         }
       }
     },
@@ -285,6 +423,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "a whole number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un nombre entier"
           }
         }
       }
@@ -298,6 +442,12 @@
             "state": "translated",
             "value": "a number"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un nombre"
+          }
         }
       }
     },
@@ -309,6 +459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "an object"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un objet"
           }
         }
       }
@@ -322,6 +478,12 @@
             "state": "translated",
             "value": "a string"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une chaîne"
+          }
         }
       }
     },
@@ -333,6 +495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "a string or a number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une chaîne ou un nombre"
           }
         }
       }
@@ -346,6 +514,12 @@
             "state": "translated",
             "value": "id: “%@” is the id of a built-in module."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "id : « %@ » est l'identifiant d'un module intégré."
+          }
         }
       }
     },
@@ -357,6 +531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "the code block opened on line %lld is never closed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le bloc de code ouvert à la ligne %lld n'est jamais fermé."
           }
         }
       }
@@ -370,6 +550,12 @@
             "state": "translated",
             "value": "id: “%1$@” is also declared by %2$@."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "id : « %1$@ » est aussi déclaré par %2$@."
+          }
         }
       }
     },
@@ -381,6 +567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "the file must start with front matter between two --- lines."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le fichier doit commencer par un front matter entre deux lignes ---."
           }
         }
       }
@@ -394,6 +586,12 @@
             "state": "translated",
             "value": "the front matter has no closing --- line."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le front matter n'a pas de ligne --- de fermeture."
+          }
         }
       }
     },
@@ -405,6 +603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : %2$@"
           }
         }
       }
@@ -418,6 +622,12 @@
             "state": "translated",
             "value": "no fenced code block; a script needs exactly one."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucun bloc de code délimité ; un script en exige un seul."
+          }
         }
       }
     },
@@ -429,6 +639,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "the file is not UTF-8 text."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le fichier n'est pas du texte UTF-8."
           }
         }
       }
@@ -442,6 +658,12 @@
             "state": "translated",
             "value": "id: “%1$@” starts with %2$@, which is reserved for built-in modules."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "id : « %1$@ » commence par %2$@, préfixe réservé aux modules intégrés."
+          }
         }
       }
     },
@@ -453,6 +675,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld fenced code blocks; a script needs exactly one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld blocs de code délimités ; un script en exige un seul."
           }
         }
       }
@@ -466,6 +694,12 @@
             "state": "translated",
             "value": "the front matter is not valid YAML."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le front matter n'est pas du YAML valide."
+          }
         }
       }
     },
@@ -478,6 +712,12 @@
             "state": "translated",
             "value": "the front matter is not valid YAML (line %lld)."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le front matter n'est pas du YAML valide (ligne %lld)."
+          }
         }
       }
     },
@@ -486,6 +726,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@\n%2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@\n%2$@"
@@ -502,6 +748,12 @@
             "state": "translated",
             "value": "SCRIPTS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCRIPTS"
+          }
         }
       }
     },
@@ -513,6 +765,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Script %@ can’t be loaded"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger le script %@"
           }
         }
       }
@@ -526,6 +784,12 @@
             "state": "translated",
             "value": "EXIT %lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CODE %lld"
+          }
         }
       }
     },
@@ -537,6 +801,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "INVALID OUTPUT"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SORTIE INVALIDE"
           }
         }
       }
@@ -550,6 +820,12 @@
             "state": "translated",
             "value": "LAUNCH FAILED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCHEC DU LANCEMENT"
+          }
         }
       }
     },
@@ -561,6 +837,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The script printed nothing on standard output."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script n'a rien écrit sur la sortie standard."
           }
         }
       }
@@ -574,6 +856,12 @@
             "state": "translated",
             "value": "Standard output is not valid JSON."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sortie standard n'est pas du JSON valide."
+          }
         }
       }
     },
@@ -585,6 +873,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard output is larger than %lld KB."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sortie standard dépasse %lld Ko."
           }
         }
       }
@@ -598,6 +892,12 @@
             "state": "translated",
             "value": "RUNTIME NOT FOUND"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENVIRONNEMENT D'EXÉCUTION INTROUVABLE"
+          }
         }
       }
     },
@@ -609,6 +909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TIMED OUT · %lldS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉLAI DÉPASSÉ · %lldS"
           }
         }
       }
@@ -622,6 +928,12 @@
             "state": "translated",
             "value": "WAITING · FIRST RUN"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN ATTENTE · PREMIÈRE EXÉCUTION"
+          }
         }
       }
     },
@@ -633,6 +945,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "widget.type is “%1$@” but the front matter declares “%2$@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "widget.type vaut « %1$@ » mais le front matter déclare « %2$@ »."
           }
         }
       }
@@ -646,6 +964,12 @@
             "state": "translated",
             "value": "No scripts in the modules folder."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun script dans le dossier des modules."
+          }
         }
       }
     },
@@ -657,6 +981,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enabled on this Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé sur ce Mac"
           }
         }
       }
@@ -670,6 +1000,12 @@
             "state": "translated",
             "value": "Turns this script on or off on this Mac only."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active ou désactive ce script sur ce Mac uniquement."
+          }
         }
       }
     },
@@ -681,6 +1017,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last run %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière exécution %@"
           }
         }
       }
@@ -694,6 +1036,12 @@
             "state": "translated",
             "value": "Not run yet"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais exécuté"
+          }
         }
       }
     },
@@ -705,6 +1053,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This script has no settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce script n'a aucun réglage."
           }
         }
       }
@@ -718,6 +1072,12 @@
             "state": "translated",
             "value": "Refresh"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
         }
       }
     },
@@ -729,6 +1089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "More examples in the Script repository"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus d'exemples dans le dépôt de scripts"
           }
         }
       }
@@ -742,6 +1108,12 @@
             "state": "translated",
             "value": "The Script repository is not published yet."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dépôt de scripts n'est pas encore publié."
+          }
         }
       }
     },
@@ -753,6 +1125,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Review…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examiner…"
           }
         }
       }
@@ -766,6 +1144,12 @@
             "state": "translated",
             "value": "Add example…"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un exemple…"
+          }
         }
       }
     },
@@ -777,6 +1161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Added %@. It is awaiting your confirmation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ajouté. Il attend votre confirmation."
           }
         }
       }
@@ -790,6 +1180,12 @@
             "state": "translated",
             "value": "%@ already exists and was not replaced."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ existe déjà et n'a pas été remplacé."
+          }
         }
       }
     },
@@ -801,6 +1197,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ was not added: %2$@ already declares the same id."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n'a pas été ajouté : %2$@ déclare déjà le même identifiant."
           }
         }
       }
@@ -814,6 +1216,12 @@
             "state": "translated",
             "value": "There is no scripts folder on this Mac to add the example to."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun dossier de scripts sur ce Mac pour y ajouter l'exemple."
+          }
         }
       }
     },
@@ -825,6 +1233,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copies an example script into your scripts folder. You review it before it can run. Scripts run unsandboxed, as you: only install scripts you trust."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie un script d'exemple dans votre dossier de scripts. Vous l'examinez avant qu'il puisse s'exécuter. Les scripts s'exécutent sans bac à sable, avec vos droits : n'installez que des scripts de confiance."
           }
         }
       }
@@ -838,6 +1252,12 @@
             "state": "translated",
             "value": "Could not save your choice for %1$@: %2$@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'enregistrer votre choix pour %1$@ : %2$@"
+          }
         }
       }
     },
@@ -849,6 +1269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "CONFIRMED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CONFIRMÉ"
           }
         }
       }
@@ -862,6 +1288,12 @@
             "state": "translated",
             "value": "DECLINED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REFUSÉ"
+          }
         }
       }
     },
@@ -873,6 +1305,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DISABLED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉSACTIVÉ"
           }
         }
       }
@@ -886,6 +1324,12 @@
             "state": "translated",
             "value": "CAN’T LOAD"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHARGEMENT IMPOSSIBLE"
+          }
         }
       }
     },
@@ -894,6 +1338,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -910,6 +1360,12 @@
             "state": "translated",
             "value": "RUNNING"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN COURS"
+          }
         }
       }
     },
@@ -921,6 +1377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scripts on this Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts sur ce Mac"
           }
         }
       }
@@ -934,6 +1396,12 @@
             "state": "translated",
             "value": "%1$@: needs schema: %2$lld or later in the front matter (a file without schema is version 1)."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : nécessite schema: %2$lld ou plus dans le front matter (un fichier sans schema est en version 1)."
+          }
         }
       }
     },
@@ -945,6 +1413,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "an https:// URL with a host, without spaces"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une URL https:// avec un hôte, sans espaces"
           }
         }
       }
@@ -958,6 +1432,12 @@
             "state": "translated",
             "value": "a version such as 1.2.0 or 2.0.0-beta.1"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une version telle que 1.2.0 ou 2.0.0-beta.1"
+          }
         }
       }
     },
@@ -969,6 +1449,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The script could not be downloaded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script n'a pas pu être téléchargé."
           }
         }
       }
@@ -982,6 +1468,12 @@
             "state": "translated",
             "value": "This file is not a valid Vigie script. Nothing was installed."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n'est pas un script Vigie valide. Rien n'a été installé."
+          }
         }
       }
     },
@@ -993,6 +1485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This script is already installed and up to date."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce script est déjà installé et à jour."
           }
         }
       }
@@ -1006,6 +1504,12 @@
             "state": "translated",
             "value": "Vigie has no scripts folder to install into."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie n'a pas de dossier de scripts où installer."
+          }
         }
       }
     },
@@ -1017,6 +1521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The script could not be saved. Nothing was installed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script n'a pas pu être enregistré. Rien n'a été installé."
           }
         }
       }
@@ -1030,6 +1540,12 @@
             "state": "translated",
             "value": "Only https:// links can be installed; this one uses “%@”."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuls les liens https:// peuvent être installés ; celui-ci utilise « %@ »."
+          }
         }
       }
     },
@@ -1041,6 +1557,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server redirected to an address that is not https://."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a redirigé vers une adresse qui n'est pas en https://."
           }
         }
       }
@@ -1054,6 +1576,12 @@
             "state": "translated",
             "value": "The file is larger than %lld KB, too large for a script."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier dépasse %lld Ko, trop gros pour un script."
+          }
         }
       }
     },
@@ -1065,6 +1593,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server answered with status %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a répondu avec le statut %lld."
           }
         }
       }
@@ -1078,6 +1612,12 @@
             "state": "translated",
             "value": "%@ already has exactly this content. Nothing changed."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a déjà exactement ce contenu. Rien n'a changé."
+          }
         }
       }
     },
@@ -1089,6 +1629,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installed %@. It runs now on this Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ installé. Il s'exécute maintenant sur ce Mac."
           }
         }
       }
@@ -1102,6 +1648,12 @@
             "state": "translated",
             "value": "Check scripts for updates"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher les mises à jour des scripts"
+          }
         }
       }
     },
@@ -1113,6 +1665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scripts installed from a link are checked at most once a day. When off, Vigie makes no network request for script updates."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les scripts installés depuis un lien sont vérifiés au plus une fois par jour. Désactivé, Vigie ne fait aucune requête réseau pour les mises à jour de scripts."
           }
         }
       }
@@ -1126,6 +1684,12 @@
             "state": "translated",
             "value": "Check for updates"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher les mises à jour"
+          }
         }
       }
     },
@@ -1137,6 +1701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fetch every script installed from a link now, whatever its last check."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupère maintenant chaque script installé depuis un lien, quelle que soit sa dernière vérification."
           }
         }
       }
@@ -1150,6 +1720,12 @@
             "state": "translated",
             "value": "Update checks are off."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche de mises à jour est désactivée."
+          }
         }
       }
     },
@@ -1161,6 +1737,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Checking…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
           }
         }
       }
@@ -1174,6 +1756,12 @@
             "state": "translated",
             "value": "Checked %1$lld scripts · %2$lld updates available"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld scripts vérifiés · %2$lld mises à jour disponibles"
+          }
         }
       }
     },
@@ -1185,6 +1773,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Review update…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examiner la mise à jour…"
           }
         }
       }
@@ -1198,6 +1792,12 @@
             "state": "translated",
             "value": "Updated %@. The new version runs now."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mis à jour. La nouvelle version s'exécute maintenant."
+          }
         }
       }
     },
@@ -1210,6 +1810,12 @@
             "state": "translated",
             "value": "The script file changed since the update was found. Nothing was replaced; check for updates again."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier du script a changé depuis la découverte de la mise à jour. Rien n'a été remplacé ; relancez la recherche de mises à jour."
+          }
         }
       }
     },
@@ -1221,6 +1827,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The update could not be applied, the old version keeps running: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour n'a pas pu être appliquée, l'ancienne version continue de s'exécuter : %@"
           }
         }
       }
