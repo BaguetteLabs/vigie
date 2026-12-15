@@ -78,8 +78,8 @@ import Testing
     }
 
     @Test func emptyReadoutsComeFromTheCatalog() {
-        #expect(String(localized: VigieCopy.noAgentConnected.label) == "NO AGENT CONNECTED")
-        #expect(String(localized: VigieCopy.noActiveSessions.label) == "NO ACTIVE SESSIONS")
+        #expect(String(localizedEnglish: VigieCopy.noAgentConnected.label) == "NO AGENT CONNECTED")
+        #expect(String(localizedEnglish: VigieCopy.noActiveSessions.label) == "NO ACTIVE SESSIONS")
     }
 
     /// Renders every status at 16 px (scale 4) in A dark, A light and C dark; checks each glyph draws ink in

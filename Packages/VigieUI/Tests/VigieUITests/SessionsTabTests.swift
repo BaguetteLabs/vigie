@@ -68,12 +68,15 @@ import Testing
 
     @Test func emptyStatesUseTheSpecifiedCopy() {
         let none = SessionsEmptyState.noAgentConnected
-        #expect(String(localized: none.copy.label) == "NO AGENT CONNECTED")
-        #expect(none.copy.sentence.map { String(localized: $0) } == "Connect Claude Code, Codex or Gemini in Settings.")
+        #expect(String(localizedEnglish: none.copy.label) == "NO AGENT CONNECTED")
+        #expect(
+            none.copy.sentence.map { String(localizedEnglish: $0) }
+                == "Connect Claude Code, Codex or Gemini in Settings.")
         #expect(none.offersSettings)
         let idle = SessionsEmptyState.noActiveSessions
-        #expect(String(localized: idle.copy.label) == "NO ACTIVE SESSIONS")
-        #expect(idle.copy.sentence.map { String(localized: $0) } == "Agent sessions appear here when they start.")
+        #expect(String(localizedEnglish: idle.copy.label) == "NO ACTIVE SESSIONS")
+        #expect(
+            idle.copy.sentence.map { String(localizedEnglish: $0) } == "Agent sessions appear here when they start.")
         #expect(!idle.offersSettings)
     }
 

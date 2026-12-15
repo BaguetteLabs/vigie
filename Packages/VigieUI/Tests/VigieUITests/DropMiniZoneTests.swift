@@ -25,11 +25,11 @@ import Testing
 
     @Test func hoverShowsTheReleaseLineElseTheMeta() {
         #expect(
-            DropMiniZone(zone: Self.airdrop, phase: .hovered).trailingLine.map { String(localized: $0) }
+            DropMiniZone(zone: Self.airdrop, phase: .hovered).trailingLine.map { String(localizedEnglish: $0) }
                 == "RELEASE TO SHARE")
         for phase in [DropMiniZone.Phase.idle, .lit, .disabled] {
             #expect(
-                DropMiniZone(zone: Self.airdrop, phase: phase).trailingLine.map { String(localized: $0) }
+                DropMiniZone(zone: Self.airdrop, phase: phase).trailingLine.map { String(localizedEnglish: $0) }
                     == "SHARE")
         }
         #expect(DropMiniZone(zone: Self.ocr, phase: .lit).isLit)

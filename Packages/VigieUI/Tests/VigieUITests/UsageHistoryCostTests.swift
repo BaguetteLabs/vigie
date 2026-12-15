@@ -71,8 +71,8 @@ import Testing
         ] {
             #expect(L10n.string(key) == value, "\(key)")
         }
-        #expect(String(localized: VigieCopy.noHistoryYet.label) == "NO HISTORY YET")
-        #expect(String(localized: VigieCopy.noCostData.label) == "NO COST DATA")
+        #expect(String(localizedEnglish: VigieCopy.noHistoryYet.label) == "NO HISTORY YET")
+        #expect(String(localizedEnglish: VigieCopy.noCostData.label) == "NO COST DATA")
     }
 
     /// The main state with history and cost, and both empty states, in A dark, A light and C dark.

@@ -130,7 +130,7 @@ import Testing
     }
 
     @Test func actionStringsComeFromTheCatalog() {
-        #expect(String(localized: VigieCopy.openSettings) == "Open settings")
+        #expect(String(localizedEnglish: VigieCopy.openSettings) == "Open settings")
         #expect(PeekAction.primaryShortcut == "⌥⌘↵")
         #expect(PeekAction.secondaryShortcut == "⌥⌘⌫")
     }

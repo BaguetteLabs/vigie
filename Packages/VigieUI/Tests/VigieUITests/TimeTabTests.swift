@@ -64,7 +64,7 @@ import Testing
         #expect(
             TimeRowModel.Control.allCases.map { L10n.string("time.action.\($0.rawValue)") }
                 == ["PAUSE", "RESUME", "RESET", "REMOVE", "DISMISS", "START BREAK", "SNOOZE 5M", "SKIP", "STOP"])
-        #expect(String(localized: VigieCopy.nothingRunning.label) == "NOTHING RUNNING")
+        #expect(String(localizedEnglish: VigieCopy.nothingRunning.label) == "NOTHING RUNNING")
         #expect(L10n.format("time.quickStart.preset.a11y", 5) == "Start a 5 minute timer")
     }
 

@@ -188,31 +188,32 @@ private func minutes(_ count: Int) -> Duration { .seconds(count * 60) }
 
     @Test func copyResolvesThroughResources() {
         for copy in Self.allCopy {
-            let label = String(localized: copy.label)
+            let label = String(localizedEnglish: copy.label)
             #expect(!label.contains("."), "unresolved \(label)")
             if let sentence = copy.sentence {
-                #expect(String(localized: sentence).hasSuffix("."))
+                #expect(String(localizedEnglish: sentence).hasSuffix("."))
             }
         }
-        #expect(String(localized: VigieCopy.noAgentConnected.label) == "NO AGENT CONNECTED")
+        #expect(String(localizedEnglish: VigieCopy.noAgentConnected.label) == "NO AGENT CONNECTED")
         #expect(
-            String(localized: VigieCopy.noAgentConnected.sentence!)
+            String(localizedEnglish: VigieCopy.noAgentConnected.sentence!)
                 == "Connect Claude Code, Codex or Gemini in Settings.")
-        #expect(String(localized: VigieCopy.openSettings) == "Open settings")
-        #expect(String(localized: VigieCopy.scrollHint) == "SCROLL ↓")
+        #expect(String(localizedEnglish: VigieCopy.openSettings) == "Open settings")
+        #expect(String(localizedEnglish: VigieCopy.scrollHint) == "SCROLL ↓")
         #expect(
-            VigieCopy.setupKicker(topic: String(localized: VigieCopy.calendarAccess.topic)) == "SETUP · CALENDAR ACCESS"
+            VigieCopy.setupKicker(topic: String(localizedEnglish: VigieCopy.calendarAccess.topic))
+                == "SETUP · CALENDAR ACCESS"
         )
-        #expect(String(localized: VigieCopy.calendarAccess.title) == "Vigie can't read your calendars")
-        #expect(String(localized: VigieCopy.calendarAccess.primaryAction) == "Open System Settings")
-        #expect(String(localized: VigieCopy.calendarAccess.secondaryAction) == "Calendar settings")
+        #expect(String(localizedEnglish: VigieCopy.calendarAccess.title) == "Vigie can't read your calendars")
+        #expect(String(localizedEnglish: VigieCopy.calendarAccess.primaryAction) == "Open System Settings")
+        #expect(String(localizedEnglish: VigieCopy.calendarAccess.secondaryAction) == "Calendar settings")
     }
 
     @Test func stashSentenceCarriesTheDays() {
         #expect(
-            String(localized: VigieCopy.stashEmpty(days: 7).sentence!)
+            String(localizedEnglish: VigieCopy.stashEmpty(days: 7).sentence!)
                 == "Drag a file, text or image onto the notch, or press ⌘V, to keep it here for 7 days.")
-        #expect(String(localized: VigieCopy.stashEmpty(days: 1).sentence!).hasSuffix("for 1 day."))
+        #expect(String(localizedEnglish: VigieCopy.stashEmpty(days: 1).sentence!).hasSuffix("for 1 day."))
     }
 
     @Test func voiceAndTone() {

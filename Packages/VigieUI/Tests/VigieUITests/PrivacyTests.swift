@@ -23,7 +23,8 @@ import Testing
     /// Labels, values, titles, help and identifiers of every accessibility element under `view`.
     static func accessibilityStrings(_ view: some View, size: CGSize) -> [String] {
         announceAccessibilityClient()
-        let (window, hosting) = hostOffscreen(view.vigieTheme(theme), size: size)
+        let (window, hosting) = hostOffscreen(
+            view.vigieTheme(theme).environment(\.locale, Locale(identifier: "en")), size: size)
         hosting.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         var strings: [String] = []

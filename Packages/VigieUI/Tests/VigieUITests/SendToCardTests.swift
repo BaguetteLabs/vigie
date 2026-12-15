@@ -50,7 +50,7 @@ import UniformTypeIdentifiers
         let ask = Self.askSummary()
         let display = DropDisplayZone(summary: ask)
         #expect(display.style == .target && display.accent == .iris2)
-        #expect(String(localized: display.accessibilityLabel).hasPrefix("Ask AI, Claude Code"))
+        #expect(String(localizedEnglish: display.accessibilityLabel).hasPrefix("Ask AI, Claude Code"))
     }
 
     @Test func badgedGhostKeepsTheIconSize() {

@@ -125,8 +125,8 @@ import Testing
         for (key, value) in expected {
             #expect(L10n.string(key) == value, "\(key)")
         }
-        #expect(String(localized: VigieCopy.readingLogs.label) == "READING LOGS…")
-        #expect(String(localized: VigieCopy.noUsageProvider.label) == "NO USAGE PROVIDER")
+        #expect(String(localizedEnglish: VigieCopy.readingLogs.label) == "READING LOGS…")
+        #expect(String(localizedEnglish: VigieCopy.noUsageProvider.label) == "NO USAGE PROVIDER")
     }
 
     // MARK: Render
