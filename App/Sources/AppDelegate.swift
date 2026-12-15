@@ -181,6 +181,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let manifests = descriptors.map(\.manifest)
 
         let configStore = ConfigStore(environment: environment, manifests: manifests)
+        // Adapter keys are known before the first resolve, or the files' adapter tables read as unknown keys.
+        for adapter in agentAdapters.adapters {
+            configStore.registerAdapter(
+                adapter.id.rawValue, module: AgentsSessionsModule.staticManifest.id, settings: adapter.settings)
+        }
         await configStore.start()
         guard !isShuttingDown, let instanceLock else {
             configStore.stop()
