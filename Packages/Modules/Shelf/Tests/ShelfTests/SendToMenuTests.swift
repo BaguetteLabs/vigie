@@ -32,15 +32,17 @@ import VigieUI
         await h.stash(makeFile("notes.txt"))
         let txt = try #require(h.module.items.first { $0.name == "notes.txt" }?.id)
         let png = try #require(h.module.items.first { $0.name == "shot.png" }?.id)
+        // The menu resolves the title in the machine's language, so the expectation does the same.
+        let imageToText = String(localized: ShelfText.resource("shelf.imageToText.menu"))
         let pngEntries = h.module.sendToEntries(for: png, zones: Self.zones(h))
-        #expect(pngEntries.map(\.title) == ["Ask AI", "Ask AI in alternate folder", "AirDrop", "Image to Text"])
+        #expect(pngEntries.map(\.title) == ["Ask AI", "Ask AI in alternate folder", "AirDrop", imageToText])
         #expect(pngEntries.map(Self.modifiers) == [[], .option, [], []])
         #expect(
             h.module.sendToEntries(for: txt, zones: Self.zones(h)).map(\.title)
                 == ["Ask AI", "Ask AI in alternate folder", "AirDrop"], "Image to Text does not take text files")
         #expect(
             h.module.sendToEntries(for: png, zones: Self.zones(h, ask: false)).map(\.title) == [
-                "AirDrop", "Image to Text",
+                "AirDrop", imageToText,
             ])
         let full = ShelfMenuEntry.entries(sendTo: pngEntries, isPinned: false).map(\.title)
         #expect(full.suffix(3) == ["Quick Look", "Reveal", "Pin"])

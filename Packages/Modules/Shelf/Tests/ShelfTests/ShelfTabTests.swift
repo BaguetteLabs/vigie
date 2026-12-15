@@ -114,13 +114,13 @@ final class RecordingRevealer: FileRevealer, @unchecked Sendable {
 
     @Test func emptySentenceNamesTheTTL() {
         #expect(
-            String(localized: ShelfTabFormat.emptySentence(.seconds(7 * 86_400)))
+            String(localizedEnglish: ShelfTabFormat.emptySentence(.seconds(7 * 86_400)))
                 == "Drag a file, text or image onto the notch, or press ⌘V, to keep it here for 7 days.")
         #expect(
-            String(localized: ShelfTabFormat.emptySentence(.seconds(86_400)))
+            String(localizedEnglish: ShelfTabFormat.emptySentence(.seconds(86_400)))
                 == "Drag a file, text or image onto the notch, or press ⌘V, to keep it here for 1 day.")
         #expect(
-            String(localized: ShelfTabFormat.emptySentence(.seconds(12 * 3600)))
+            String(localizedEnglish: ShelfTabFormat.emptySentence(.seconds(12 * 3600)))
                 == "Drag a file, text or image onto the notch, or press ⌘V, to keep it here for 12 hours.")
         #expect(ShelfTabFormat.ttlMeta(.seconds(7 * 86_400)) == "TTL 7D")
         #expect(ShelfTabFormat.ttlMeta(.seconds(12 * 3600)) == "TTL 12H")

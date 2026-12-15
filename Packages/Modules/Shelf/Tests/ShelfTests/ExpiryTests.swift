@@ -200,7 +200,7 @@ private let hour: TimeInterval = 3600
         let unpinned = try #require(h.module.items.first { !$0.pinned })
         #expect(unpinned.expiresAt == added.addingTimeInterval(3 * day))
         #expect(h.module.items.first { $0.pinned }?.expiresAt == nil)
-        #expect(h.module.stashZone.meta.map { String(localized: $0) } == "KEEP 3 DAYS · 2 ITEMS")
+        #expect(h.module.stashZone.meta.map { String(localizedEnglish: $0) } == "KEEP 3 DAYS · 2 ITEMS")
         // A shorter ttl the items already passed expires them at once.
         try await h.context.fakeSettings.set(Duration.seconds(12 * 3600), for: "ttl")
         await h.module.ttlChanged()

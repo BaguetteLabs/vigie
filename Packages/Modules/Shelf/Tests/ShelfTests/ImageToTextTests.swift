@@ -29,8 +29,8 @@ struct StubRecognizer: TextRecognizing {
 
 extension DropResult {
     var confirmation: DropReadout? { if case .confirmation(let readout) = self { readout } else { nil } }
-    var confirmationText: String? { confirmation.map { String(localized: $0.text) } }
-    var announcement: String? { confirmation?.announcement.map { String(localized: $0) } }
+    var confirmationText: String? { confirmation.map { String(localizedEnglish: $0.text) } }
+    var announcement: String? { confirmation?.announcement.map { String(localizedEnglish: $0) } }
     var isRejected: Bool { if case .rejected = self { true } else { false } }
 }
 
@@ -90,7 +90,7 @@ extension DropResult {
     }
 
     @Test func oneLineReadsSingular() {
-        #expect(String(localized: ShelfModule.copiedResult(lines: 1).confirmation!.text) == "COPIED · 1 LINE")
+        #expect(String(localizedEnglish: ShelfModule.copiedResult(lines: 1).confirmation!.text) == "COPIED · 1 LINE")
         #expect(ShelfModule.copiedResult(lines: 1).announcement == "Copied 1 line")
     }
 
@@ -257,13 +257,13 @@ extension DropResult {
         #expect(zone.order == 30)
         #expect(zone.role == .secondary)
         #expect(zone.glyph == "drop.image-to-text")
-        #expect(String(localized: zone.label) == "IMAGE TO TEXT")
-        #expect(zone.meta.map { String(localized: $0) } == "COPY TEXT")
-        #expect(zone.releaseLine.map { String(localized: $0) } == "RELEASE TO COPY TEXT")
-        #expect(zone.progressReadout.map { String(localized: $0) } == "READING…")
+        #expect(String(localizedEnglish: zone.label) == "IMAGE TO TEXT")
+        #expect(zone.meta.map { String(localizedEnglish: $0) } == "COPY TEXT")
+        #expect(zone.releaseLine.map { String(localizedEnglish: $0) } == "RELEASE TO COPY TEXT")
+        #expect(zone.progressReadout.map { String(localizedEnglish: $0) } == "READING…")
         #expect(h.module.dropZones.map(\.id).contains("shelf.image_to_text"))
         let mini = try #require(h.module.imageToTextMiniZone)
-        #expect(mini.meta.map { String(localized: $0) } == "COPY")
+        #expect(mini.meta.map { String(localizedEnglish: $0) } == "COPY")
     }
 
     /// Lights only for an image or PDF (UX-DR85).

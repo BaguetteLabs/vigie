@@ -35,13 +35,13 @@ final class FakeAirDrop: AirDropSharing {
         #expect(zone.cell == DropCell(preferredColumn: 4, preferredRow: 1, span: .init(columns: 1, rows: 1)))
         #expect(zone.order == 20)
         #expect(zone.glyph == "drop.airdrop")
-        #expect(String(localized: zone.label) == "AIRDROP")
-        #expect(zone.meta.map { String(localized: $0) } == "NEARBY DEVICES")
-        #expect(zone.releaseLine.map { String(localized: $0) } == "RELEASE TO SHARE")
+        #expect(String(localizedEnglish: zone.label) == "AIRDROP")
+        #expect(zone.meta.map { String(localizedEnglish: $0) } == "NEARBY DEVICES")
+        #expect(zone.releaseLine.map { String(localizedEnglish: $0) } == "RELEASE TO SHARE")
         #expect(zone.isEnabled, "on by default")
         #expect(zone.progressReadout == nil)
         let mini = try #require(h.module.airDropMiniZone)
-        #expect(mini.meta.map { String(localized: $0) } == "SHARE")
+        #expect(mini.meta.map { String(localizedEnglish: $0) } == "SHARE")
     }
 
     /// Files of any type (folders and promises too), never loose text, links or images.

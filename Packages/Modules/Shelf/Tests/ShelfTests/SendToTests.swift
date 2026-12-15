@@ -41,11 +41,11 @@ import VigieUI
         #expect(model.meta == "DEFAULTS")
         #expect(model.askZone?.id == "agents.sessions.ask")
         #expect(
-            model.askZone?.summary.details.map(\.label).map { String(localized: $0) } == [
+            model.askZone?.summary.details.map(\.label).map { String(localizedEnglish: $0) } == [
                 "AGENT", "FOLDER", "⌥ FOLDER",
             ])
         #expect(model.miniZones.map(\.id) == ["shelf.airdrop"], "Image to Text is off by default: not drawn")
-        #expect(model.miniZones.first?.zone.meta.map { String(localized: $0) } == "SHARE")
+        #expect(model.miniZones.first?.zone.meta.map { String(localizedEnglish: $0) } == "SHARE")
         #expect(!model.isEmpty)
     }
 

@@ -34,7 +34,7 @@ private let hour: TimeInterval = 3600
         #expect(model.warning == nil)
         #expect(model.targets.map(\.id) == ["shelf.stash", "agents.sessions.ask"])
         #expect(model.stashZone?.zone.isPrimary == true)
-        #expect(model.stashZone.map { String(localized: $0.zone.label) } == "Stash")
+        #expect(model.stashZone.map { String(localizedEnglish: $0.zone.label) } == "Stash")
         // agents.sessions off: only the Stash.
         #expect(h.module.homeCardModel(zones: []).targets.map(\.id) == ["shelf.stash"])
     }
@@ -44,7 +44,7 @@ private let hour: TimeInterval = 3600
         let model = h.module.homeCardModel(zones: [SendToTests.askSummary()])
         #expect(model.items.isEmpty && model.meta == "0 items")
         #expect(model.targets.count == 2)
-        #expect(model.stashZone?.zone.meta.map { String(localized: $0) } == "KEEP 7 DAYS · 0 ITEMS")
+        #expect(model.stashZone?.zone.meta.map { String(localizedEnglish: $0) } == "KEEP 7 DAYS · 0 ITEMS")
     }
 
     /// AC 2: an item in its last 24 h comes first with `5H`, and the warning line reads `1 EXPIRES IN 5H`.

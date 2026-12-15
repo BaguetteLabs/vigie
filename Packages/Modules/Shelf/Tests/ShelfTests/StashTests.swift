@@ -37,7 +37,7 @@ struct ShelfHarness {
 
 extension DropResult {
     var isAccepted: Bool { if case .accepted = self { true } else { false } }
-    var readoutText: String? { if case .readout(let text) = self { String(localized: text) } else { nil } }
+    var readoutText: String? { if case .readout(let text) = self { String(localizedEnglish: text) } else { nil } }
 }
 
 @MainActor @Suite struct StashTests {
@@ -292,19 +292,19 @@ extension DropResult {
         #expect(zone.accentToken == "iris-2")
         #expect(zone.cell == DropCell(preferredColumn: 1, preferredRow: 1, span: .init(columns: 2, rows: 2)))
         #expect(zone.accepts.isEmpty)
-        #expect(String(localized: zone.label) == "Stash")
-        #expect(zone.meta.map { String(localized: $0) } == "KEEP 7 DAYS · 0 ITEMS")
-        #expect(zone.releaseLine.map { String(localized: $0) } == "RELEASE TO STASH")
+        #expect(String(localizedEnglish: zone.label) == "Stash")
+        #expect(zone.meta.map { String(localizedEnglish: $0) } == "KEEP 7 DAYS · 0 ITEMS")
+        #expect(zone.releaseLine.map { String(localizedEnglish: $0) } == "RELEASE TO STASH")
         for _ in 0..<5 { _ = await h.drop(ShelfHarness.files(makeFile())) }
-        #expect(h.module.stashZone.meta.map { String(localized: $0) } == "KEEP 7 DAYS · 5 ITEMS")
+        #expect(h.module.stashZone.meta.map { String(localizedEnglish: $0) } == "KEEP 7 DAYS · 5 ITEMS")
         #expect(
-            h.module.stashZone.accessibilityLabel.map { String(localized: $0) } == "Stash, keep 7 days, 5 items")
+            h.module.stashZone.accessibilityLabel.map { String(localizedEnglish: $0) } == "Stash, keep 7 days, 5 items")
         try await h.context.fakeSettings.set(Duration.seconds(86_400), for: "ttl")
         await h.module.ttlChanged()
-        #expect(h.module.stashZone.meta.map { String(localized: $0) } == "KEEP 1 DAY · 5 ITEMS")
+        #expect(h.module.stashZone.meta.map { String(localizedEnglish: $0) } == "KEEP 1 DAY · 5 ITEMS")
         try await h.context.fakeSettings.set(Duration.seconds(12 * 3600), for: "ttl")
         await h.module.ttlChanged()
-        #expect(h.module.stashZone.meta.map { String(localized: $0) } == "KEEP 12 HOURS · 5 ITEMS")
+        #expect(h.module.stashZone.meta.map { String(localizedEnglish: $0) } == "KEEP 12 HOURS · 5 ITEMS")
         await h.module.stop()
         #expect(!h.module.stashZone.isEnabled)
     }
@@ -313,8 +313,8 @@ extension DropResult {
         let h = ShelfHarness()
         try await h.start()
         _ = await h.drop(ShelfHarness.files(makeFile()))
-        #expect(h.module.stashZone.meta.map { String(localized: $0) } == "KEEP 7 DAYS · 1 ITEM")
+        #expect(h.module.stashZone.meta.map { String(localizedEnglish: $0) } == "KEEP 7 DAYS · 1 ITEM")
         #expect(
-            h.module.stashZone.accessibilityLabel.map { String(localized: $0) } == "Stash, keep 7 days, 1 item")
+            h.module.stashZone.accessibilityLabel.map { String(localizedEnglish: $0) } == "Stash, keep 7 days, 1 item")
     }
 }
