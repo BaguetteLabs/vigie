@@ -4,7 +4,7 @@ import Wire
 
 @testable import VigieCore
 
-/// Story 16.4: backup retention in a temp folder (never the real Application Support).
+/// Story 16.4: backup retention in a temp folder (never a real app folder).
 @Suite struct ConfigBackupTests {
     let fm = FileManager.default
 
