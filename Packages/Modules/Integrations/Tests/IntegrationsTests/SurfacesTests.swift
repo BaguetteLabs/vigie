@@ -77,7 +77,7 @@ func goodRecord(_ output: ScriptOutput, at date: Date) -> ScriptRunRecord {
         #expect(host.registeredIDs == ["a.script", "c.script"])
         let a = try #require(module.scriptModules["a.md"])
         #expect(a.manifest.id == "a.script")
-        #expect(String(localized: a.manifest.name) == "Site")
+        #expect(String(localizedEnglish: a.manifest.name) == "Site")
         #expect(a.manifest.icon == "globe")
         #expect(a.snapshot.local == .awaitingConfirmation)
         #expect(a.state == .ambient)
@@ -110,7 +110,7 @@ func goodRecord(_ output: ScriptOutput, at date: Date) -> ScriptRunRecord {
         await module.rescan()
         let renamed = try #require(module.scriptModules["a.md"])
         #expect(renamed !== before)
-        #expect(String(localized: renamed.manifest.name) == "Site 2")
+        #expect(String(localizedEnglish: renamed.manifest.name) == "Site 2")
         #expect(host.registeredIDs == ["a.script"])
 
         // Removal unregisters.

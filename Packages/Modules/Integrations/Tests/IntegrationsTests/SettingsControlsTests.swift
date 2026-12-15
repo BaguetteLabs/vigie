@@ -67,8 +67,8 @@ import VigieUI
         let rows = frontMatter.settings.map {
             ScriptSettingRows.row(for: $0, scriptID: frontMatter.id, store: store, secrets: nil)
         }
-        #expect(String(localized: rows[0].label) == "Mode (fast/slow)")
-        #expect(rows[0].help.map { String(localized: $0) } == "Pick one")
+        #expect(String(localizedEnglish: rows[0].label) == "Mode (fast/slow)")
+        #expect(rows[0].help.map { String(localizedEnglish: $0) } == "Pick one")
         guard case .enumeration(let options, _) = rows[0].kind else {
             Issue.record("expected an enum")
             return
