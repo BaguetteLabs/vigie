@@ -4513,13 +4513,13 @@ So that turning sync on never silently discards the settings of one Mac. Added 2
 **When** sync is turned on
 **Then** this Mac's files move as in 16.2; a conflicting `themes` or `modules` folder is still refused
 
-**Part B (scheduled next, not built by part A)**
+**Part B (the onboarding row was built together with part A on 2026-12-15; the turn-off choice is scheduled next)**
 
 **Given** a fresh install on a Mac (onboarding not completed), iCloud Drive available and an iCloud config for this build flavor (Vigie or Vigie Dev)
 **When** onboarding runs
 **Then** one extra row "Use the settings from iCloud" (default off, explicit action) runs the same turn-on plan, with the backup, and onboarding continues; with iCloud Drive off or no iCloud config nothing is shown
 
-**Given** sync is turned off and the local default folder already holds a `config.toml` that differs from the synced one (part B)
+**Given** sync is turned off and the local default folder already holds a `config.toml` that differs from the synced one (not built yet)
 **When** the user confirms
 **Then** the same backup and choice rules apply before the turn-off adopts or replaces anything
 
