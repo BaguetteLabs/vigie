@@ -59,7 +59,7 @@ enum ConfigBackup {
             try? fm.removeItem(at: folder)
             throw .backupFailed(error.localizedDescription)
         }
-        prune(root: root)
+        prune(root: root, keeping: folder)
         return folder
     }
 
@@ -71,13 +71,27 @@ enum ConfigBackup {
         }
     }
 
-    /// Removes all but the ``keepCount`` newest backup folders (names sort by date).
-    static func prune(root: URL) {
+    /// Removes all but the ``keepCount`` newest backup folders. "Newest" is the folder's creation date, so a clock
+    /// or time zone change does not reorder them; folders with the same date (or none) compare by name, numbers
+    /// numerically (`-10` after `-9`). The folder `keeping` is never removed.
+    static func prune(root: URL, keeping: URL? = nil) {
         let fm = FileManager.default
         guard let names = try? fm.contentsOfDirectory(atPath: root.path) else { return }
-        let backups = names.filter { $0.hasPrefix(folderPrefix) }.sorted(by: >)
-        for name in backups.dropFirst(keepCount) {
-            try? fm.removeItem(at: root.appendingPathComponent(name))
+        let keptName = keeping?.lastPathComponent
+        var others: [(name: String, date: Date)] = []
+        for name in names where name.hasPrefix(folderPrefix) && name != keptName {
+            let values = try? root.appendingPathComponent(name).resourceValues(forKeys: [
+                .creationDateKey, .contentModificationDateKey,
+            ])
+            others.append((name, values?.creationDate ?? values?.contentModificationDate ?? Date.distantPast))
+        }
+        others.sort { (lhs: (name: String, date: Date), rhs: (name: String, date: Date)) -> Bool in
+            if lhs.date != rhs.date { return lhs.date > rhs.date }
+            return lhs.name.compare(rhs.name, options: .numeric) == .orderedDescending
+        }
+        let room = max(keepCount - (keptName == nil ? 0 : 1), 0)
+        for backup in others.dropFirst(room) {
+            try? fm.removeItem(at: root.appendingPathComponent(backup.name))
         }
     }
 }
