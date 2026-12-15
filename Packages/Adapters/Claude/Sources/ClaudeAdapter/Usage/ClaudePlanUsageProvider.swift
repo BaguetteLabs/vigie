@@ -124,7 +124,21 @@ public struct ClaudePlanUsageProvider: UsageProvider {
 
     /// The held login's token while it is valid and consent still stands; else one Keychain read, held when it
     /// carries a valid token.
+    /// Concurrent calls for one descriptor share one run, so one Keychain read (one possible prompt) serves them.
     func externalToken(context: any AdapterContext, descriptor: ExternalCredentialDescriptor)
+        async throws(PlanUsageError) -> String
+    {
+        let provider = self
+        return try await credentials.singleFlight(descriptor.id) {
+            do throws(PlanUsageError) {
+                return .success(try await provider.readExternalToken(context: context, descriptor: descriptor))
+            } catch {
+                return .failure(error)
+            }
+        }.get()
+    }
+
+    private func readExternalToken(context: any AdapterContext, descriptor: ExternalCredentialDescriptor)
         async throws(PlanUsageError) -> String
     {
         if let login = await credentials.login(for: descriptor.id) {

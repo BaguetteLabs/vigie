@@ -21,6 +21,8 @@ public actor ExternalCredentialCache {
     private var backoffs: [String: Backoff] = [:]
     /// Descriptor ids whose held token the endpoint has accepted.
     private var validated: Set<String> = []
+    /// Descriptor id → the one Keychain read (and its outcome) in flight, shared by concurrent fetches.
+    private var inFlight: [String: Task<Result<String, PlanUsageError>, Never>] = [:]
     /// Descriptor ids whose Keychain item this process has already tried to read.
     private var attempted: Set<String> = []
     /// Descriptor id → why the next read happens, when it is not a plain refresh.
@@ -65,6 +67,19 @@ public actor ExternalCredentialCache {
     }
 
     func clearBackoff(_ id: String) { backoffs[id] = nil }
+
+    /// Runs `work` unless one run for `id` is already in flight; concurrent callers share its result, so one
+    /// Keychain read (one possible prompt) serves them all.
+    func singleFlight(
+        _ id: String, _ work: @escaping @Sendable () async -> Result<String, PlanUsageError>
+    ) async -> Result<String, PlanUsageError> {
+        if let running = inFlight[id] { return await running.value }
+        let task = Task { await work() }
+        inFlight[id] = task
+        let result = await task.value
+        inFlight[id] = nil
+        return result
+    }
 
     /// Why the Keychain is about to be read, and marks that it has been tried.
     func takeReadReason(_ id: String) -> ClaudeLoginRead.Reason {

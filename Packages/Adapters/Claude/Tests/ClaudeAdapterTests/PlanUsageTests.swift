@@ -35,6 +35,8 @@ final class PlanSecrets: SecretStore, @unchecked Sendable {
     var consent: Bool
     /// When set, `readExternal` throws `SecretStoreError.failed(status:)` with it.
     var failure: Int32?
+    /// When set, `readExternal` waits this long before it answers (to overlap concurrent fetches).
+    var readDelay: Duration?
     private var _externalReads: [ExternalCredentialDescriptor] = []
     private var _writes = 0
 
@@ -51,6 +53,7 @@ final class PlanSecrets: SecretStore, @unchecked Sendable {
     func write(_ value: String?, for key: String) async throws { lock.withLock { _writes += 1 } }
     func readExternal(_ descriptor: ExternalCredentialDescriptor) async throws -> String {
         lock.withLock { _externalReads.append(descriptor) }
+        if let readDelay { try? await Task.sleep(for: readDelay) }
         guard consent else { throw SecretStoreError.consentRequired }
         if let failure { throw SecretStoreError.failed(status: failure) }
         guard let external else { throw SecretStoreError.notFound }

@@ -104,4 +104,58 @@ import Testing
         #expect(secrets.externalReads.count == 2)
         #expect(http.authorizations.last == "Bearer b")
     }
+
+    // MARK: Concurrency
+
+    @Test func concurrentFetchesShareOneKeychainRead() async throws {
+        let http = ScriptedHTTP([200])
+        let secrets = secrets()
+        secrets.readDelay = .milliseconds(50)
+        let context = planContext(auth: "claude_code", secrets: secrets, http: http)
+        let provider = provider
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0..<8 {
+                group.addTask { _ = try await provider.fetch(context: context) }
+            }
+            try await group.waitForAll()
+        }
+        #expect(secrets.externalReads.count == 1)
+        #expect(http.authorizations.count == 8)
+    }
+
+    @Test func concurrentFetchesAfterARejectionStillReadOnce() async throws {
+        let http = ScriptedHTTP([401])
+        let secrets = secrets()
+        secrets.readDelay = .milliseconds(50)
+        let context = planContext(auth: "claude_code", secrets: secrets, http: http)
+        let provider = provider
+        await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0..<8 {
+                group.addTask { _ = try await provider.fetch(context: context) }
+            }
+            while (try? await group.next()) != nil {}
+        }
+        #expect(secrets.externalReads.count == 1)
+    }
+
+    @Test func openingTheViewDuringABackOffDoesNotReadTheKeychain() async {
+        // The expanded view calls `fetch` like a refresh does.
+        let http = ScriptedHTTP([401])
+        let secrets = secrets()
+        await #expect(throws: PlanUsageError.unauthorized) { try await fetch(secrets, http) }
+        for _ in 0..<5 {
+            clock.advance(20)
+            await #expect(throws: PlanUsageError.unauthorized) { try await fetch(secrets, http) }
+        }
+        #expect(secrets.externalReads.count == 1 && http.authorizations.count == 1)
+    }
+
+    @Test func openingTheViewWithAValidTokenDoesNotReadTheKeychain() async throws {
+        let http = ScriptedHTTP([200])
+        let secrets = secrets()
+        _ = try await fetch(secrets, http)
+        clock.advance(61)
+        _ = try await fetch(secrets, http)
+        #expect(secrets.externalReads.count == 1)
+    }
 }
