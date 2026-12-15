@@ -176,7 +176,7 @@ import VigieUI
 @MainActor enum AXStrings {
     static func collect(_ view: some View, size: CGSize) -> [String] {
         announceAccessibilityClient()
-        let (window, hosting) = hostOffscreen(view, size: size)
+        let (window, hosting) = hostOffscreen(view.environment(\.locale, Locale(identifier: "en")), size: size)
         hosting.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         var strings: [String] = []
