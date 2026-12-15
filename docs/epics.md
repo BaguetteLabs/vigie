@@ -4483,13 +4483,13 @@ So that sync never runs code or leaks secrets.
 
 As a user with two Macs whose settings differ,
 I want Vigie to back up my settings and let me choose before sync replaces them,
-So that turning sync on never silently discards the settings of one Mac. Added 2026-12-15 (user question: turning sync on with a config already in iCloud adopted it and left this Mac's `config.toml` unused, with no backup, no diff and no choice). Part A is built first; part B is scheduled next.
+So that turning sync on never silently discards the settings of one Mac. Added 2026-12-15 (user question: turning sync on with a config already in iCloud adopted it and left this Mac's `config.toml` unused, with no backup, no diff and no choice). **Status 2026-12-15: parts A and B are built; the live two-Mac check is pending (`docs/sync-two-mac-check.md`).**
 
 **Requirements:** FR102, FR100, NFR6, AD-8 (ConfigStore is the only writer), AD-12, AD-17 (paths from `AppEnvironment`)
 
 **Acceptance Criteria:**
 
-**Part A (scheduled now)**
+**Part A (built 2026-12-15)**
 
 **Given** any sync change that moves, adopts or replaces this Mac's config files (turning sync on to move or adopt, turning it off to move or adopt)
 **When** the user confirms
@@ -4513,15 +4513,28 @@ So that turning sync on never silently discards the settings of one Mac. Added 2
 **When** sync is turned on
 **Then** this Mac's files move as in 16.2; a conflicting `themes` or `modules` folder is still refused
 
-**Part B (the onboarding row was built together with part A on 2026-12-15; the turn-off choice is scheduled next)**
+**Part B (built 2026-12-15; the onboarding row was built together with part A)**
 
 **Given** a fresh install on a Mac (onboarding not completed), iCloud Drive available and an iCloud config for this build flavor (Vigie or Vigie Dev)
 **When** onboarding runs
 **Then** one extra row "Use the settings from iCloud" (default off, explicit action) runs the same turn-on plan, with the backup, and onboarding continues; with iCloud Drive off or no iCloud config nothing is shown
 
-**Given** sync is turned off and the local default folder already holds a `config.toml` that differs from the synced one (not built yet)
+**Given** sync is turned off and the local default folder already holds a `config.toml` that differs from the synced one
 **When** the user confirms
-**Then** the same backup and choice rules apply before the turn-off adopts or replaces anything
+**Then** the same backup rules apply, and a choice is required before the turn-off adopts or replaces anything: "Keep the iCloud settings on this Mac" (default; the iCloud config replaces the local copy, which is backed up), "Keep this Mac's old settings" (the stale local copy is adopted, both copies backed up) and "Review differences" (per key, merged from the iCloud settings)
+
+**Given** the iCloud `config.toml` holds only default settings and this Mac has customized ones
+**When** the user turns sync on
+**Then** the choice is shown (not adopted silently) with "Upload this Mac's settings" as the default action, and this Mac's file is backed up whatever is picked
+
+**Given** iCloud reports unresolved conflict versions of `config.toml` (read through an injectable seam over `NSFileVersion`)
+**When** the config reloads
+**Then** the file in use is kept, each other version is saved as `config.conflict-YYYYMMDD-HHMMSS.toml` next to the config (never in `themes/`), the versions are marked resolved and removed only after every copy was written and read back equal, and a `setup.problem` notice of severity info says a conflicting copy was saved and where, once per copy
+**And** if a copy cannot be saved the versions stay unresolved, the copies of that attempt are removed and a warn setup problem shows until a later reload works; an invalid current file keeps the last valid values
+
+**Given** the scope audit of every declared setting (`docs/decisions/sync-scope-audit.md`)
+**When** a setting is machine-specific (installed agent adapters, keep-awake, calendar selection, executables, folders, displays)
+**Then** it is `local` (`local.toml`); keys that moved (`agents.sessions` `adapters` and `hold_idle_sleep`, `calendar` `calendars`) are migrated once from `config.toml`; a test per package fails when a setting is declared without a recorded scope
 
 ## Epic 17: Onboarding and settings polish
 
