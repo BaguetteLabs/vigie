@@ -156,7 +156,7 @@ import VigieUI
         }
         #expect(sections.flatMap(\.keys).contains(Self.path))
         let row = try #require(h.controller.rowModel(for: Self.path))
-        #expect(String(localized: row.label) == "Return to Home after")
+        #expect(String(localizedEnglish: row.label) == "Return to Home after")
         guard case .enumeration(let options, let defaultValue) = row.kind else {
             Issue.record("home_after is not a choice")
             return

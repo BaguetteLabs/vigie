@@ -294,7 +294,7 @@ struct SettingsHarness {
     @Test func moduleEnabledToggleWritesModuleTable() async throws {
         let h = try await SettingsHarness()
         let row = try #require(h.controller.rowModel(for: .moduleEnabled("agents.sessions")))
-        #expect(String(localized: row.label) == "Enabled")
+        #expect(String(localizedEnglish: row.label) == "Enabled")
         try await row.binding.set(.bool(true))
         #expect(h.configText().contains("[modules.\"agents.sessions\"]"))
         #expect(h.configText().contains("enabled = true"))
@@ -463,11 +463,11 @@ struct SettingsHarness {
     @Test func catalogKeysResolve() async throws {
         let h = try await SettingsHarness()
         for pane in h.controller.panes where !pane.isModule {
-            let title = String(localized: pane.title)
+            let title = String(localizedEnglish: pane.title)
             #expect(!title.hasPrefix("settings."), "pane \(pane.id)")
         }
         for setting in CoreSettings.all {
-            #expect(!String(localized: setting.descriptor.label).hasPrefix("config."))
+            #expect(!String(localizedEnglish: setting.descriptor.label).hasPrefix("config."))
             if case .enumeration(let options, _) = setting.descriptor.kind {
                 for option in options {
                     let label = SettingsText.option(path: setting.path, value: option)

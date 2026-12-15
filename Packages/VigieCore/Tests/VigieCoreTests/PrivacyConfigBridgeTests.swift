@@ -132,10 +132,11 @@ final class FakePermissionsService: PermissionsService {
             SettingsText.string("settings.privacy.unavailable")
                 == "Screen sharing can't be detected on this macOS version.")
         #expect(
-            String(localized: h.controller.rowModel(for: CoreSettings.path("privacy", "auto"))!.label)
+            String(localizedEnglish: h.controller.rowModel(for: CoreSettings.path("privacy", "auto"))!.label)
                 == "Automatic (when sharing or recording)")
         #expect(
-            String(localized: h.controller.rowModel(for: CoreSettings.path("privacy", "force"))!.label) == "Force on")
+            String(localizedEnglish: h.controller.rowModel(for: CoreSettings.path("privacy", "force"))!.label)
+                == "Force on")
         h.controller.privacy = CorePrivacyService(detector: FakeDetector())
         #expect(h.controller.privacyDetectionAvailable)
         await h.tearDown()

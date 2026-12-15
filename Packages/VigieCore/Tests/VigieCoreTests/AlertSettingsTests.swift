@@ -35,7 +35,7 @@ let alertSessionsManifest = ModuleManifest(
             #expect(h.store.alertBinding(setting, .mute).get() == .bool(true))
             #expect(h.store.alertBinding(setting, .outputs).get() == .strings(["peek", "sound"]))
             #expect(h.store.alertBinding(setting, .reminder).get() == SettingControlValue.none)
-            #expect(String(localized: h.controller.alertEnabledRow(setting).label) == "Enabled")
+            #expect(String(localizedEnglish: h.controller.alertEnabledRow(setting).label) == "Enabled")
         }
         #expect(
             settings[1].path(.reminder).description == #"modules."agents.sessions".notify."session.done".reminder"#)

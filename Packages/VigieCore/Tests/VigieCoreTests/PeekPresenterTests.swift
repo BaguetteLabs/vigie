@@ -237,7 +237,9 @@ final class PeekHarness {
     @Test func announcesKickerTitleAndPrimaryShortcut() {
         let h = PeekHarness()
         _ = h.presenter.show(PeekHarness.alert("session.blocked", title: "api-refactor"))
-        #expect(h.announcements == ["Blocked, api-refactor, Option Command Return, Focus terminal"])
+        // The action is spoken in the machine's language, so the expectation resolves it the same way.
+        let action = String(localized: PeekContentMapper.resource("peek.action.focusTerminal"))
+        #expect(h.announcements == ["Blocked, api-refactor, Option Command Return, \(action)"])
     }
 
     @Test func announcementWithoutAPrimaryActionHasNoShortcut() {
@@ -474,9 +476,9 @@ final class PeekHarness {
         #expect(content.kind == peek)
         #expect(content.accentRole == role)
         #expect(content.kicker == kicker)
-        #expect(content.primary.map { String(localized: $0.label) } == primary)
+        #expect(content.primary.map { String(localizedEnglish: $0.label) } == primary)
         #expect(content.primary?.shortcut == "⌥⌘↵")
-        #expect(content.secondary.map { String(localized: $0.label) } == "Dismiss")
+        #expect(content.secondary.map { String(localizedEnglish: $0.label) } == "Dismiss")
         #expect(content.secondary?.shortcut == "⌥⌘⌫")
     }
 
@@ -511,15 +513,15 @@ final class PeekHarness {
         #expect(content.kicker == "Timer · ended 14:48")
         #expect(content.title == "Tea / 5 min")
         #expect(content.body == "Started 14:43 · ended 14:48")
-        #expect(content.primary.map { String(localized: $0.label) } == "Open time")
-        #expect(content.secondary.map { String(localized: $0.label) } == "Dismiss")
+        #expect(content.primary.map { String(localizedEnglish: $0.label) } == "Open time")
+        #expect(content.secondary.map { String(localizedEnglish: $0.label) } == "Dismiss")
         #expect(
             PeekContentMapper.announcement(for: content).contains("Timer · ended 14:48, Tea / 5 min"))
     }
 
     @Test func breakPeekSecondaryIsSkip() {
         let content = PeekContentMapper.content(for: PeekHarness.alert("time.break_reminder"), theme: Self.theme)
-        #expect(content.secondary.map { String(localized: $0.label) } == "Skip")
-        #expect(content.primary.map { String(localized: $0.label) } == "Start break")
+        #expect(content.secondary.map { String(localizedEnglish: $0.label) } == "Skip")
+        #expect(content.primary.map { String(localizedEnglish: $0.label) } == "Start break")
     }
 }

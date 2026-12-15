@@ -458,6 +458,6 @@ import Wire
             #expect(text?.hasPrefix("settings.") == false, "\(error)")
             #expect(text?.contains("%@") == false, "\(error)")
         }
-        #expect(String(localized: CoreSettings.label("config.config.folder")) == "Config folder")
+        #expect(String(localizedEnglish: CoreSettings.label("config.config.folder")) == "Config folder")
     }
 }

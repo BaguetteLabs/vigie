@@ -41,14 +41,16 @@ import VigieUI
         #expect(content.kicker == "Calendar · in 10 min")
         #expect(content.title == "Standup")
         #expect(content.body == "16:00–16:30 · Work")
-        #expect(content.primary.map { String(localized: $0.label) } == "Open calendar")
+        #expect(content.primary.map { String(localizedEnglish: $0.label) } == "Open calendar")
         #expect(content.primary?.shortcut == "⌥⌘↵")
-        #expect(content.secondary.map { String(localized: $0.label) } == "Dismiss")
+        #expect(content.secondary.map { String(localizedEnglish: $0.label) } == "Dismiss")
         #expect(content.secondary?.shortcut == "⌥⌘⌫")
         #expect(content.tertiary == nil)
+        // The announcement speaks the action in the machine's language, so the expectation does the same.
+        let spoken = String(localized: try #require(content.primary).label)
         #expect(
             PeekContentMapper.announcement(for: content)
-                == "Calendar · in 10 min, Standup, Option Command Return, Open calendar")
+                == "Calendar · in 10 min, Standup, Option Command Return, \(spoken)")
 
         let twin = try ThemeLoader.loadBundled().resolve(themeID: "twin-metal-tactical", look: .dark).theme
         #expect(PeekContentMapper.content(for: Self.alert(Self.reminder()), theme: twin).accentRole == .gold)
@@ -56,7 +58,7 @@ import VigieUI
 
     @Test func videoLinkMakesThePrimaryJoinCall() {
         let content = PeekContentMapper.content(for: Self.alert(Self.reminder(join: true)), theme: Self.theme)
-        #expect(content.primary.map { String(localized: $0.label) } == "Join call")
+        #expect(content.primary.map { String(localizedEnglish: $0.label) } == "Join call")
         #expect(PeekContentMapper.announcement(for: content).hasSuffix("Option Command Return, Join call"))
     }
 

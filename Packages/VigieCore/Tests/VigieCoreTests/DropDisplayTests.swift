@@ -504,7 +504,7 @@ final class DropFixture {
         #expect(f.display.model?.layout.columns == 2, "the sample Stash alone (2 × 2)")
         #expect(DropSampleZones.make().map(\.id) == ["sample.stash"])
         #expect(f.display.model?.isLit("sample.stash") == true)
-        #expect(String(localized: DropSampleZones.make()[0].meta!) == "KEEP 7 DAYS · 5 ITEMS")
+        #expect(String(localizedEnglish: DropSampleZones.make()[0].meta!) == "KEEP 7 DAYS · 5 ITEMS")
         #expect(await eventually { !f.display.isOpen })
     }
 }

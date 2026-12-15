@@ -476,7 +476,7 @@ import Wire
 
     @Test func coreLabelsAreLocalized() {
         let setting = CoreSettings.all.first { $0.path == "closed.slots" }
-        let label = setting.map { String(localized: $0.descriptor.label) }
+        let label = setting.map { String(localizedEnglish: $0.descriptor.label) }
         #expect(label == "Items per side")
     }
 }
