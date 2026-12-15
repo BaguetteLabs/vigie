@@ -112,6 +112,12 @@ public struct CodexAdapter: AgentAdapter {
         inputs.homeDirectory.appendingPathComponent(".codex/config.toml")
     }
 
+    /// `~/.codex/sessions`: where Codex writes its rollout files (`YYYY/MM/DD/rollout-*.jsonl`). Like
+    /// ``configURL(inputs:)``, it does not honor `CODEX_HOME` yet.
+    public static func sessionsURL(home: URL) -> URL {
+        home.appendingPathComponent(".codex/sessions", isDirectory: true)
+    }
+
     private func notifyPlan(context: any AdapterContext, inputs: IntegrationInputs) -> CodexNotifyPlan {
         let raw = context.settings.value(SettingKey.notifyConflict, as: String.self) ?? NotifyConflict.ask.rawValue
         return CodexNotifyPlan(

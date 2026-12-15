@@ -37,7 +37,25 @@ public struct CodexRolloutDecoder: Sendable {
         /// A record that needs a session id, read before any `session_meta`.
         public var orphans = 0
 
+        /// Files that shrank (truncated or replaced) and were read again from the start.
+        public var resets = 0
+        /// Files that vanished or could not be read between listing and reading.
+        public var unreadable = 0
+
         public init() {}
+
+        public func subtracting(_ other: Counts) -> Counts {
+            var result = Counts()
+            result.lines = lines - other.lines
+            result.events = events - other.events
+            result.ignored = ignored - other.ignored
+            result.malformed = malformed - other.malformed
+            result.oversize = oversize - other.oversize
+            result.orphans = orphans - other.orphans
+            result.resets = resets - other.resets
+            result.unreadable = unreadable - other.unreadable
+            return result
+        }
 
         public mutating func add(_ other: Counts) {
             lines += other.lines
@@ -46,6 +64,8 @@ public struct CodexRolloutDecoder: Sendable {
             malformed += other.malformed
             oversize += other.oversize
             orphans += other.orphans
+            resets += other.resets
+            unreadable += other.unreadable
         }
     }
 
