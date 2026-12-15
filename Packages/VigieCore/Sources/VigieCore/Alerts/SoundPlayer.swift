@@ -16,6 +16,10 @@ public actor AVAudioPlayerSoundPlayer: SoundPlayer {
 
     public func play(url: URL) throws {
         player?.stop()
+        // Opening a FIFO or device would block this actor for good.
+        guard SoundCatalog.isRegularFile(url) else {
+            throw CocoaError(.fileReadUnknown, userInfo: [NSURLErrorKey: url])
+        }
         let next = try AVAudioPlayer(contentsOf: url)
         guard next.prepareToPlay(), next.play() else {
             throw CocoaError(.fileReadCorruptFile, userInfo: [NSURLErrorKey: url])

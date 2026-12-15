@@ -71,6 +71,12 @@ public struct SoundCatalog: Sendable {
         return resolution
     }
 
+    /// True when `url` (symlinks followed) is a regular file. Reads the type only: the file is never opened.
+    static func isRegularFile(_ url: URL) -> Bool {
+        let values = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isRegularFileKey])
+        return values?.isRegularFile == true
+    }
+
     /// Resolves `value` for `key`: built-ins through the catalog, custom files must exist and be readable.
     public func resolve(_ value: SoundValue, fileManager: FileManager = .default) -> Resolution {
         switch value {
@@ -89,7 +95,10 @@ public struct SoundCatalog: Sendable {
             guard fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else {
                 return .problem(.fileNotFound(url.path))
             }
-            guard fileManager.isReadableFile(atPath: url.path) else { return .problem(.unreadable(url.path)) }
+            // A FIFO or device would block the player's actor when opened: only regular files play.
+            guard Self.isRegularFile(url), fileManager.isReadableFile(atPath: url.path) else {
+                return .problem(.unreadable(url.path))
+            }
             return .play(url)
         case .invalid(let raw):
             return .problem(.invalidValue(raw))

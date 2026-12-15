@@ -249,3 +249,33 @@ import Testing
         #expect(SettingsText.string("sounds.group.system") == "macOS System Sounds")
     }
 }
+
+/// A FIFO or device named as a sound file must never reach `AVAudioPlayer`, which would block opening it.
+@Suite struct SoundSpecialFileTests {
+    func makeFIFO() throws -> (folder: URL, fifo: URL) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "vigie-sound-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let fifo = folder.appendingPathComponent("ding.aiff")
+        guard mkfifo(fifo.path, 0o644) == 0 else { throw CocoaError(.fileWriteUnknown) }
+        return (folder, fifo)
+    }
+
+    @Test func aFIFOIsUnreadableAndFallsBack() throws {
+        let (folder, fifo) = try makeFIFO()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let catalog = SoundCatalog.bundled
+        #expect(catalog.resolve(.file(fifo)) == .problem(.unreadable(fifo.path)))
+        guard case .fallback(_, let reason) = catalog.resolve(.file(fifo), forKey: "blocked") else {
+            Issue.record("expected a fallback")
+            return
+        }
+        #expect(reason == .unreadable(fifo.path))
+    }
+
+    @Test func thePlayerRefusesAFIFOWithoutOpeningIt() async throws {
+        let (folder, fifo) = try makeFIFO()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        await #expect(throws: (any Error).self) { try await AVAudioPlayerSoundPlayer().play(url: fifo) }
+    }
+}
