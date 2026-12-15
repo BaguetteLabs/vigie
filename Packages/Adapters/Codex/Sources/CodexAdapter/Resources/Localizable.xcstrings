@@ -252,6 +252,78 @@
           }
         }
       }
+    },
+    "codex.settings.usageProviders.help" : {
+      "comment" : "Help for the Codex usage sources setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "local reads token counts from Codex's session files on this Mac; plan also shows your rate-limit windows, read from the same files. Nothing is sent over the network."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "local lit le nombre de jetons dans les fichiers de session de Codex sur ce Mac ; plan affiche aussi vos fenêtres de limite, lues dans les mêmes fichiers. Rien n'est envoyé sur le réseau."
+          }
+        }
+      }
+    },
+    "codex.settings.usageProviders.label" : {
+      "comment" : "Label of the Codex adapter setting listing usage sources (token counts, plan limits).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage sources"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources d'utilisation"
+          }
+        }
+      }
+    },
+    "codex.usage.name" : {
+      "comment" : "Name of the Codex usage provider (the plan, not the CLI).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        }
+      }
+    },
+    "codex.usage.note" : {
+      "comment" : "Settings › Usage note under the Codex plan limits toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie reads the newest Codex session files on this Mac. No login, token or network is used. Limits appear after Codex has answered once, and only while Codex runs; older values show as stale."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie lit les fichiers de session Codex les plus récents sur ce Mac. Aucune connexion, aucun jeton, aucun réseau. Les limites apparaissent après la première réponse de Codex et seulement pendant qu'il tourne ; les valeurs plus anciennes sont marquées comme périmées."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

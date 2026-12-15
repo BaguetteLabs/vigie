@@ -91,13 +91,13 @@ import Testing
 
     @Test func capabilitiesAreHonest() {
         let capabilities = CodexAdapter().capabilities
-        #expect(capabilities == [.hooks, .transcriptWatch])
-        #expect(CodexAdapter().logReader == nil && CodexAdapter().usageProvider == nil)
+        #expect(capabilities == [.hooks, .transcriptWatch, .logReader, .usage])
+        #expect(CodexAdapter().logReader != nil && CodexAdapter().usageProvider != nil)
     }
 
     @Test func settingsDefaultToAskAndKeepExecutableLocal() throws {
         let settings = CodexAdapter().settings
-        #expect(settings.map(\.key) == ["executable", "notify_conflict"])
+        #expect(settings.map(\.key) == ["executable", "notify_conflict", "usage_providers"])
         let conflict = try #require(settings.first { $0.key == "notify_conflict" })
         if case .enumeration(let options, let defaultValue) = conflict.kind {
             #expect(options == ["ask", "run_both"] && defaultValue == "ask")

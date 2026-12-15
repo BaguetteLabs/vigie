@@ -75,6 +75,10 @@ public protocol UsageProvider: Sendable {
     /// status line bridge): `agents.usage` then also refreshes it every 30 seconds. Default:
     /// false.
     func usesLocalSource(context: any AdapterContext, account: AgentAccount) -> Bool
+
+    /// A note Settings › Usage shows under the plan toggle for a provider whose source is local and needs no
+    /// credential (Codex: the rollout files). Default: nil.
+    var localSourceNote: LocalizedStringResource? { get }
 }
 
 extension UsageProvider {
@@ -92,6 +96,8 @@ extension UsageProvider {
     public func resetExternalCredential(for account: AgentAccount) async {}
 
     public func usesLocalSource(context: any AdapterContext, account: AgentAccount) -> Bool { false }
+
+    public var localSourceNote: LocalizedStringResource? { nil }
 }
 
 /// Why a remote plan-limit fetch failed (Story 7.3, SPEC §14.2). `agents.usage` keeps the last good windows,

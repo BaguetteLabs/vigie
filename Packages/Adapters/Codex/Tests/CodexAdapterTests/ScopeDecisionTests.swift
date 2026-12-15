@@ -15,6 +15,7 @@ import Testing
                 == [
                     "executable:local",
                     "notify_conflict:synced",
+                    "usage_providers:synced",
                 ].sorted())
     }
 }

@@ -24,6 +24,15 @@ public struct CodexAdapter: AgentAdapter {
         public static let executable = "executable"
         /// What Connect does when another program already holds `notify`: ``NotifyConflict``.
         public static let notifyConflict = "notify_conflict"
+        /// Usage sources (SPEC §11): `local` (token counts from the rollout files) and `plan` (rate-limit windows
+        /// from the same files, Story 8.3). Synced.
+        public static let usageProviders = "usage_providers"
+    }
+
+    /// `usage_providers` entries, as for Claude Code.
+    public enum UsageSource {
+        public static let local = "local"
+        public static let plan = "plan"
     }
 
     /// `notify_conflict` values (A71).
@@ -37,15 +46,21 @@ public struct CodexAdapter: AgentAdapter {
     private let runner: any ProcessRunner
     private let fileReader: any ConfigFileReader
     private let rolloutFiles: any RolloutFileSystem
+    private let homeDirectory: URL
+    private let now: @Sendable () -> Date
 
     public init(
         runner: any ProcessRunner = SystemProcessRunner(),
         fileReader: any ConfigFileReader = FileSystemConfigFileReader(),
-        rolloutFiles: any RolloutFileSystem = DiskRolloutFileSystem()
+        rolloutFiles: any RolloutFileSystem = DiskRolloutFileSystem(),
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.runner = runner
         self.fileReader = fileReader
         self.rolloutFiles = rolloutFiles
+        self.homeDirectory = homeDirectory
+        self.now = now
     }
 
     public var id: AgentID { Self.agentID }
@@ -53,7 +68,18 @@ public struct CodexAdapter: AgentAdapter {
     public var name: LocalizedStringResource { L10n.resource("codex.adapter.name") }
 
     /// `notify` and the rollout files: no `needs.input` and no `session.error` (see ``limitations``).
-    public var capabilities: Set<AgentCapability> { [.hooks, .transcriptWatch] }
+    public var capabilities: Set<AgentCapability> { [.hooks, .transcriptWatch, .logReader, .usage] }
+
+    /// Story 8.3: token counts from the rollout files (`local` source). The price table has no Codex model, so the
+    /// cost stays unpriced.
+    public var logReader: (any AgentLogReader)? {
+        CodexLogReader(sessionsRoot: Self.sessionsURL(home: homeDirectory), fileSystem: rolloutFiles, now: now)
+    }
+
+    /// Story 8.3: plan windows from the same files (`plan` source), no credential and no network.
+    public var usageProvider: (any UsageProvider)? {
+        CodexUsageProvider(sessionsRoot: Self.sessionsURL(home: homeDirectory), fileSystem: rolloutFiles, now: now)
+    }
 
     /// Story 8.2: the rollout files, tailed by `CodexRolloutTailer` (`CodexTranscriptWatcher`).
     public var transcriptWatcher: (any TranscriptWatcher)? { CodexTranscriptWatcher(fileSystem: rolloutFiles) }
@@ -77,6 +103,10 @@ public struct CodexAdapter: AgentAdapter {
                 kind: .enumeration(
                     options: NotifyConflict.allCases.map(\.rawValue), default: NotifyConflict.ask.rawValue),
                 help: L10n.resource("codex.settings.notifyConflict.help")),
+            SettingDescriptor(
+                key: SettingKey.usageProviders, label: L10n.resource("codex.settings.usageProviders.label"),
+                kind: .list(of: .string, default: [UsageSource.local]),
+                help: L10n.resource("codex.settings.usageProviders.help")),
         ]
     }
 

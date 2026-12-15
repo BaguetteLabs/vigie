@@ -83,7 +83,12 @@ struct PlanProviderBlock: View {
                         Text(UsageText.resource("agentsUsage.plan.settings.auth"))
                     }
                 }
-                if auth == PlanSettings.statusLineAuth {
+                if let note = provider?.localSourceNote {
+                    // A provider with a local source and no credential (Codex) says what it reads.
+                    Text(note)
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if auth == PlanSettings.statusLineAuth {
                     Text(UsageText.resource("agentsUsage.plan.settings.statusLine.note"))
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
