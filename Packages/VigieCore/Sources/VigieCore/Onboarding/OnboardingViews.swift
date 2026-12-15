@@ -151,7 +151,50 @@ struct OnboardingThemeStep: View {
                     model.previewTheme(id)
                 }
             }
+            if model.offersICloudImport {
+                ICloudImportRow(model: model)
+            }
         }
+    }
+}
+
+/// "Use the settings from iCloud" (Story 16.4): off until the user presses the button; never shown without an
+/// iCloud config for this build.
+private struct ICloudImportRow: View {
+    let model: OnboardingModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: OnboardingMetrics.cardSpacing / 2) {
+            Text(OnboardingText.resource("onboarding.icloud.title"))
+                .font(.headline)
+            Text(OnboardingText.resource("onboarding.icloud.detail"))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                if model.iCloudImport == .imported {
+                    Text(OnboardingText.resource("onboarding.icloud.done"))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Button {
+                        Task { await model.importICloudSettings() }
+                    } label: {
+                        Text(OnboardingText.resource("onboarding.icloud.use"))
+                    }
+                    .disabled(model.iCloudImport == .importing)
+                }
+                if model.iCloudImport == .importing {
+                    ProgressView().controlSize(.small)
+                }
+            }
+            if case .failed(let reason) = model.iCloudImport {
+                Text(verbatim: reason)
+                    .font(.callout)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, OnboardingMetrics.cardSpacing)
     }
 }
 

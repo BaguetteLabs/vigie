@@ -3373,6 +3373,54 @@
         }
       }
     },
+    "onboarding.icloud.title": {
+      "comment": "Onboarding theme step: row title, shown only when another Mac saved its settings in iCloud Drive.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the settings from iCloud"
+          }
+        }
+      }
+    },
+    "onboarding.icloud.detail": {
+      "comment": "Onboarding theme step: what using the iCloud settings does.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Mac saved its Vigie settings in iCloud Drive. Vigie backs up this Mac's settings first, then uses those and keeps them in sync."
+          }
+        }
+      }
+    },
+    "onboarding.icloud.use": {
+      "comment": "Onboarding theme step: button that adopts the iCloud settings and turns sync on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use iCloud settings"
+          }
+        }
+      }
+    },
+    "onboarding.icloud.done": {
+      "comment": "Onboarding theme step: shown after the iCloud settings were adopted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using the settings from iCloud."
+          }
+        }
+      }
+    },
     "onboarding.agents.title": {
       "comment": "Onboarding agents step heading.",
       "extractionState": "manual",

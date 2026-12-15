@@ -75,7 +75,7 @@ public final class OnboardingController {
         OnboardingModel(
             configStore: configStore, permissions: permissions, themes: themes, displayPrompt: displayPrompt,
             isFirstRun: isPending, agents: agentsStep(), contributed: contributedSteps(),
-            setLaunchAtLogin: setLaunchAtLogin, openURL: openURL,
+            setLaunchAtLogin: setLaunchAtLogin, openURL: openURL, sync: SyncController(configStore: configStore),
             onFinish: { [weak self] in self?.closeWindow() })
     }
 

@@ -3,6 +3,7 @@ import ModuleKit
 import OSLog
 import Observation
 import VigieUI
+import Wire
 
 /// One entry of the onboarding sequence (Story 17.1, UX-DR75).
 public enum OnboardingStepKind: Hashable, Sendable {
@@ -65,6 +66,20 @@ public final class OnboardingModel {
     /// The first run decides what a skip means.
     public let isFirstRun: Bool
 
+    /// Where the iCloud settings import stands (Story 16.4, part B).
+    public enum ICloudImportState: Equatable, Sendable {
+        case idle
+        case importing
+        case imported
+        case failed(String)
+    }
+
+    /// The offer to use the settings another Mac saved in iCloud Drive: shown only on a first run, with iCloud
+    /// Drive available, sync still off and a `config.toml` in this build's iCloud folder. Never shown otherwise.
+    public private(set) var offersICloudImport = false
+    public private(set) var iCloudImport = ICloudImportState.idle
+    @ObservationIgnored private let sync: SyncController?
+
     @ObservationIgnored public let themes: ThemeController
     @ObservationIgnored private let configStore: ConfigStore
     @ObservationIgnored private let permissions: PermissionsCoordinator
@@ -96,6 +111,7 @@ public final class OnboardingModel {
         setLaunchAtLogin: @escaping @MainActor (Bool) async -> Void,
         displays: @escaping @MainActor () -> [DisplayInfo] = { DisplayInfo.current() },
         openURL: @escaping @MainActor (URL) -> Void = { _ in },
+        sync: SyncController? = nil,
         onFinish: @escaping @MainActor () -> Void = {},
         log: Logger = Logger(subsystem: "fr.baguettelabs.vigie", category: "onboarding")
     ) {
@@ -122,10 +138,48 @@ public final class OnboardingModel {
         self.setLaunchAtLogin = setLaunchAtLogin
         self.displaysProvider = displays
         self.openURL = openURL
+        self.sync = sync
         self.onFinish = onFinish
         self.log = log
         initialTheme = themes.variantID
         themeChoice = isFirstRun ? ThemeLibrary.defaultVariantID : themes.variantID
+        refreshICloudOffer()
+    }
+
+    // MARK: - Settings from iCloud (Story 16.4, part B)
+
+    /// Re-checks whether the iCloud offer applies (iCloud Drive can be turned on while the window is open).
+    public func refreshICloudOffer() {
+        guard isFirstRun, let sync, !sync.isOn, sync.isAvailable, iCloudImport != .imported else {
+            offersICloudImport = iCloudImport == .imported
+            return
+        }
+        let folder = sync.environment.iCloudConfigFolderURL
+        let file = AppEnvironment.configFileName
+        let fm = FileManager.default
+        offersICloudImport =
+            fm.fileExists(atPath: folder.appendingPathComponent(file).path)
+            || fm.fileExists(atPath: folder.appendingPathComponent(".\(file).icloud").path)
+    }
+
+    /// Uses the settings from iCloud: the same turn-on plan as Settings › Sync, adopting the iCloud config with
+    /// this Mac's own files backed up first, then moves on. A failure changes nothing and is shown in the row.
+    public func importICloudSettings() async {
+        guard offersICloudImport, let sync, iCloudImport != .importing, iCloudImport != .imported else { return }
+        iCloudImport = .importing
+        do throws(SyncError) {
+            let plan = try await sync.planTurnOn()
+            try await sync.apply(plan, resolution: plan.needsChoice ? .useICloud : nil)
+        } catch {
+            iCloudImport = .failed(error.errorDescription ?? "")
+            log.error("onboarding: iCloud settings not used: \(String(describing: error), privacy: .public)")
+            return
+        }
+        iCloudImport = .imported
+        log.info("onboarding: using the settings from iCloud")
+        // The adopted config may name another theme: keep it rather than the preview choice.
+        themeChoice = themes.variantID
+        await continueStep()
     }
 
     // MARK: - Navigation
@@ -262,7 +316,7 @@ public final class OnboardingModel {
     /// `[onboarding] complete` is a local key, so an upgraded install or a second Mac that syncs `config.toml`
     /// runs this as a first run with its values already set: a skip must not overwrite them.
     private func isSet(_ path: ConfigKeyPath) -> Bool {
-        !configStore.didCreateConfigThisLaunch && configStore.rawValue(at: path) != nil
+        (!configStore.didCreateConfigThisLaunch || iCloudImport == .imported) && configStore.rawValue(at: path) != nil
     }
 
     private func write(_ path: ConfigKeyPath, _ value: ConfigResolvedValue) async {
