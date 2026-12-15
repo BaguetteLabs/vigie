@@ -10,7 +10,10 @@ import Testing
         try fixture.writeConfig("[closed]\nslots = 2\n")
         let writer = ConfigWriter()
 
-        await #expect(throws: ConfigError.rollbackFailed(file: "config.toml", reason: "writeFailed(file: \"config.toml\", reason: \"no\")")) {
+        await #expect(
+            throws: ConfigError.rollbackFailed(
+                file: "config.toml", reason: "writeFailed(file: \"config.toml\", reason: \"no\")")
+        ) {
             try await writer.apply(
                 [("closed.slots", .int(4)), ("closed.slots.x", .int(1))], to: fixture.configURL,
                 restore: { (_: Data, _: URL, name: String) throws(ConfigError) in

@@ -317,7 +317,9 @@ public final class SyncController {
                     try await configStore.replaceConfigFile(at: file, with: overwritten)
                 } catch {
                     // The backup folder stays: it holds the files from before. Never silent.
-                    logger.error("Could not put the config back after a failed move: \(String(describing: error), privacy: .public)")
+                    logger.error(
+                        "Could not put the config back after a failed move: \(String(describing: error), privacy: .public)"
+                    )
                     lastBackupFolder = backup
                     throw .restoreFailed(backup: backup?.path ?? "")
                 }
@@ -372,7 +374,9 @@ public final class SyncController {
                                 try await configStore.replaceConfigFile(at: target, with: previous)
                             } catch {
                                 restoreFailed = true
-                                logger.error("Could not restore the local config after a failed merge: \(String(describing: error), privacy: .public)")
+                                logger.error(
+                                    "Could not restore the local config after a failed merge: \(String(describing: error), privacy: .public)"
+                                )
                             }
                         }
                         throw error

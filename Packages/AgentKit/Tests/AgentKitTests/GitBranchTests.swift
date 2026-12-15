@@ -74,7 +74,8 @@ import Testing
     }
 
     @Test func aBranchOfOnlyControlCharactersGivesNil() {
-        let fs = FakeProjectFileSystem(directories: ["/r/.git"], files: ["/r/.git/HEAD": "ref: refs/heads/\u{1B}\u{7}\n"])
+        let fs = FakeProjectFileSystem(
+            directories: ["/r/.git"], files: ["/r/.git/HEAD": "ref: refs/heads/\u{1B}\u{7}\n"])
         #expect(GitBranch.current(containing: Self.url("/r"), fileSystem: fs) == nil)
     }
 }
@@ -91,7 +92,8 @@ import Testing
     @Test func aFIFOHeadGivesNilWithoutBlocking() throws {
         let root = try makeRepo()
         defer { try? FileManager.default.removeItem(at: root) }
-        try FileManager.default.createDirectory(at: root.appendingPathComponent(".git"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(
+            at: root.appendingPathComponent(".git"), withIntermediateDirectories: true)
         #expect(mkfifo(root.appendingPathComponent(".git/HEAD").path, 0o644) == 0)
         #expect(GitBranch.current(containing: root, fileSystem: DiskProjectFileSystem()) == nil)
     }

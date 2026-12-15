@@ -13,7 +13,8 @@ final class FakeConflictVersions: ConfigConflictVersionProviding {
         var data: Data?  // nil: reading fails
     }
 
-    private let state = Mutex<(items: [Item], resolved: [String], failResolve: Bool, failAfter: Int?)>(([], [], false, nil))
+    private let state = Mutex<(items: [Item], resolved: [String], failResolve: Bool, failAfter: Int?)>(
+        ([], [], false, nil))
 
     func set(_ items: [Item]) { state.withLock { $0.items = items } }
     /// The remove of version number `count + 1` throws (earlier ones succeed).

@@ -278,7 +278,11 @@ final class RetryClock: @unchecked Sendable {
             versionRetryDelays: [.seconds(5)],
             retrySleep: { _ in
                 // The first wait ends at once; the next ones last until the task is cancelled.
-                if sleeps.withLock({ n in n += 1; return n }) > 1 { try await Task.sleep(for: .seconds(3600)) }
+                let count = sleeps.withLock { count -> Int in
+                    count += 1
+                    return count
+                }
+                if count > 1 { try await Task.sleep(for: .seconds(3600)) }
             })
         module.scheduleVersionRetry(of: adapter)
         let old = try #require(module.versionRetryTasks["fake"])

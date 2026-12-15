@@ -167,7 +167,13 @@ final class PendingPowerAcknowledgements: Sendable {
         }
     }
 
-    func takeAll() -> [Int] { tokens.withLock { tokens in defer { tokens = [] }; return tokens } }
+    func takeAll() -> [Int] {
+        tokens.withLock { tokens in
+            let all = tokens
+            tokens = []
+            return all
+        }
+    }
 }
 
 /// `context.power` (Story 4.12, AD-19, AD-5).
