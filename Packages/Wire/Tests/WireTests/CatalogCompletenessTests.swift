@@ -9,7 +9,6 @@ import Testing
     /// too, so the entry gets removed.
     static let pending: Set<String> = [
         "Packages/Modules/AgentsSessions/Sources/AgentsSessions/Resources/Localizable.xcstrings",
-        "Packages/Modules/AgentsUsage/Sources/AgentsUsage/Resources/Localizable.xcstrings",
         "Packages/Modules/Integrations/Sources/Integrations/Resources/Localizable.xcstrings",
         "Packages/VigieCore/Sources/VigieCore/Resources/Config.xcstrings",
         "Packages/VigieCore/Sources/VigieCore/Resources/Localizable.xcstrings",

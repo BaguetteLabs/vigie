@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Default"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Add account"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un compte"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Label"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "Config folder, e.g. ~/.claude-work"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier de config, p. ex. ~/.claude-work"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DEFAULT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAR DÉFAUT"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "Another account already uses this folder."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre compte utilise déjà ce dossier."
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Each account reads the logs in its own config folder. Sessions started with that folder (for Claude Code, CLAUDE_CONFIG_DIR) count for it; the others count for the default. Stays on this Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque compte lit les journaux de son propre dossier de config. Les sessions lancées avec ce dossier (pour Claude Code, CLAUDE_CONFIG_DIR) comptent pour lui ; les autres comptent pour le compte par défaut. Reste sur ce Mac."
           }
         }
       }
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "Remove"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
         }
       }
     },
@@ -117,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du compte"
           }
         }
       }
@@ -130,6 +190,12 @@
             "state" : "translated",
             "value" : "%@ accounts"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comptes %@"
+          }
         }
       }
     },
@@ -141,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld MORE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld DE PLUS"
           }
         }
       }
@@ -154,6 +226,12 @@
             "state" : "translated",
             "value" : "Waiting for the first value from the agent."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la première valeur de l'agent."
+          }
         }
       }
     },
@@ -165,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status line (no login)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne d'état (sans connexion)"
           }
         }
       }
@@ -178,6 +262,12 @@
             "state" : "translated",
             "value" : "Vigie reads the limits Claude Code gives its status line. No login, token or network is used. Install the status line bridge in Settings › Agents. Values appear after a session's first answer and only while Claude Code runs."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie lit les limites que Claude Code transmet à sa ligne d'état. Aucune connexion, aucun jeton, aucun réseau. Installez le pont de la ligne d'état dans Réglages › Agents. Les valeurs apparaissent après la première réponse d'une session et seulement pendant que Claude Code tourne."
+          }
         }
       }
     },
@@ -189,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PRICES %@ · BUNDLED"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TARIFS %@ · INCLUS"
           }
         }
       }
@@ -202,6 +298,12 @@
             "state" : "translated",
             "value" : "Check now"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier maintenant"
+          }
         }
       }
     },
@@ -213,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rejected: bad signature"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejeté : signature invalide"
           }
         }
       }
@@ -226,6 +334,12 @@
             "state" : "translated",
             "value" : "Rejected: older table"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejeté : table plus ancienne"
+          }
         }
       }
     },
@@ -237,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Price table updates are not set up in this build."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mises à jour de la table des tarifs ne sont pas configurées dans cette version."
           }
         }
       }
@@ -250,6 +370,12 @@
             "state" : "translated",
             "value" : "Price table updates are off in Settings › Updates."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mises à jour de la table des tarifs sont désactivées dans Réglages › Mises à jour."
+          }
         }
       }
     },
@@ -261,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checking…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
           }
         }
       }
@@ -274,6 +406,12 @@
             "state" : "translated",
             "value" : "Could not reach the price table"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table des tarifs inaccessible"
+          }
         }
       }
     },
@@ -285,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Needs a newer Vigie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite une version plus récente de Vigie"
           }
         }
       }
@@ -298,6 +442,12 @@
             "state" : "translated",
             "value" : "Up to date"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À jour"
+          }
         }
       }
     },
@@ -309,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated to version %ld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour vers la version %ld"
           }
         }
       }
@@ -322,6 +478,12 @@
             "state" : "translated",
             "value" : "Cost estimates use list prices. Vigie checks for a newer signed price table at the update check interval (Settings › Updates)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les estimations de coût utilisent les tarifs publics. Vigie cherche une table de tarifs signée plus récente à l'intervalle de vérification des mises à jour (Réglages › Mises à jour)."
+          }
         }
       }
     },
@@ -333,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PRICES"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TARIFS"
           }
         }
       }
@@ -346,6 +514,12 @@
             "state" : "translated",
             "value" : "The downloaded price table (version %ld) is older than the one in use (version %ld). Cost estimates keep the current prices."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La table des tarifs téléchargée (version %ld) est plus ancienne que celle en cours d'utilisation (version %ld). Les estimations de coût gardent les tarifs actuels."
+          }
         }
       }
     },
@@ -357,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The downloaded price table is not signed by Vigie. Cost estimates keep the current prices."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La table des tarifs téléchargée n'est pas signée par Vigie. Les estimations de coût gardent les tarifs actuels."
           }
         }
       }
@@ -370,6 +550,12 @@
             "state" : "translated",
             "value" : "Price table rejected"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table des tarifs rejetée"
+          }
         }
       }
     },
@@ -381,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Price table"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table des tarifs"
           }
         }
       }
@@ -394,6 +586,12 @@
             "state" : "translated",
             "value" : "PRICES %@ · UPDATED"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TARIFS %@ · MIS À JOUR"
+          }
         }
       }
     },
@@ -405,6 +603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warning threshold (percent used)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuil d'avertissement (pourcentage utilisé)"
           }
         }
       }
@@ -418,6 +622,12 @@
             "state" : "translated",
             "value" : "A window at or over this share used shows the quota warning. Percent used only, never pace."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fenêtre dont la part utilisée atteint ou dépasse ce seuil déclenche l'avertissement de quota. Pourcentage utilisé seulement, jamais le rythme."
+          }
         }
       }
     },
@@ -429,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quota warning"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avertissement de quota"
           }
         }
       }
@@ -442,6 +658,12 @@
             "state" : "translated",
             "value" : "alert shows a peek (and the warning sound, if on); visual only changes the ring."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alert affiche un aperçu (et le son d'avertissement, s'il est activé) ; visual change seulement l'anneau."
+          }
         }
       }
     },
@@ -453,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude warning threshold (percent used)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuil d'avertissement de Claude (pourcentage utilisé)"
           }
         }
       }
@@ -466,6 +694,12 @@
             "state" : "translated",
             "value" : "0 uses the general warning threshold."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 utilise le seuil d'avertissement général."
+          }
         }
       }
     },
@@ -477,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@ %3$lld %%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ %3$lld %%"
           }
         }
       }
@@ -490,6 +730,12 @@
             "state" : "translated",
             "value" : "RESET %1$@ · IN %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉINIT. %1$@ · DANS %2$@"
+          }
         }
       }
     },
@@ -498,6 +744,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HH:mm"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HH:mm"
@@ -514,6 +766,12 @@
             "state" : "translated",
             "value" : "EEE HH:mm"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEE HH:mm"
+          }
         }
       }
     },
@@ -522,6 +780,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldH%2$02lld"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lldH%2$02lld"
@@ -538,6 +802,12 @@
             "state" : "translated",
             "value" : "%1$lldD%2$02lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldJ%2$02lld"
+          }
         }
       }
     },
@@ -549,6 +819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pace indicator"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicateur de rythme"
           }
         }
       }
@@ -562,6 +838,12 @@
             "state" : "translated",
             "value" : "Marks the elapsed time of the 5-hour window (weekly when there is none) on the ring and colors the arc when usage runs ahead of it. Visual only: never an alert or a sound."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marque sur l'anneau le temps écoulé de la fenêtre de 5 heures (hebdomadaire s'il n'y en a pas) et colore l'arc quand l'utilisation le devance. Visuel seulement : jamais d'alerte ni de son."
+          }
         }
       }
     },
@@ -573,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pace tolerance (points)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolérance du rythme (points)"
           }
         }
       }
@@ -586,6 +874,12 @@
             "state" : "translated",
             "value" : "Usage counts as ahead of pace only when it exceeds the elapsed time by more than this many points."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'utilisation compte comme en avance sur le rythme seulement quand elle dépasse le temps écoulé de plus de ce nombre de points."
+          }
         }
       }
     },
@@ -597,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Provider order"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordre des fournisseurs"
           }
         }
       }
@@ -610,6 +910,12 @@
             "state" : "translated",
             "value" : "Drag to reorder, or use Move up and Move down. The Usage tab and the rings follow this order."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glisser pour réordonner, ou utiliser Monter et Descendre. L'onglet Utilisation et les anneaux suivent cet ordre."
+          }
         }
       }
     },
@@ -621,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter"
           }
         }
       }
@@ -634,6 +946,12 @@
             "state" : "translated",
             "value" : "Move down"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descendre"
+          }
         }
       }
     },
@@ -645,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Provider order"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordre des fournisseurs"
           }
         }
       }
@@ -658,6 +982,12 @@
             "state" : "translated",
             "value" : "Provider ids in order, for example claude, codex. Providers not listed follow in their default order."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifiants des fournisseurs dans l'ordre, par exemple claude, codex. Les fournisseurs non listés suivent dans leur ordre par défaut."
+          }
         }
       }
     },
@@ -669,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ring priority"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorité des anneaux"
           }
         }
       }
@@ -682,6 +1018,12 @@
             "state" : "translated",
             "value" : "Position of the quota rings among left-wing items; a lower number shows first."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position des anneaux de quota parmi les éléments de l'aile gauche ; un nombre plus petit s'affiche en premier."
+          }
         }
       }
     },
@@ -693,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude ring priority"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorité de l'anneau de Claude"
           }
         }
       }
@@ -706,6 +1054,12 @@
             "state" : "translated",
             "value" : "0 uses the ring priority above."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 utilise la priorité des anneaux ci-dessus."
+          }
         }
       }
     },
@@ -717,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quota rings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anneaux de quota"
           }
         }
       }
@@ -730,6 +1090,12 @@
             "state" : "translated",
             "value" : "5h shows the 5-hour window; 5h+weekly nests the weekly window around it. A plan without a 5-hour window shows its only window."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5h affiche la fenêtre de 5 heures ; 5h+weekly place la fenêtre hebdomadaire autour. Un forfait sans fenêtre de 5 heures affiche son unique fenêtre."
+          }
         }
       }
     },
@@ -741,6 +1107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisation"
           }
         }
       }
@@ -754,6 +1126,12 @@
             "state" : "translated",
             "value" : "Waiting for Allow"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l'autorisation"
+          }
         }
       }
     },
@@ -765,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie was not allowed to read the Claude Code login. Allow it in the Keychain prompt or paste a token."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie n'a pas été autorisé à lire l'identifiant de Claude Code. Autorisez-le dans l'invite du Trousseau ou collez un jeton."
           }
         }
       }
@@ -778,6 +1162,12 @@
             "state" : "translated",
             "value" : "Login expired: sign in again"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion expirée : reconnectez-vous"
+          }
         }
       }
     },
@@ -789,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown response format"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format de réponse inconnu"
           }
         }
       }
@@ -802,6 +1198,12 @@
             "state" : "translated",
             "value" : "No credential yet"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun identifiant pour l'instant"
+          }
         }
       }
     },
@@ -813,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Service unreachable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service inaccessible"
           }
         }
       }
@@ -826,6 +1234,12 @@
             "state" : "translated",
             "value" : "Sign-in refused"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion refusée"
+          }
         }
       }
     },
@@ -837,6 +1251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "USAGE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UTILISATION"
           }
         }
       }
@@ -850,6 +1270,12 @@
             "state" : "translated",
             "value" : "The plan usage service changed. Vigie keeps the last values; local usage keeps working until an update fixes it."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service d'utilisation du forfait a changé. Vigie garde les dernières valeurs ; l'utilisation locale continue de fonctionner jusqu'à ce qu'une mise à jour corrige le problème."
+          }
         }
       }
     },
@@ -861,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie could not reach the plan usage service. It keeps the last values and retries every 5 minutes; local usage keeps working."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie n'a pas pu joindre le service d'utilisation du forfait. Il garde les dernières valeurs et réessaie toutes les 5 minutes ; l'utilisation locale continue de fonctionner."
           }
         }
       }
@@ -874,6 +1306,12 @@
             "state" : "translated",
             "value" : "Sign in to %@ again, or paste a token."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnectez-vous à %@, ou collez un jeton."
+          }
         }
       }
     },
@@ -885,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ plan usage unavailable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisation du forfait %@ indisponible"
           }
         }
       }
@@ -898,6 +1342,12 @@
             "state" : "translated",
             "value" : "Paste a new token in Settings › Usage."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez un nouveau jeton dans Réglages › Utilisation."
+          }
         }
       }
     },
@@ -909,6 +1359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
           }
         }
       }
@@ -922,6 +1378,12 @@
             "state" : "translated",
             "value" : "macOS may then ask whether Vigie can use this Keychain item. Nothing is read until you click Allow."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS peut ensuite demander si Vigie peut utiliser cet élément du Trousseau. Rien n'est lu avant que vous cliquiez sur Autoriser."
+          }
         }
       }
     },
@@ -933,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in with"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter avec"
           }
         }
       }
@@ -946,6 +1414,12 @@
             "state" : "translated",
             "value" : "Use %@'s login"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser l'identifiant de %@"
+          }
         }
       }
     },
@@ -957,6 +1431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paste a token"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller un jeton"
           }
         }
       }
@@ -970,6 +1450,12 @@
             "state" : "translated",
             "value" : "Keychain item: “%1$@” in your login keychain, stored by %2$@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élément du Trousseau : « %1$@ » dans votre trousseau de session, enregistré par %2$@."
+          }
         }
       }
     },
@@ -981,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop using %@'s login"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus utiliser l'identifiant de %@"
           }
         }
       }
@@ -994,6 +1486,12 @@
             "state" : "translated",
             "value" : "%@ plan usage"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisation du forfait %@"
+          }
         }
       }
     },
@@ -1005,6 +1503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show plan limits"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les limites du forfait"
           }
         }
       }
@@ -1018,6 +1522,12 @@
             "state" : "translated",
             "value" : "Fetches your 5-hour and weekly usage every 5 minutes. Off by default: no request is made while off."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupère votre utilisation sur 5 heures et sur la semaine toutes les 5 minutes. Désactivé par défaut : aucune requête n'est faite tant qu'il est désactivé."
+          }
         }
       }
     },
@@ -1029,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not save this setting."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce réglage n'a pas pu être enregistré."
           }
         }
       }
@@ -1042,6 +1558,12 @@
             "state" : "translated",
             "value" : "STALE · %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PÉRIMÉ · %@"
+          }
         }
       }
     },
@@ -1054,6 +1576,12 @@
             "state" : "translated",
             "value" : "Not fetched yet."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore récupéré."
+          }
         }
       }
     },
@@ -1065,6 +1593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated at %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis à jour à %@."
           }
         }
       }
