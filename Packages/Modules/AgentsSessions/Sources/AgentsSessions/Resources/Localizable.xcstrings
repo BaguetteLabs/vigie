@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Ask AI"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA"
+          }
         }
       }
     },
@@ -22,6 +28,12 @@
             "state" : "translated",
             "value" : "Ask AI in alternate folder"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA dans le dossier alternatif"
+          }
         }
       }
     },
@@ -30,6 +42,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AGENT"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "AGENT"
@@ -46,6 +64,12 @@
             "state" : "translated",
             "value" : "FOLDER"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOSSIER"
+          }
         }
       }
     },
@@ -57,6 +81,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌥ FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ DOSSIER"
           }
         }
       }
@@ -70,6 +100,12 @@
             "state" : "translated",
             "value" : "Home folder"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier personnel"
+          }
         }
       }
     },
@@ -81,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File's folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier du fichier"
           }
         }
       }
@@ -94,6 +136,12 @@
             "state" : "translated",
             "value" : "no event for %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun événement depuis %@"
+          }
         }
       }
     },
@@ -105,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status line bridge installed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pont de la ligne d'état installé."
           }
         }
       }
@@ -118,6 +172,12 @@
             "state" : "translated",
             "value" : "Status line bridge removed."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pont de la ligne d'état retiré."
+          }
         }
       }
     },
@@ -129,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gives Vigie the plan limits Claude Code passes to its status line. No login is read. A status line command you already have keeps running. You confirm the change first. Then choose Status line as Plan sign-in in Settings › Usage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne à Vigie les limites du forfait que Claude Code transmet à sa ligne d'état. Aucun identifiant n'est lu. Une commande de ligne d'état déjà en place continue de s'exécuter. Vous confirmez d'abord la modification. Choisissez ensuite Ligne d'état comme connexion au forfait dans Réglages › Utilisation."
           }
         }
       }
@@ -142,6 +208,12 @@
             "state" : "translated",
             "value" : "Install status line bridge"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer le pont de la ligne d'état"
+          }
         }
       }
     },
@@ -153,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove status line bridge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer le pont de la ligne d'état"
           }
         }
       }
@@ -166,6 +244,12 @@
             "state" : "translated",
             "value" : "Held by another Vigie build"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé par une autre version de Vigie"
+          }
         }
       }
     },
@@ -177,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installé"
           }
         }
       }
@@ -190,6 +280,12 @@
             "state" : "translated",
             "value" : "Not installed"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non installé"
+          }
         }
       }
     },
@@ -201,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installed for some Accounts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installé pour certains comptes"
           }
         }
       }
@@ -214,6 +316,12 @@
             "state" : "translated",
             "value" : "Cannot be changed: settings file not understood"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modification impossible : fichier de réglages non compris"
+          }
         }
       }
     },
@@ -225,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checking…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
           }
         }
       }
@@ -238,6 +352,12 @@
             "state" : "translated",
             "value" : "Status line bridge"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pont de la ligne d'état"
+          }
         }
       }
     },
@@ -246,6 +366,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agents"
@@ -262,6 +388,12 @@
             "state" : "translated",
             "value" : "LAST EVENT %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DERNIER ÉVÉNEMENT %@"
+          }
         }
       }
     },
@@ -274,6 +406,12 @@
             "state" : "translated",
             "value" : "LAST EVENT %1$@ · %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DERNIER ÉVÉNEMENT %1$@ · %2$@"
+          }
         }
       }
     },
@@ -282,6 +420,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agents"
@@ -298,6 +442,12 @@
             "state" : "translated",
             "value" : "Finished to idle after"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé puis inactif après"
+          }
         }
       }
     },
@@ -309,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A finished session turns idle after this delay, unless you send a new prompt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une session terminée devient inactive après ce délai, sauf si vous envoyez une nouvelle invite."
           }
         }
       }
@@ -322,6 +478,12 @@
             "state" : "translated",
             "value" : "Ignored folders"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossiers ignorés"
+          }
         }
       }
     },
@@ -333,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessions started in these folders or below them are not tracked. ~ is your home folder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sessions lancées dans ces dossiers ou en dessous ne sont pas suivies. ~ est votre dossier personnel."
           }
         }
       }
@@ -346,6 +514,12 @@
             "state" : "translated",
             "value" : "Stale after"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans signal après"
+          }
         }
       }
     },
@@ -357,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A working session with no event for this long shows as stale. It raises no alert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une session en cours sans événement pendant cette durée apparaît comme sans signal. Elle ne déclenche aucune alerte."
           }
         }
       }
@@ -370,6 +550,12 @@
             "state" : "translated",
             "value" : "Terminal app"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application de terminal"
+          }
         }
       }
     },
@@ -381,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocked session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session bloquée"
           }
         }
       }
@@ -394,6 +586,12 @@
             "state" : "translated",
             "value" : "Finished session"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session terminée"
+          }
         }
       }
     },
@@ -406,6 +604,12 @@
             "state" : "translated",
             "value" : "Failed session"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session en échec"
+          }
         }
       }
     },
@@ -414,6 +618,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -430,6 +640,12 @@
             "state" : "translated",
             "value" : "%1$@ wants to run %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ veut exécuter %2$@"
+          }
         }
       }
     },
@@ -441,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ needs input"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ attend une réponse"
           }
         }
       }
@@ -454,6 +676,12 @@
             "state" : "translated",
             "value" : "%@ asks a question"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pose une question"
+          }
         }
       }
     },
@@ -465,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NEEDS INPUT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉPONSE ATTENDUE"
           }
         }
       }
@@ -478,6 +712,12 @@
             "state" : "translated",
             "value" : "%@ · Turn ended"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Tour terminé"
+          }
         }
       }
     },
@@ -486,6 +726,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -502,6 +748,12 @@
             "state" : "translated",
             "value" : "Session error"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur de session"
+          }
         }
       }
     },
@@ -513,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ERROR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ERREUR"
           }
         }
       }
@@ -526,6 +784,12 @@
             "state" : "translated",
             "value" : "PERMISSION"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUTORISATION"
+          }
         }
       }
     },
@@ -537,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Focus needs the Automation permission for %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'activation nécessite l'autorisation Automatisation pour %@"
           }
         }
       }
@@ -550,6 +820,12 @@
             "state" : "translated",
             "value" : "Focus needs the Accessibility permission for %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'activation nécessite l'autorisation Accessibilité pour %@"
+          }
         }
       }
     },
@@ -561,6 +837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Focus needs a permission for %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'activation nécessite une autorisation pour %@"
           }
         }
       }
@@ -574,6 +856,12 @@
             "state" : "translated",
             "value" : "Vigie cannot control %1$@ until you allow Automation. Grant it in System Settings > Privacy & Security > Automation > Vigie > %1$@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie ne peut pas contrôler %1$@ tant que vous n'autorisez pas l'automatisation. Accordez-la dans Réglages Système > Confidentialité et sécurité > Automatisation > Vigie > %1$@."
+          }
         }
       }
     },
@@ -585,6 +873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie brought %@ to the front but cannot select the session's tab until you allow Accessibility."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie a mis %@ au premier plan mais ne peut pas sélectionner l'onglet de la session tant que vous n'autorisez pas l'accessibilité."
           }
         }
       }
@@ -598,6 +892,12 @@
             "state" : "translated",
             "value" : "Vigie brought %@ to the front but cannot select the session's tab without this permission."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie a mis %@ au premier plan mais ne peut pas sélectionner l'onglet de la session sans cette autorisation."
+          }
         }
       }
     },
@@ -609,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde : %@"
           }
         }
       }
@@ -622,6 +928,12 @@
             "state" : "translated",
             "value" : "Connected."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté."
+          }
         }
       }
     },
@@ -633,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disconnected."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecté."
           }
         }
       }
@@ -646,6 +964,12 @@
             "state" : "translated",
             "value" : "Apply"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer"
+          }
         }
       }
     },
@@ -657,6 +981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
           }
         }
       }
@@ -670,6 +1000,12 @@
             "state" : "translated",
             "value" : "The file changed since these changes were prepared. Review the updated changes."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier a changé depuis la préparation de ces modifications. Examinez les modifications mises à jour."
+          }
         }
       }
     },
@@ -681,6 +1017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connect…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter…"
           }
         }
       }
@@ -694,6 +1036,12 @@
             "state" : "translated",
             "value" : "Disconnect…"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter…"
+          }
         }
       }
     },
@@ -705,6 +1053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't apply the changes: %@. The file was left as it was."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'appliquer les modifications : %@. Le fichier est resté tel quel."
           }
         }
       }
@@ -718,6 +1072,12 @@
             "state" : "translated",
             "value" : "Couldn't prepare the changes: %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de préparer les modifications : %@"
+          }
         }
       }
     },
@@ -729,6 +1089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file keeps changing. Try again in a moment."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne cesse de changer. Réessayez dans un instant."
           }
         }
       }
@@ -742,6 +1108,12 @@
             "state" : "translated",
             "value" : "A backup of the current file is saved next to it first."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sauvegarde du fichier actuel est d'abord enregistrée à côté."
+          }
         }
       }
     },
@@ -753,6 +1125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file does not exist yet. Vigie creates it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n'existe pas encore. Vigie le crée."
           }
         }
       }
@@ -766,6 +1144,12 @@
             "state" : "translated",
             "value" : "Events: %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événements : %@"
+          }
         }
       }
     },
@@ -777,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld existing hook entry is kept."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld entrée de hook existante est conservée."
           }
         }
       }
@@ -790,6 +1180,12 @@
             "state" : "translated",
             "value" : "%lld existing hook entries are kept."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld entrées de hook existantes sont conservées."
+          }
         }
       }
     },
@@ -801,6 +1197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diff size: +%1$lld, -%2$lld lines"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille du diff : +%1$lld, -%2$lld lignes"
           }
         }
       }
@@ -814,6 +1216,12 @@
             "state" : "translated",
             "value" : "View full diff"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le diff complet"
+          }
         }
       }
     },
@@ -825,6 +1233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changes to %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifications de %@"
           }
         }
       }
@@ -838,6 +1252,12 @@
             "state" : "translated",
             "value" : "Vigie will make exactly these changes. Your other settings and hooks are kept, and a backup of the file is saved next to it."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie apportera exactement ces modifications. Vos autres réglages et hooks sont conservés, et une sauvegarde du fichier est enregistrée à côté."
+          }
         }
       }
     },
@@ -849,6 +1269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté"
           }
         }
       }
@@ -862,6 +1288,12 @@
             "state" : "translated",
             "value" : "Nothing to install"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à installer"
+          }
         }
       }
     },
@@ -873,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connecté"
           }
         }
       }
@@ -886,6 +1324,12 @@
             "state" : "translated",
             "value" : "Partly connected"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiellement connecté"
+          }
         }
       }
     },
@@ -897,6 +1341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checking…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
           }
         }
       }
@@ -910,6 +1360,12 @@
             "state" : "translated",
             "value" : "Agent connections"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexions des agents"
+          }
         }
       }
     },
@@ -921,6 +1377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version %@ is newer than the versions Vigie was tested with. Sessions are tracked, but some states may be missing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version %@ est plus récente que les versions avec lesquelles Vigie a été testé. Les sessions sont suivies, mais certains états peuvent manquer."
           }
         }
       }
@@ -934,6 +1396,12 @@
             "state" : "translated",
             "value" : "Checking version…"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de la version…"
+          }
         }
       }
     },
@@ -945,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version could not be read yet. Vigie keeps trying."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version n'a pas encore pu être lue. Vigie continue d'essayer."
           }
         }
       }
@@ -958,6 +1432,12 @@
             "state" : "translated",
             "value" : "Not installed"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non installé"
+          }
         }
       }
     },
@@ -969,6 +1449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version %@ · supported"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ · prise en charge"
           }
         }
       }
@@ -982,6 +1468,12 @@
             "state" : "translated",
             "value" : "Version %@ is not supported. Vigie ignores this agent's events until it is updated."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version %@ n'est pas prise en charge. Vigie ignore les événements de cet agent jusqu'à sa mise à jour."
+          }
         }
       }
     },
@@ -993,6 +1485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer…"
           }
         }
       }
@@ -1006,6 +1504,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@: %3$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ : %3$@"
+          }
         }
       }
     },
@@ -1017,6 +1521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut"
           }
         }
       }
@@ -1030,6 +1540,12 @@
             "state" : "translated",
             "value" : "installed"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installé"
+          }
         }
       }
     },
@@ -1041,6 +1557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "absent"
           }
         }
       }
@@ -1054,6 +1576,12 @@
             "state" : "translated",
             "value" : "modified"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifié"
+          }
         }
       }
     },
@@ -1065,6 +1593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "folder not found"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dossier introuvable"
           }
         }
       }
@@ -1078,6 +1612,12 @@
             "state" : "translated",
             "value" : "checking…"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vérification…"
+          }
         }
       }
     },
@@ -1089,6 +1629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The folder %@ doesn't exist. Start the agent once with this Account, or fix the location in Settings › Usage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier %@ n'existe pas. Lancez l'agent une fois avec ce compte, ou corrigez l'emplacement dans Réglages › Utilisation."
           }
         }
       }
@@ -1102,6 +1648,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@: config folder not found"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ : dossier de config introuvable"
+          }
         }
       }
     },
@@ -1113,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie can't install its hooks in %@. Start the agent once with this Account, or fix the location in Settings › Usage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie ne peut pas installer ses hooks dans %@. Lancez l'agent une fois avec ce compte, ou corrigez l'emplacement dans Réglages › Utilisation."
           }
         }
       }
@@ -1126,6 +1684,12 @@
             "state" : "translated",
             "value" : "HOST SLEPT"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAC EN VEILLE"
+          }
         }
       }
     },
@@ -1137,6 +1701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%ld sessions interrupted by sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions interrompues par la mise en veille"
           }
         }
       }
@@ -1150,6 +1720,12 @@
             "state" : "translated",
             "value" : "Vigie: an agent session is working"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie : une session d'agent est en cours"
+          }
         }
       }
     },
@@ -1161,6 +1737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep the Mac awake while an agent works"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empêcher la veille du Mac pendant qu'un agent travaille"
           }
         }
       }
@@ -1174,6 +1756,12 @@
             "state" : "translated",
             "value" : "While an agent session is working, Vigie keeps the Mac from going to sleep on its own. This covers idle sleep only: closing the lid, Sleep in the Apple menu and the power button still put the Mac to sleep, and a run interrupted that way is marked failed on wake."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu'une session d'agent est en cours, Vigie empêche le Mac de se mettre en veille tout seul. Cela ne couvre que la veille par inactivité : fermer l'écran, Mettre en veille dans le menu Pomme et le bouton d'alimentation mettent toujours le Mac en veille, et une exécution interrompue ainsi est marquée en échec au réveil."
+          }
         }
       }
     },
@@ -1185,6 +1773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warn when a sleep interrupts agents"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévenir quand une veille interrompt des agents"
           }
         }
       }
@@ -1198,6 +1792,12 @@
             "state" : "translated",
             "value" : "When the Mac starts to sleep while an agent session is working, Vigie shows a note with the number of sessions the sleep will interrupt. The sleep goes ahead."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand le Mac commence à se mettre en veille pendant qu'une session d'agent est en cours, Vigie affiche une note avec le nombre de sessions que la veille va interrompre. La mise en veille se poursuit."
+          }
         }
       }
     },
@@ -1209,6 +1809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 session will be interrupted by sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session sera interrompue par la mise en veille"
           }
         }
       }
@@ -1222,6 +1828,12 @@
             "state" : "translated",
             "value" : "%ld sessions will be interrupted by sleep"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions seront interrompues par la mise en veille"
+          }
         }
       }
     },
@@ -1233,6 +1845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Agents"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Agents"
           }
         }
       }
@@ -1246,6 +1864,12 @@
             "state" : "translated",
             "value" : "SLEEP"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VEILLE"
+          }
         }
       }
     },
@@ -1257,6 +1881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FAILED · HOST SLEPT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÉCHEC · MAC EN VEILLE"
           }
         }
       }
@@ -1270,6 +1900,12 @@
             "state" : "translated",
             "value" : "Run interrupted by sleep"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécution interrompue par la veille"
+          }
         }
       }
     },
@@ -1282,6 +1918,12 @@
             "state" : "translated",
             "value" : "Run interrupted during %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécution interrompue pendant %@"
+          }
         }
       }
     },
@@ -1290,6 +1932,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AGENT"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "AGENT"
@@ -1306,6 +1954,12 @@
             "state" : "translated",
             "value" : "%1$@ adapter: CLI version %2$@ unsupported"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptateur %1$@ : version %2$@ de la CLI non prise en charge"
+          }
         }
       }
     },
@@ -1317,6 +1971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie ignores this agent's events until a supported version is installed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie ignore les événements de cet agent jusqu'à l'installation d'une version prise en charge."
           }
         }
       }
@@ -1330,6 +1990,12 @@
             "state" : "translated",
             "value" : "Ask AI, %1$@ in %2$@, Option for alternate folder"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA, %1$@ dans %2$@, Option pour le dossier alternatif"
+          }
         }
       }
     },
@@ -1341,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "COMMAND COPIED"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "COMMANDE COPIÉE"
           }
         }
       }
@@ -1354,6 +2026,12 @@
             "state" : "translated",
             "value" : "This agent cannot start from Ask AI"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet agent ne peut pas démarrer depuis Demander à l'IA"
+          }
         }
       }
     },
@@ -1365,6 +2043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agent not installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent non installé"
           }
         }
       }
@@ -1378,6 +2062,12 @@
             "state" : "translated",
             "value" : "FILE FOLDER"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOSSIER DU FICHIER"
+          }
         }
       }
     },
@@ -1389,6 +2079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "the file's folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le dossier du fichier"
           }
         }
       }
@@ -1402,6 +2098,12 @@
             "state" : "translated",
             "value" : "HOME"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PERSONNEL"
+          }
         }
       }
     },
@@ -1413,6 +2115,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "your home folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votre dossier personnel"
           }
         }
       }
@@ -1426,6 +2134,12 @@
             "state" : "translated",
             "value" : "⌥ ALT FOLDER"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ DOSSIER ALT."
+          }
         }
       }
     },
@@ -1437,6 +2151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ALT FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOSSIER ALT."
           }
         }
       }
@@ -1450,6 +2170,12 @@
             "state" : "translated",
             "value" : "ASK AI"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEMANDER À L'IA"
+          }
         }
       }
     },
@@ -1458,6 +2184,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1474,6 +2206,12 @@
             "state" : "translated",
             "value" : "Install it, or choose another Ask AI agent in Settings › Shelf."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installez-le, ou choisissez un autre agent pour Demander à l'IA dans Réglages › Étagère."
+          }
         }
       }
     },
@@ -1485,6 +2223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask AI: %@ is not installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA : %@ n'est pas installé"
           }
         }
       }
@@ -1498,6 +2242,12 @@
             "state" : "translated",
             "value" : "PATHS COPIED"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CHEMINS COPIÉS"
+          }
         }
       }
     },
@@ -1509,6 +2259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RELEASE TO ASK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RELÂCHER POUR DEMANDER"
           }
         }
       }
@@ -1522,6 +2278,12 @@
             "state" : "translated",
             "value" : "Ask AI ⌥ folder"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier ⌥ de Demander à l'IA"
+          }
         }
       }
     },
@@ -1533,6 +2295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Used instead when ⌥ is held while dropping."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé à la place quand ⌥ est maintenu pendant le dépôt."
           }
         }
       }
@@ -1546,6 +2314,12 @@
             "state" : "translated",
             "value" : "Ask AI folder"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier de Demander à l'IA"
+          }
         }
       }
     },
@@ -1557,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "home, file_folder (the dropped file's folder) or a folder path."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "home, file_folder (le dossier du fichier déposé) ou un chemin de dossier."
           }
         }
       }
@@ -1570,6 +2350,12 @@
             "state" : "translated",
             "value" : "Ask AI agent"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent de Demander à l'IA"
+          }
         }
       }
     },
@@ -1581,6 +2367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The adapter id of the agent Ask AI starts, e.g. claude."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'identifiant d'adaptateur de l'agent que Demander à l'IA démarre, p. ex. claude."
           }
         }
       }
@@ -1594,6 +2386,12 @@
             "state" : "translated",
             "value" : "Ask AI used another terminal. Choose one in Settings › Shelf."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA a utilisé un autre terminal. Choisissez-en un dans Réglages › Étagère."
+          }
         }
       }
     },
@@ -1605,6 +2403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask AI: %@ is not installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA : %@ n'est pas installé"
           }
         }
       }
@@ -1618,6 +2422,12 @@
             "state" : "translated",
             "value" : "Automatic"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
         }
       }
     },
@@ -1629,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask AI opens this terminal. Warp cannot run a command: Vigie opens it and copies the command for you to paste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA ouvre ce terminal. Warp ne peut pas exécuter de commande : Vigie l'ouvre et copie la commande à coller."
           }
         }
       }
@@ -1642,6 +2458,12 @@
             "state" : "translated",
             "value" : "Terminal for Ask AI"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal pour Demander à l'IA"
+          }
         }
       }
     },
@@ -1653,6 +2475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (not installed)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (non installé)"
           }
         }
       }
@@ -1666,6 +2494,12 @@
             "state" : "translated",
             "value" : "Open in"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir dans"
+          }
         }
       }
     },
@@ -1677,6 +2511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New tab"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel onglet"
           }
         }
       }
@@ -1690,6 +2530,12 @@
             "state" : "translated",
             "value" : "New window"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle fenêtre"
+          }
         }
       }
     },
@@ -1701,6 +2547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask AI opens in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA s'ouvre dans"
           }
         }
       }
@@ -1714,6 +2566,12 @@
             "state" : "translated",
             "value" : "window or tab. Only terminals that can open tabs use tab."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "window ou tab. Seuls les terminaux qui savent ouvrir des onglets utilisent tab."
+          }
         }
       }
     },
@@ -1725,6 +2583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "auto, terminal, warp, ghostty or iterm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auto, terminal, warp, ghostty ou iterm."
           }
         }
       }
@@ -1738,6 +2602,12 @@
             "state" : "translated",
             "value" : "Command copied"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande copiée"
+          }
         }
       }
     },
@@ -1749,6 +2619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paste it in %@ (Cmd+V)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez-la dans %@ (Cmd+V)"
           }
         }
       }
@@ -1762,6 +2638,12 @@
             "state" : "translated",
             "value" : "Paste it in your terminal (Cmd+V)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez-la dans votre terminal (Cmd+V)"
+          }
         }
       }
     },
@@ -1773,6 +2655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ASK AI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEMANDER À L'IA"
           }
         }
       }
@@ -1786,6 +2674,12 @@
             "state" : "translated",
             "value" : "Ask AI: %@ could not start the command"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA : %@ n'a pas pu lancer la commande"
+          }
         }
       }
     },
@@ -1798,6 +2692,12 @@
             "state" : "translated",
             "value" : "Its script failed (AppleScript error %@). The command is copied: paste it in the terminal (Cmd+V)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son script a échoué (erreur AppleScript %@). La commande est copiée : collez-la dans le terminal (Cmd+V)."
+          }
         }
       }
     },
@@ -1806,6 +2706,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TERMINAL"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "TERMINAL"
