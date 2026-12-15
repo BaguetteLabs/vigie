@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Ghostty"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty"
+          }
         }
       }
     },
@@ -22,6 +28,12 @@
             "state" : "translated",
             "value" : "Ghostty: exact terminal when the directory is unique, otherwise window or app level"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty : terminal exact si le dossier est unique, sinon niveau fenêtre ou application"
+          }
         }
       }
     },
@@ -33,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ghostty: exact terminal when the directory is unique, otherwise window or app level (unverified)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty : terminal exact si le dossier est unique, sinon niveau fenêtre ou application (non vérifié)"
           }
         }
       }

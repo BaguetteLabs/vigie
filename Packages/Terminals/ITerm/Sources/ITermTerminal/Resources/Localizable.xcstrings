@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "iTerm2"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iTerm2"
+          }
         }
       }
     }

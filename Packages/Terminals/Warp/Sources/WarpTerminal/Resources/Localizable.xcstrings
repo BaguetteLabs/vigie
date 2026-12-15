@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Warp"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warp"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warp: app-level focus only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warp : activation au niveau de l'application seulement"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Warp: tab focus via session URL"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warp : activation de l'onglet via l'URL de session"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warp: tab focus via session URL (unverified)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warp : activation de l'onglet via l'URL de session (non vérifié)"
           }
         }
       }
