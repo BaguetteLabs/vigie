@@ -35,7 +35,7 @@ import Wire
     }
 
     @Test func nameResolvesFromCatalog() {
-        let name = String(localized: AgentsSessionsModule.staticManifest.name)
+        let name = String(localizedEnglish: AgentsSessionsModule.staticManifest.name)
         #expect(name == "Agents")
     }
 
@@ -56,7 +56,9 @@ import Wire
         #expect(settings[4].kind == .list(of: .string, default: []))
         #expect(settings[4].scope == .synced)
         for setting in settings {
-            #expect(!String(localized: setting.label).hasPrefix("agentsSessions."), "\(setting.key) label in catalog")
+            #expect(
+                !String(localizedEnglish: setting.label).hasPrefix("agentsSessions."), "\(setting.key) label in catalog"
+            )
         }
     }
 

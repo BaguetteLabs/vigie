@@ -53,9 +53,9 @@ final class RecordingNotifier: Notifier, @unchecked Sendable {
         #expect(
             kinds == ["session.blocked", "session.done", "session.failed", "session.sleep_warning", "setup.problem"])
         for kind in AgentsSessionsModule.AlertKind.allCases {
-            #expect(!String(localized: kind.label).hasPrefix("agentsSessions."), "\(kind) label in catalog")
+            #expect(!String(localizedEnglish: kind.label).hasPrefix("agentsSessions."), "\(kind) label in catalog")
         }
-        #expect(String(localized: AgentsSessionsModule.AlertKind.done.label) == "Finished session")
+        #expect(String(localizedEnglish: AgentsSessionsModule.AlertKind.done.label) == "Finished session")
     }
 
     @Test func blockedPostsOnceWithCopyDedupeAndAction() throws {

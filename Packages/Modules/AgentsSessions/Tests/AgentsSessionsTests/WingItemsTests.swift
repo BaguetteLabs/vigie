@@ -83,8 +83,8 @@ import VigieUI
         #expect(item.id == AgentsSessionsModule.emptyItemID)
         #expect(item.compactView(.wide) != nil)
         #expect(item.compactView(.icon) == nil)
-        #expect(String(localized: WingEmptyState.noAgentConnected.copy.label) == "NO AGENT CONNECTED")
-        #expect(String(localized: WingEmptyState.noActiveSessions.copy.label) == "NO ACTIVE SESSIONS")
+        #expect(String(localizedEnglish: WingEmptyState.noAgentConnected.copy.label) == "NO AGENT CONNECTED")
+        #expect(String(localizedEnglish: WingEmptyState.noActiveSessions.copy.label) == "NO ACTIVE SESSIONS")
     }
 
     @Test func glyphItemsRenderAtEverySize() throws {

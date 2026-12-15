@@ -129,7 +129,7 @@ struct AskAITests {
     }
 
     func readout(_ result: DropResult) -> String? {
-        if case .readout(let text) = result { return String(localized: text) }
+        if case .readout(let text) = result { return String(localizedEnglish: text) }
         return nil
     }
 
@@ -354,16 +354,16 @@ struct AskAITests {
         #expect(zone.cell == DropCell(preferredColumn: 3, preferredRow: 1, span: .init(columns: 1, rows: 2)))
         #expect(zone.order == 10)
         #expect(zone.style == .target)
-        #expect(String(localized: zone.label) == "ASK AI")
-        #expect(zone.releaseLine.map { String(localized: $0) } == "RELEASE TO ASK")
+        #expect(String(localizedEnglish: zone.label) == "ASK AI")
+        #expect(zone.releaseLine.map { String(localizedEnglish: $0) } == "RELEASE TO ASK")
         #expect(zone.modifierHint?.modifiers == .option)
-        #expect(zone.modifierHint.map { String(localized: $0.idle) } == "⌥ ALT FOLDER")
-        #expect(zone.modifierHint.map { String(localized: $0.active) } == "ALT FOLDER")
-        #expect(zone.menuTitle.map { String(localized: $0) } == "Ask AI")
-        #expect(zone.modifierHint?.menuTitle.map { String(localized: $0) } == "Ask AI in alternate folder")
-        #expect(zone.meta.map { String(localized: $0) } == "CLAUDE · ~/DEV")
+        #expect(zone.modifierHint.map { String(localizedEnglish: $0.idle) } == "⌥ ALT FOLDER")
+        #expect(zone.modifierHint.map { String(localizedEnglish: $0.active) } == "ALT FOLDER")
+        #expect(zone.menuTitle.map { String(localizedEnglish: $0) } == "Ask AI")
+        #expect(zone.modifierHint?.menuTitle.map { String(localizedEnglish: $0) } == "Ask AI in alternate folder")
+        #expect(zone.meta.map { String(localizedEnglish: $0) } == "CLAUDE · ~/DEV")
         #expect(
-            zone.accessibilityLabel.map { String(localized: $0) }
+            zone.accessibilityLabel.map { String(localizedEnglish: $0) }
                 == "Ask AI, Claude Code in ~/dev, Option for alternate folder")
     }
 
@@ -380,7 +380,7 @@ struct AskAITests {
     func sendToDetails() async throws {
         let details = try await start(["ask_cwd": "~/dev", "ask_alt_cwd": "~/Code"]).module.askZone.details
         #expect(details.map(\.id) == ["agent", "folder", "alt_folder"])
-        #expect(details.map { String(localized: $0.label) } == ["AGENT", "FOLDER", "⌥ FOLDER"])
+        #expect(details.map { String(localizedEnglish: $0.label) } == ["AGENT", "FOLDER", "⌥ FOLDER"])
         #expect(details.map(\.value) == ["Claude Code", "~/dev", "~/Code"])
         #expect(details[0].emphasis == .plain)
         #expect(details[1].emphasis == .dimmedWhile(.option))
@@ -401,8 +401,8 @@ struct AskAITests {
         for key in ["ask_default_agent", "ask_cwd", "ask_alt_cwd"] {
             let descriptor = try #require(descriptors.first { $0.key == key })
             #expect(descriptor.scope == .synced)
-            #expect(!String(localized: descriptor.label).hasPrefix("agentsSessions."))
-            #expect(descriptor.help.map { String(localized: $0).hasPrefix("agentsSessions.") } == false)
+            #expect(!String(localizedEnglish: descriptor.label).hasPrefix("agentsSessions."))
+            #expect(descriptor.help.map { String(localizedEnglish: $0).hasPrefix("agentsSessions.") } == false)
         }
         #expect(descriptors.first { $0.key == "ask_default_agent" }?.kind == .string(default: "claude"))
         #expect(descriptors.first { $0.key == "ask_cwd" }?.kind == .string(default: "file_folder"))
@@ -411,5 +411,5 @@ struct AskAITests {
 }
 
 extension LocalizedStringResource {
-    fileprivate var resolved: String { String(localized: self) }
+    fileprivate var resolved: String { String(localizedEnglish: self) }
 }
