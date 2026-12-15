@@ -22,10 +22,23 @@ public struct UsageWindow: Hashable, Sendable, Codable {
 public struct UsageSnapshot: Hashable, Sendable, Codable {
     public let windows: [UsageWindow]
     public let fetchedAt: Date
+    /// The values are older than the source's freshness limit (a local source that only changes while the agent
+    /// runs, e.g. Claude Code's status line): shown with `fetchedAt` as their age. Default false.
+    public let isStale: Bool
 
-    public init(windows: [UsageWindow], fetchedAt: Date) {
+    public init(windows: [UsageWindow], fetchedAt: Date, isStale: Bool = false) {
         self.windows = windows
         self.fetchedAt = fetchedAt
+        self.isStale = isStale
+    }
+
+    private enum CodingKeys: String, CodingKey { case windows, fetchedAt, isStale }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        windows = try container.decode([UsageWindow].self, forKey: .windows)
+        fetchedAt = try container.decode(Date.self, forKey: .fetchedAt)
+        isStale = try container.decodeIfPresent(Bool.self, forKey: .isStale) ?? false
     }
 }
 
@@ -57,6 +70,11 @@ public protocol UsageProvider: Sendable {
     /// the provider holds for it in memory (a held login, a refused-prompt back-off), so the next fetch reads
     /// the credential again. Default: nothing.
     func resetExternalCredential(for account: AgentAccount) async
+
+    /// True when the Account's current source is a local file (no network, no credential, e.g. Claude Code's
+    /// status line bridge): `agents.usage` then also refreshes it every 30 seconds. Default:
+    /// false.
+    func usesLocalSource(context: any AdapterContext, account: AgentAccount) -> Bool
 }
 
 extension UsageProvider {
@@ -72,6 +90,8 @@ extension UsageProvider {
     }
 
     public func resetExternalCredential(for account: AgentAccount) async {}
+
+    public func usesLocalSource(context: any AdapterContext, account: AgentAccount) -> Bool { false }
 }
 
 /// Why a remote plan-limit fetch failed (Story 7.3, SPEC §14.2). `agents.usage` keeps the last good windows,
@@ -92,6 +112,9 @@ public enum PlanUsageError: Error, Hashable, Sendable {
     /// The user refused the Keychain prompt for the other app's login (or macOS could not show it). The provider
     /// waits before asking again; signing in or pasting a token is the fix.
     case credentialDenied
+    /// A local source has nothing yet: the file does not exist, or holds nothing usable (Claude Code's status line
+    /// bridge before the first answer of a session). Not an error to alert on: Settings says what is awaited.
+    case noData
 }
 
 extension PlanUsageError {
@@ -99,7 +122,7 @@ extension PlanUsageError {
     public var needsSignIn: Bool {
         switch self {
         case .unauthorized, .credentialExpired, .credentialMissing, .consentRequired, .credentialDenied: true
-        case .unavailable, .formatChanged: false
+        case .unavailable, .formatChanged, .noData: false
         }
     }
 }

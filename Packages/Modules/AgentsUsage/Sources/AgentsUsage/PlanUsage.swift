@@ -37,6 +37,9 @@ public enum PlanSettings {
     public static let tokenKey = "plan_token"
     /// `plan_auth` value for a pasted token; any other declared value reads the provider's external credential.
     public static let tokenAuth = "token"
+    /// `plan_auth` value for a local source that needs no credential (Claude Code's status line bridge): the
+    /// sign-in and consent rows give way to a note, and the source is also read every 30 seconds.
+    public static let statusLineAuth = "statusline"
 }
 
 extension UsageSeries {
@@ -53,6 +56,8 @@ extension UsageSeries {
 extension AgentsUsageModule {
     /// The minimum age of the last attempt before an expanded-view open refreshes again.
     nonisolated static let expandedRefreshMinimumAge: TimeInterval = 60
+    /// How often a local plan source is read (30 s).
+    nonisolated static let localSourceInterval: Duration = .seconds(30)
     nonisolated static let setupProblemKind = "setup.problem"
     /// `plan:<provider>` for the default Account (the 7.3 key), `plan:<provider>.<account>` for another.
     nonisolated static func planDedupeKey(_ key: UsageAccountKey) -> String { "plan:\(key)" }
@@ -133,8 +138,9 @@ extension AgentsUsageModule {
         do {
             let snapshot = try await provider.fetch(context: context, account: account)
             guard isPlanEnabled(key) else { return dropPlan(key) }
+            // A local source can hand back values older than its freshness limit: kept, shown with their age.
             planStates[key] = PlanState(
-                windows: snapshot.windows, fetchedAt: snapshot.fetchedAt, isStale: false, lastError: nil,
+                windows: snapshot.windows, fetchedAt: snapshot.fetchedAt, isStale: snapshot.isStale, lastError: nil,
                 attemptedAt: attempted)
             planAlerts.removeValue(forKey: key)?.resolve()
             log?.info("Plan usage for \(key.description, privacy: .public): \(snapshot.windows.count) windows")
@@ -176,7 +182,8 @@ extension AgentsUsageModule {
     private func raisePlanProblem(
         _ adapter: any AgentAdapter, account: AgentAccount, provider: any UsageProvider, error: PlanUsageError
     ) {
-        if error == .consentRequired { return }
+        // `noData`: a local source still waiting for its first value; Settings says so, no alert.
+        if error == .consentRequired || error == .noData { return }
         if error == .credentialMissing, planAuth(adapter, account: account) == PlanSettings.tokenAuth { return }
         let key = UsageAccountKey(provider: adapter.id, account: account.id)
         guard planAlerts[key] == nil, let notifier else { return }
@@ -202,6 +209,7 @@ extension AgentsUsageModule {
         case .formatChanged: body = UsageText.string("agentsUsage.plan.problem.formatChanged")
         case .unavailable: body = UsageText.string("agentsUsage.plan.problem.network")
         case .credentialDenied: body = UsageText.string("agentsUsage.plan.error.denied")
+        case .noData: body = UsageText.string("agentsUsage.plan.error.noData")
         case .unauthorized, .credentialExpired, .credentialMissing, .consentRequired:
             body =
                 credential.map {
@@ -290,7 +298,20 @@ extension AgentsUsageModule {
         guard let interval = providers.map(\.refreshInterval).min() else { return }
         planTask = Task { [weak self] in await self?.refreshPlans() }
         planJob = scheduler.every(interval) { [weak self] in await self?.refreshPlans() }
+        planLocalJob = scheduler.every(Self.localSourceInterval) { [weak self] in await self?.refreshLocalPlans() }
         restartPlanObservers()
+    }
+
+    /// Reads again every Account whose source is a local file (`plan_auth = statusline`): no network, no
+    /// credential, so it runs far more often than the remote refresh.
+    func refreshLocalPlans() async {
+        for key in planAccounts where isPlanEnabled(key) {
+            guard let adapter = adapters.adapter(for: key.provider), let provider = adapter.usageProvider,
+                let account = account(key), let context = adapterContexts[key.provider],
+                provider.usesLocalSource(context: context, account: account)
+            else { continue }
+            await refreshPlan(key)
+        }
     }
 
     /// (Re)subscribes to `accounts` and to each current Account's `usage_providers` and `plan_auth`.
@@ -329,6 +350,8 @@ extension AgentsUsageModule {
         planTask = nil
         planJob?.cancel()
         planJob = nil
+        planLocalJob?.cancel()
+        planLocalJob = nil
         for task in planObservers { task.cancel() }
         planObservers.removeAll()
         let open = planAlerts.values

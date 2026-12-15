@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste a token, or use the login Claude Code stored on this Mac. Set per Mac."
+            "value" : "Paste a token, use the login Claude Code stored on this Mac, or read the limits Claude Code gives its status line (no login needed). Set per Mac."
           }
         }
       }

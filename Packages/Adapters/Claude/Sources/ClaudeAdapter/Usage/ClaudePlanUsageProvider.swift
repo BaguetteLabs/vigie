@@ -13,6 +13,7 @@ import os
 /// read again only when the held token has expired, or, once, on the fetch after the endpoint rejected a token it
 /// had accepted before (401/403, Claude Code may have rotated it). A token fresh from the Keychain that the
 /// endpoint rejects starts a ``failureBackoff`` instead: the Keychain is not read again until it ends.
+/// `statusline` reads no credential: ``ClaudeStatusLineSource`` reads the file `vigie statusline` keeps.
 /// A refused Keychain prompt throws `.credentialDenied` and the Keychain is not asked again for
 /// ``denialBackoff`` (or until consent is granted again, or the next launch). A read that fails otherwise, or
 /// returns an expired or unusable login, backs off for ``failureBackoff`` the same way, so a Claude Code that
@@ -33,14 +34,19 @@ public struct ClaudePlanUsageProvider: UsageProvider {
     let homeDirectory: URL
     /// Shared by every provider ``ClaudeAdapter/usageProvider`` returns.
     let credentials: ExternalCredentialCache
+    /// `plan_auth = statusline`: the capture files `vigie statusline` writes.
+    let statusLine: ClaudeStatusLineSource
 
     public init(
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         credentialCache: ExternalCredentialCache = ExternalCredentialCache(),
+        statusLineDirectory: URL = AppEnvironment.current.statusLineDirectory,
+        statusLineReader: any ConfigFileReader = FileSystemConfigFileReader(),
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.homeDirectory = homeDirectory
         self.credentials = credentialCache
+        self.statusLine = ClaudeStatusLineSource(directory: statusLineDirectory, reader: statusLineReader)
         self.now = now
     }
 
@@ -68,6 +74,10 @@ public struct ClaudePlanUsageProvider: UsageProvider {
     /// One Account: its `plan_auth` (`account.<id>.plan_auth` past the default), its pasted token
     /// (`plan_token.<id>`) or its Claude Code login.
     public func fetch(context: any AdapterContext, account: AgentAccount) async throws -> UsageSnapshot {
+        // `statusline` reads a local file: no Keychain, no token, no network, no consent.
+        if planAuth(context: context, account: account) == .statusLine {
+            return try statusLine.snapshot(account: account, now: now())
+        }
         let (token, held) = try await credential(context: context, account: account)
         do {
             let snapshot = try await ClaudePlanUsageClient(http: context.http).fetch(token: token, now: now())
@@ -77,6 +87,15 @@ public struct ClaudePlanUsageProvider: UsageProvider {
             if let held { await reject(held, context: context) }
             throw PlanUsageError.unauthorized
         }
+    }
+
+    public func usesLocalSource(context: any AdapterContext, account: AgentAccount) -> Bool {
+        planAuth(context: context, account: account) == .statusLine
+    }
+
+    func planAuth(context: any AdapterContext, account: AgentAccount) -> ClaudeAdapter.PlanAuth {
+        let raw = context.settings.value(account.settingKey(ClaudeAdapter.SettingKey.planAuth), as: String.self)
+        return ClaudeAdapter.PlanAuth(rawValue: raw ?? "") ?? .token
     }
 
     /// The endpoint rejected the held login. One the endpoint had accepted before may have been rotated by Claude
@@ -103,8 +122,10 @@ public struct ClaudePlanUsageProvider: UsageProvider {
     func credential(context: any AdapterContext, account: AgentAccount) async throws(PlanUsageError) -> (
         token: String, held: ExternalCredentialDescriptor?
     ) {
-        let raw = context.settings.value(account.settingKey(ClaudeAdapter.SettingKey.planAuth), as: String.self)
-        switch ClaudeAdapter.PlanAuth(rawValue: raw ?? "") ?? .token {
+        switch planAuth(context: context, account: account) {
+        case .statusLine:
+            // Never reaches here (``fetch(context:account:)`` reads the file); no credential exists for it.
+            throw .credentialMissing
         case .token:
             let token: String?
             do {

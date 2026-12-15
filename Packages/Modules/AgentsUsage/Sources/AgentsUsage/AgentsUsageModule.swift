@@ -73,6 +73,7 @@ public final class AgentsUsageModule: NotchModule {
     @ObservationIgnored var planMissingContextLogged: Set<AgentID> = []
     @ObservationIgnored var planTask: Task<Void, Never>?
     @ObservationIgnored var planJob: RegistrationToken?
+    @ObservationIgnored var planLocalJob: RegistrationToken?
     @ObservationIgnored var planObservers: [Task<Void, Never>] = []
     @ObservationIgnored var notifier: (any Notifier)?
     @ObservationIgnored var log: Logger?

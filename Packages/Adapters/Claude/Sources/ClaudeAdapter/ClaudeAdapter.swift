@@ -44,6 +44,8 @@ public struct ClaudeAdapter: AgentAdapter {
         case token
         /// Claude Code's stored login, read with the user's consent.
         case claudeCode = "claude_code"
+        /// The rate limits Claude Code gives its status line command (`vigie statusline`): no credential.
+        case statusLine = "statusline"
     }
 
     /// Where the hooks are installed.
@@ -59,6 +61,8 @@ public struct ClaudeAdapter: AgentAdapter {
     /// Claude Code's login, held in memory across `usageProvider` calls for the life of the adapter (one per
     /// process), so the Keychain is read once per launch (SPEC §7.2).
     private let credentialCache: ExternalCredentialCache
+    /// Where `vigie statusline` keeps its capture files (`plan_auth = statusline`).
+    private let statusLineDirectory: URL
     /// Checks that `CLAUDE_PROJECT_DIR` names an existing directory (a test seam).
     let projectFileSystem: any ProjectFileSystem
 
@@ -67,8 +71,10 @@ public struct ClaudeAdapter: AgentAdapter {
         fileReader: any ConfigFileReader = FileSystemConfigFileReader(),
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         credentialCache: ExternalCredentialCache = ExternalCredentialCache(),
+        statusLineDirectory: URL = AppEnvironment.current.statusLineDirectory,
         projectFileSystem: any ProjectFileSystem = DiskProjectFileSystem()
     ) {
+        self.statusLineDirectory = statusLineDirectory
         self.projectFileSystem = projectFileSystem
         self.runner = runner
         self.fileReader = fileReader
@@ -86,7 +92,9 @@ public struct ClaudeAdapter: AgentAdapter {
     /// Plan windows from the unofficial endpoint (Story 7.3); called only while `usage_providers` has `plan`
     /// (per Account, Story 7.10).
     public var usageProvider: (any UsageProvider)? {
-        ClaudePlanUsageProvider(homeDirectory: homeDirectory, credentialCache: credentialCache)
+        ClaudePlanUsageProvider(
+            homeDirectory: homeDirectory, credentialCache: credentialCache, statusLineDirectory: statusLineDirectory,
+            statusLineReader: fileReader)
     }
 
     /// `~/.claude/projects/**/*.jsonl` (Story 7.1, AD-23).

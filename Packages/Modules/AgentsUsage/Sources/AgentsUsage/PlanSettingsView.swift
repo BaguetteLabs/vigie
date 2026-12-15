@@ -83,7 +83,11 @@ struct PlanProviderBlock: View {
                         Text(UsageText.resource("agentsUsage.plan.settings.auth"))
                     }
                 }
-                if auth == PlanSettings.tokenAuth || credential == nil {
+                if auth == PlanSettings.statusLineAuth {
+                    Text(UsageText.resource("agentsUsage.plan.settings.statusLine.note"))
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if auth == PlanSettings.tokenAuth || credential == nil {
                     tokenRow
                 } else if let credential {
                     consentRows(credential)
@@ -176,6 +180,9 @@ enum PlanSettingsText {
 
     static func authOption(_ option: String, credential: ExternalCredentialDescriptor?) -> String {
         if option == PlanSettings.tokenAuth { return UsageText.string("agentsUsage.plan.settings.auth.token") }
+        if option == PlanSettings.statusLineAuth {
+            return UsageText.string("agentsUsage.plan.settings.auth.statusLine")
+        }
         return UsageText.format("agentsUsage.plan.settings.auth.external", credential?.displayName ?? option)
     }
 
@@ -204,6 +211,7 @@ enum PlanSettingsText {
         case .credentialMissing: UsageText.string("agentsUsage.plan.error.missing")
         case .consentRequired: UsageText.string("agentsUsage.plan.error.consent")
         case .credentialDenied: UsageText.string("agentsUsage.plan.error.denied")
+        case .noData: UsageText.string("agentsUsage.plan.error.noData")
         }
     }
 }

@@ -445,7 +445,8 @@ extension AgentEvent {
         #expect(adapter.settings[1].kind == .enumeration(options: ["user", "project"], default: "user"))
         #expect(adapter.settings[2].kind == .list(of: .string, default: ["local"]))
         #expect(adapter.settings[2].scope == .synced)
-        #expect(adapter.settings[3].kind == .enumeration(options: ["token", "claude_code"], default: "token"))
+        #expect(
+            adapter.settings[3].kind == .enumeration(options: ["token", "claude_code", "statusline"], default: "token"))
         #expect(adapter.settings[3].scope == .local)
         #expect(adapter.settings[4].kind == .secret)
         #expect(adapter.launchCommand(files: [], cwd: nil) == LaunchCommand(executable: "claude", arguments: []))

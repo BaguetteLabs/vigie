@@ -145,6 +145,42 @@
         }
       }
     },
+    "agentsUsage.plan.error.noData" : {
+      "comment" : "Plan status when a local source has no value yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the first value from the agent."
+          }
+        }
+      }
+    },
+    "agentsUsage.plan.settings.auth.statusLine" : {
+      "comment" : "Plan sign-in choice: read the limits the agent gives its status line; needs no login.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status line (no login)"
+          }
+        }
+      }
+    },
+    "agentsUsage.plan.settings.statusLine.note" : {
+      "comment" : "Note under the status line source of plan usage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie reads the limits Claude Code gives its status line. No login, token or network is used. Install the status line bridge in Settings › Agents. Values appear after a session's first answer and only while Claude Code runs."
+          }
+        }
+      }
+    },
     "agentsUsage.prices.bundled" : {
       "comment" : "Usage tab footer of today's cost: the date of the price table in use, bundled with the app. %@ is a date like 2026-11-08.",
       "extractionState" : "manual",

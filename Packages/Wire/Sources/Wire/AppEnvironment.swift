@@ -106,8 +106,13 @@ public struct AppEnvironment: Sendable {
     /// The capture file of one Account: `<statusLineDirectory>/<account>.json`. nil when `account` is not a valid
     /// Account id (a slug: no path separators), so a crafted argument never leaves the folder.
     public func statusLineFileURL(account: String) -> URL? {
+        Self.statusLineFileURL(in: statusLineDirectory, account: account)
+    }
+
+    /// ``statusLineFileURL(account:)`` for an explicit folder (the reader in the Claude adapter is given one).
+    public static func statusLineFileURL(in directory: URL, account: String) -> URL? {
         guard StatusLineCapture.isValidAccountID(account) else { return nil }
-        return statusLineDirectory.appendingPathComponent(account + ".json")
+        return directory.appendingPathComponent(account + ".json")
     }
 
     /// `<folder>/themes/`.
