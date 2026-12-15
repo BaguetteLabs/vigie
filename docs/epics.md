@@ -40,7 +40,7 @@ This document provides the complete epic and story breakdown for Vigie, decompos
 
 **Reconciled with the PRD (2026-11-06).** The real PRD now exists: `prds/prd-vigie-2026-11-06/prd.md` (final, FR-1..FR-64), with `addendum.md` and `.memlog.md` (the memlog is authoritative on decisions). This file keeps its own numbering (FR1–FR111, NFR1–NFR29, UX-DR1–107; NFR29 and UX-DR80–107 added 2026-11-07) and adds a **PRD traceability** table that maps every PRD FR to these FRs and stories. PRD FRs are always written with a hyphen and a "PRD" prefix (`PRD FR-23`) to avoid confusion with this file's `FR23`. Changes made in the reconciliation are marked *Added 2026-11-06*, **[Changed by PRD]** or **[SUPERSEDED]**; nothing was renumbered. The architecture spine was amended the same day (AD-6 carve-out for `vigie run`, AD-16/AD-18 script install and signing, AD-23 multi-Account, AD-13 new alert kinds, AD-20 Screen Recording and public release hosting) and gained AD-24 Privacy mode, AD-25 Away service and AD-26 activity log.
 
-**Totals:** 21 epics, 138 stories (137 active, 1 superseded: 17.3; recounted again on 2026-12-04 from the story headings, the earlier 130 was stale: 135 headings before 14.4 and 14.5; 1.7 and 19.3 added by the rulings, 2026-11-06; 14.4 and 14.5 added 2026-12-04 (Epic 14 split for `agy` and Gemini CLI); 4.15 added 2026-12-04; 9.10 added by the 2026-11-07 UX review; 3.9 and 12.11 split out in the 2026-11-07 AC update). Coverage: PRD FR-1..FR-64 64/64; FR1–FR111 110 active / 111 (FR109 superseded); NFR1–NFR29 28 active / 29 (NFR21 superseded; NFR29 added 2026-11-07, AC in Story 19.2); UX-DR1–UX-DR107 (UX-DR80–107 added 2026-11-07; UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded); every active UX-DR maps to at least one story AC (AC update step done 2026-11-07).
+**Totals:** 21 epics, 139 stories (138 active, 1 superseded: 17.3; 16.4 added 2026-12-15 (safe sync adoption); recounted again on 2026-12-04 from the story headings, the earlier 130 was stale: 135 headings before 14.4 and 14.5; 1.7 and 19.3 added by the rulings, 2026-11-06; 14.4 and 14.5 added 2026-12-04 (Epic 14 split for `agy` and Gemini CLI); 4.15 added 2026-12-04; 9.10 added by the 2026-11-07 UX review; 3.9 and 12.11 split out in the 2026-11-07 AC update). Coverage: PRD FR-1..FR-64 64/64; FR1–FR111 110 active / 111 (FR109 superseded); NFR1–NFR29 28 active / 29 (NFR21 superseded; NFR29 added 2026-11-07, AC in Story 19.2); UX-DR1–UX-DR107 (UX-DR80–107 added 2026-11-07; UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded); every active UX-DR maps to at least one story AC (AC update step done 2026-11-07).
 
 It was produced **unattended**: every point where the workflow would normally stop for a decision was decided by the facilitator and logged in **Assumptions to rule on** at the end of this file (A1, A2, …). Stories cite the assumptions they depend on. Items the PRD or its memlog have since decided are marked **[RESOLVED]** or **[SUPERSEDED]** there; A79 and later were added by the PRD reconciliation.
 
@@ -437,7 +437,7 @@ Added 2026-11-06. Maps each requirement of the final PRD to this file's FRs/NFRs
 | FR-54 Encrypted notes | v0.4 | FR76, FR103, NFR20 | 15.1, 15.2 | |
 | FR-55 Privacy mode | v0.2 | New, UX-DR98 | **21.1, 21.2, 21.3**, 7.10, 12.5, 12.9, 12.11, 13.3, 13.4, 15.3, 15.4, 15.5, 20.2 | New epic 21; Privacy ACs in 7.10, 13.4, 20.2 (2026-11-07); 12.5, 12.9, 12.11, 13.3, 15.3–15.5 added in the AC update (2026-11-07) |
 | FR-56 Config as code | v0.1 | FR99, NFR17 | 2.3, 2.13 | |
-| FR-57 iCloud sync | v0.4 | FR100, FR102, NFR6 | 16.2, 16.3, 7.10 | Account credentials never sync (7.10) |
+| FR-57 iCloud sync | v0.4 | FR100, FR102, NFR6 | 16.2, 16.3, 16.4, 7.10 | Account credentials never sync (7.10) |
 | FR-58 Settings and onboarding | v0.1 basic / v0.4 full | FR93, FR94 | 2.14, 17.1, 17.2 | A13 resolved |
 | FR-59 Single instance and login | v0.1 / v0.4 | FR94, AD-21 | 2.1, 17.1 | |
 | FR-60 Other notch apps | v0.4 | FR110 | 17.5 | Already covered; A29 resolved |
@@ -553,9 +553,9 @@ FR96: Epic 18 (18.2) — Every status color, pace on/ahead and quota-warning col
 FR97: Epic 18 (18.3, 18.4) — Presence levels full (default) and calm; macOS Reduce motion forces calm;…
 FR98: Epic 10, 13, 20 (10.1, 10.2, 13.4, 20.2, 20.4) — Sounds are optional: seven events (blocked, failed, done, quota warning, timer end, break reminder, calendar reminder)…
 FR99: Epic 2, 3, 4 (2.3, 3.4, 4.3) — config.toml in the config folder holds shared settings; the settings window…
-FR100: Epic 2, 12, 16 (2.3, 12.3, 16.1, 16.3) — Machine-specific settings (displays, virtual notch, terminal, config folder…
+FR100: Epic 2, 12, 16 (2.3, 12.3, 16.1, 16.3, 16.4) — Machine-specific settings (displays, virtual notch, terminal, config folder…
 FR101: Epic 16 (16.1) — The config folder location is user-choosable (default ~/.config/vigie/) so it…
-FR102: Epic 16 (16.2) — Turning [sync] icloud on moves the config and notes folders into iCloud…
+FR102: Epic 16 (16.2, 16.4) — Turning [sync] icloud on moves the config and notes folders into iCloud…
 FR103: Epic 15 (15.1) — The notes key is created only when the user sets up notes; on another Mac,…
 FR104: Epic 1 (1.3) — ci.yml on pull requests and pushes to master: build, unit tests, adapter…
 FR105: Epic 6, 19 (6.2, 19.1; both changed) — release.yml on a vX.Y.Z tag on master: verify ancestry and version, sign…
@@ -575,7 +575,7 @@ NFR2: Epic 2, 3 (2.1, 2.5, 2.9, 3.2) — Never steal focus: panels are non-activ
 NFR3: Epic 1, 4 (1.4, 4.2) — The hook CLI never slows or blocks an agent: synchronous, 150 ms total budget,…
 NFR4: Epic 2 (2.2, 2.12) — Disabled modules cost nothing: no permission prompts, no timers, no background…
 NFR5: Epic 4 (4.1) — The event socket is accessible only to the current user (0600).
-NFR6: Epic 7, 12, 15, 16, 17 (7.2, 12.4, 15.1, 16.2, 16.3, 17.4) — Secrets live only in the Keychain; never in config files, app data, logs,…
+NFR6: Epic 7, 12, 15, 16, 17 (7.2, 12.4, 15.1, 16.2, 16.3, 16.4, 17.4) — Secrets live only in the Keychain; never in config files, app data, logs,…
 NFR7: Epic 6, 7, 9, 12, 17, 19 (6.3, 7.3, 9.9, 12.9, 12.10, 17.4, 19.2) — No telemetry and no automatic crash reporting; network calls only for Sparkle,…
 NFR8: Epic 1, 19 (1.1, 19.2) — English first; every user-facing string goes through String Catalogs from the…
 NFR9: Epic 2, 4, 19 (2.11, 2.15, 4.9, 19.2) — Accessibility floor (v1): every control and glyph has an accessibility label…
@@ -4479,6 +4479,50 @@ So that sync never runs code or leaks secrets.
 **When** Mac B has confirmed it
 **Then** Mac B keeps running it
 
+### Story 16.4: Safe sync adoption
+
+As a user with two Macs whose settings differ,
+I want Vigie to back up my settings and let me choose before sync replaces them,
+So that turning sync on never silently discards the settings of one Mac. Added 2026-12-15 (user question: turning sync on with a config already in iCloud adopted it and left this Mac's `config.toml` unused, with no backup, no diff and no choice). Part A is built first; part B is scheduled next.
+
+**Requirements:** FR102, FR100, NFR6, AD-8 (ConfigStore is the only writer), AD-12, AD-17 (paths from `AppEnvironment`)
+
+**Acceptance Criteria:**
+
+**Part A (scheduled now)**
+
+**Given** any sync change that moves, adopts or replaces this Mac's config files (turning sync on to move or adopt, turning it off to move or adopt)
+**When** the user confirms
+**Then** before anything changes, Vigie copies `config.toml`, and `themes/` and `modules/` when present, of the config folder in effect to a dated folder `pre-sync-YYYYMMDD-HHMMSS` under `<Application Support>/config-backups/` (`AppEnvironment.configBackupsFolderURL`), keeps the 5 newest, never puts a backup in a synced or git folder, and shows the backup location in the confirmation and result text
+**And** if the backup fails, nothing changes and an error is shown
+
+**Given** sync is turned on, both this Mac and iCloud hold a `config.toml`, and their parsed key/value maps differ (comments, order and whitespace ignored; machine-specific `.local` keys never count)
+**When** the user turns sync on
+**Then** a choice is required with three actions: "Use iCloud settings" (adopt; this Mac's files are kept in the backup), "Upload this Mac's settings" (the iCloud `config.toml` is first backed up into the same backup folder, then replaced by this Mac's file, written through ConfigStore) and "Review differences"
+
+**Given** "Review differences"
+**When** the list shows
+**Then** each differing key shows its path, this Mac's value and iCloud's value (long values truncated; values of secret or sensitive keys are never shown), with a per-key choice "This Mac / iCloud" defaulting to iCloud
+**And** applying writes the merged result into the iCloud `config.toml` through ConfigStore (unaffected keys and comments preserved), then adopts it, with the iCloud copy backed up first
+
+**Given** the two configs are identical, or one side is empty or default
+**When** the user turns sync on
+**Then** no choice is shown and the behavior is as in 16.2 (a backup is still made)
+
+**Given** the iCloud config folder has no `config.toml`
+**When** sync is turned on
+**Then** this Mac's files move as in 16.2; a conflicting `themes` or `modules` folder is still refused
+
+**Part B (scheduled next, not built by part A)**
+
+**Given** a fresh install on a Mac (onboarding not completed), iCloud Drive available and an iCloud config for this build flavor (Vigie or Vigie Dev)
+**When** onboarding runs
+**Then** one extra row "Use the settings from iCloud" (default off, explicit action) runs the same turn-on plan, with the backup, and onboarding continues; with iCloud Drive off or no iCloud config nothing is shown
+
+**Given** sync is turned off and the local default folder already holds a `config.toml` that differs from the synced one (part B)
+**When** the user confirms
+**Then** the same backup and choice rules apply before the turn-off adopts or replaces anything
+
 ## Epic 17: Onboarding and settings polish
 
 New users are guided through setup on first launch; everyone gets a complete Settings window, diagnostics and a warning when another notch app runs. (The donation option, Story 17.3, is superseded 2026-11-06 by PRD §9 Q1 and not reinstated by the 2026-11-25 GNU GPLv3 license change.)
@@ -5115,7 +5159,7 @@ So that I never have to remember it.
 - **NFR coverage:** ~~27 / 27 active (NFR21 superseded)~~ ~~28 / 28 active, NFR21 superseded (updated 2026-11-07: NFR29 → 19.2)~~ 29 / 29 active (updated 2026-11-25: NFR21 reinstated → 1.1, 19.2). **UX-DR coverage:** ~~79 / 79 (UX-DR74 Support pane superseded)~~ 106 / 106 active UX-DRs map to at least one story AC (UX-DR20 superseded by UX-DR83; UX-DR74 Support pane superseded; updated 2026-11-07). No uncovered requirement.
 - **Update run 2026-11-07 (step 1, requirements inventory):** NFR29 and UX-DR80–UX-DR107 added, UX-DR20 superseded by UX-DR83; inventory now NFR1–NFR29 (28 active) and UX-DR1–UX-DR107. The coverage counts above were recomputed in step 3.
 - **Update run 2026-11-07 (step 3, story ACs):** acceptance criteria updated so every PRD FR, NFR29, AD requirement and UX-DR1–UX-DR107 is tested by at least one story AC (changed ACs struck through and marked *Amended 2026-11-07*, new ACs marked *(added 2026-11-07)*); Stories 3.9 (peek concurrency, from 3.2) and 12.11 (script page, from 12.5) split out for size; Epic 20 build order noted (old numbers 20.1 → 20.2 → 20.5 → 20.6 → 20.3 → 20.4; renumbered in step 4 so the numbers follow it); A41 and A42 superseded; AD-13 amended (Pomodoro work-phase end = `time.break_reminder`).
-- **Totals:** 21 epics; 138 stories (recounted again on 2026-12-04 from the story headings; the earlier figure of 130 was stale, 135 headings before 14.4 and 14.5), of which 137 active and 1 superseded (17.3); 9.10, 3.9 and 12.11 added 2026-11-07; 14.4 and 14.5 added 2026-12-04; 4.15 added 2026-12-04.
+- **Totals:** 21 epics; 139 stories (recounted from the story headings on 2026-12-15 after 16.4 was added; on 2026-12-04 it was 138, the earlier figure of 130 was stale, 135 headings before 14.4 and 14.5), of which 138 active and 1 superseded (17.3); 9.10, 3.9 and 12.11 added 2026-11-07; 14.4 and 14.5 added 2026-12-04; 4.15 added 2026-12-04.
 - **Architecture amendments (done 2026-11-06):** stories 3.8, 7.10, 8.4, 9.8, 9.9, 12.8–12.10, 20.x, 21.x and changed 6.2/6.3 cite the amended AD-6, AD-13, AD-16, AD-18, AD-20, AD-23 and the new AD-24 (Privacy mode), AD-25 (Away service), AD-26 (activity log).
 - **Starter:** no starter template; Epic 1 Story 1 is the SwiftPM-first scaffold from the Structural Seed (AD-2). Module, adapter and terminal packages are created by the first story that needs them (no big upfront package creation).
 - **Data creation:** stores are created when first needed — `sessions.json` (4.5), shelf index (9.2), usage GRDB database (7.1), notes files (15.2), `local.toml` (2.3).
