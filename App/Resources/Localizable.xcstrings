@@ -10,6 +10,12 @@
             "state": "translated",
             "value": "Keeps Vigie's peeks and sounds quiet while this Focus is on. The notch still updates."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde les aperçus et les sons de Vigie silencieux tant que cette Concentration est active. L'encoche continue de se mettre à jour."
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Off"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state": "translated",
             "value": "On"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Silence Vigie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendre Vigie silencieux"
           }
         }
       }

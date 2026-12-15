@@ -8,8 +8,6 @@ import Testing
     /// Repo-relative paths of catalogs that still lack French. A catalog in this list that is complete fails
     /// too, so the entry gets removed.
     static let pending: Set<String> = [
-        "App/Resources/InfoPlist.xcstrings",
-        "App/Resources/Localizable.xcstrings",
         "Packages/Modules/AgentsSessions/Sources/AgentsSessions/Resources/Localizable.xcstrings",
         "Packages/Modules/AgentsUsage/Sources/AgentsUsage/Resources/Localizable.xcstrings",
         "Packages/Modules/Calendar/Sources/Calendar/Resources/Localizable.xcstrings",

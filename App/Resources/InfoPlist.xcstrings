@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Vigie asks your terminal app to bring an agent session to the front."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie demande à votre application de terminal de mettre une session d'agent au premier plan."
+          }
         }
       }
     },
@@ -22,6 +28,12 @@
             "state" : "translated",
             "value" : "Vigie shows your calendar events and reminds you of them at their alarm times."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie affiche vos événements de calendrier et vous les rappelle à l'heure de leurs alarmes."
+          }
         }
       }
     },
@@ -33,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copyright © 2026 Baguette Labs. Licensed under the GNU GPLv3."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright © 2026 Baguette Labs. Sous licence GNU GPLv3."
           }
         }
       }
