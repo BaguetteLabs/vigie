@@ -30,7 +30,6 @@ import Testing
         "Packages/VigieCore/Sources/VigieCore/Resources/Config.xcstrings",
         "Packages/VigieCore/Sources/VigieCore/Resources/Localizable.xcstrings",
         "Packages/VigieUI/Sources/VigieUI/Resources/Localizable.xcstrings",
-        "Packages/Wire/Sources/Wire/Resources/Localizable.xcstrings",
     ]
 
     static func repoRoot(from file: String = #filePath) -> URL? {

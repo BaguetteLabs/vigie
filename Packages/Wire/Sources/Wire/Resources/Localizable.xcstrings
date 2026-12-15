@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Vigie wire protocol"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protocole filaire de Vigie"
+          }
         }
       }
     }
