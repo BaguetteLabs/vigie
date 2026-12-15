@@ -74,6 +74,30 @@ actor ConfigWriter {
         return ConfigWriteResult(data: data, document: after, wrote: true)
     }
 
+    /// Replaces the whole file at `url` with `data` (a valid TOML document), atomically, keeping the file's
+    /// permissions. Used by sync to upload this Mac's settings or to restore a file (Story 16.4).
+    func replace(contentsOf data: Data, at url: URL) throws(ConfigError) {
+        let name = url.lastPathComponent
+        guard let text = String(validating: data, as: UTF8.self),
+            (try? ConfigDocument.parse(Self.droppingBOM(text))) != nil
+        else { throw .fileHasErrors(file: name) }
+        try Self.atomicWrite(data, to: url.resolvingSymlinksInPath(), name: name)
+    }
+
+    /// Applies several key writes to the file at `url`, one verified atomic write each. If one fails, the file is
+    /// put back as it was before the first, so a merge is all or nothing.
+    func apply(_ changes: [(path: ConfigKeyPath, value: TOMLScalar?)], to url: URL) throws(ConfigError) {
+        let target = url.resolvingSymlinksInPath()
+        guard case .data(let original) = CoordinatedFileReader.readNow(target, status: SystemUbiquitousItemStatus())
+        else { throw .fileUnavailable(file: url.lastPathComponent, reason: "cannot be read") }
+        do throws(ConfigError) {
+            for change in changes { _ = try write(change.path, value: change.value, to: url) }
+        } catch {
+            try? Self.atomicWrite(original, to: target, name: url.lastPathComponent)
+            throw error
+        }
+    }
+
     static func droppingBOM(_ text: String) -> String {
         text.unicodeScalars.first == "\u{FEFF}" ? String(text.unicodeScalars.dropFirst()) : text
     }

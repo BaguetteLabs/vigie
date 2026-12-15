@@ -191,7 +191,7 @@ let notesFolderManifest = ModuleManifest(
         defer { h.store.stop() }
         let slots = StreamCounter(h.store.observe("closed.slots"))
 
-        let plan = try await h.sync.turnOn()
+        let plan = try await h.sync.turnOn(resolution: .useICloud)
 
         #expect(plan.adoptsConfig && plan.adoptsNotes)
         #expect(h.store.value("closed.slots", as: Int.self) == 4)
@@ -266,7 +266,7 @@ let notesFolderManifest = ModuleManifest(
         let h = try await harness()
         defer { h.store.stop() }
         h.sync.now = { Date(timeIntervalSince1970: 1_800_000_000) }
-        let plan = try h.sync.planTurnOn()
+        let plan = try await h.sync.planTurnOn()
         #expect(plan.backsUpConfig)
         #expect(plan.backupsFolder == h.environment.configBackupsFolderURL)
 
@@ -291,7 +291,7 @@ let notesFolderManifest = ModuleManifest(
         }
         defer { h.store.stop() }
 
-        let plan = try await h.sync.turnOn()
+        let plan = try await h.sync.turnOn(resolution: .useICloud)
 
         #expect(plan.adoptsConfig)
         let folder = try #require(h.sync.lastBackupFolder)
@@ -341,7 +341,7 @@ let notesFolderManifest = ModuleManifest(
         #expect(try backups(h).isEmpty)
         #expect(h.sync.lastBackupFolder == nil)
         let model = SyncPaneModel(controller: h.sync)
-        model.request(true)
+        await model.request(true)
         await model.confirm()
         #expect(model.error?.contains("nothing changed") == true)
     }
@@ -388,12 +388,186 @@ let notesFolderManifest = ModuleManifest(
         let h = try await harness()
         defer { h.store.stop() }
         let model = SyncPaneModel(controller: h.sync)
-        model.request(true)
+        await model.request(true)
         let folder = h.environment.abbreviatingHome(h.environment.configBackupsFolderURL)
         #expect(model.confirmationText?.contains(folder) == true)
         await model.confirm()
         let backup = try #require(h.sync.lastBackupFolder)
         #expect(model.result == "Settings backed up to " + h.environment.abbreviatingHome(backup) + ".")
+    }
+
+    // MARK: - Choice between this Mac's and iCloud's settings (Story 16.4)
+
+    private static let thisMacConfig = "[closed]\nslots = 2\nmax_side_width = 100\n[general]\nopen_on_hover = true\n"
+    private static let iCloudConfig =
+        "# keep me\n[closed]\nslots = 4\nmax_side_width = 100\n[appearance]\ntheme = \"twin-metal-tactical\"\n"
+
+    /// A Mac with its own settings and an iCloud folder that already holds another Mac's.
+    private func twoMacHarness(
+        local: String = SyncTests.thisMacConfig, iCloud: String = SyncTests.iCloudConfig
+    ) async throws -> Harness {
+        try await harness(config: local) { environment in
+            try self.write(iCloud, to: environment.iCloudConfigFolderURL.appendingPathComponent("config.toml"))
+        }
+    }
+
+    private func iCloudText(_ h: Harness) throws -> String {
+        try read(h.iCloudConfig.appendingPathComponent("config.toml"))
+    }
+
+    @Test func identicalConfigsNeedNoChoice() async throws {
+        // Same settings, different comments, spacing and order.
+        let h = try await twoMacHarness(
+            local: "[closed]\nslots = 4\n[general]\nopen_on_hover = true\n",
+            iCloud: "# other Mac\n[general]\nopen_on_hover   = true # x\n\n[closed]\nslots=4\n")
+        defer { h.store.stop() }
+
+        let plan = try await h.sync.planTurnOn()
+        #expect(plan.adoptsConfig && !plan.needsChoice && plan.difference == nil)
+
+        try await h.sync.apply(plan)
+        #expect(h.sync.isOn)
+        #expect(h.store.value("closed.slots", as: Int.self) == 4)
+    }
+
+    @Test func aDefaultOrEmptySideNeedsNoChoice() async throws {
+        let fresh = try await twoMacHarness(local: ConfigStore.defaultConfigText ?? "")
+        defer { fresh.store.stop() }
+        #expect(try await fresh.sync.planTurnOn().needsChoice == false)
+
+        let empty = try await twoMacHarness(iCloud: "# nothing here yet\n")
+        defer { empty.store.stop() }
+        #expect(try await empty.sync.planTurnOn().needsChoice == false)
+    }
+
+    @Test func differingConfigsNeedAChoiceAndChangeNothingWithoutOne() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+
+        let plan = try await h.sync.planTurnOn()
+
+        #expect(plan.needsChoice)
+        let paths = try #require(plan.difference).entries.map(\.path.description)
+        #expect(paths == ["appearance.theme", "closed.slots", "general.open_on_hover"])
+        let slots = try #require(plan.difference?.entries.first { $0.path == "closed.slots" })
+        #expect(slots.thisMacText == "2" && slots.iCloudText == "4")
+        await #expect(throws: SyncError.choiceRequired) { try await h.sync.apply(plan) }
+        await #expect(throws: SyncError.choiceRequired) { try await h.sync.turnOn() }
+        #expect(h.store.isUsingDefaultFolder && !h.sync.isOn)
+        #expect(try backups(h).isEmpty)
+    }
+
+    @Test func useICloudAdoptsAndKeepsThisMacsFilesInTheBackup() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+
+        try await h.sync.turnOn(resolution: .useICloud)
+
+        #expect(h.store.value("closed.slots", as: Int.self) == 4)
+        #expect(try iCloudText(h) == SyncTests.iCloudConfig)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.thisMacConfig)
+        #expect(!fm.fileExists(atPath: folder.appendingPathComponent("icloud").path))
+    }
+
+    @Test func uploadReplacesICloudAndBacksUpTheOldCopy() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+
+        try await h.sync.turnOn(resolution: .uploadThisMac)
+
+        #expect(try iCloudText(h) == SyncTests.thisMacConfig)
+        #expect(h.store.value("closed.slots", as: Int.self) == 2)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.thisMacConfig)
+        #expect(try read(folder.appendingPathComponent("icloud/config.toml")) == SyncTests.iCloudConfig)
+        #expect(h.sync.isOn)
+    }
+
+    @Test func mergeWritesTheChosenKeysAndKeepsTheRestOfICloudsFile() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+
+        try await h.sync.turnOn(
+            resolution: .merge([
+                "closed.slots": .thisMac, "general.open_on_hover": .thisMac, "appearance.theme": .iCloud,
+            ]))
+
+        let merged = try ConfigDocument.parse(iCloudText(h))
+        #expect(merged.value(at: "closed.slots") == .int(2))
+        #expect(merged.value(at: "general.open_on_hover") == .bool(true))
+        #expect(merged.value(at: "appearance.theme") == .string("twin-metal-tactical"))
+        #expect(merged.value(at: "closed.max_side_width") == .int(100))
+        #expect(try iCloudText(h).hasPrefix("# keep me\n"))
+        #expect(h.store.value("closed.slots", as: Int.self) == 2)
+        #expect(h.store.value("appearance.theme", as: String.self) == "twin-metal-tactical")
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("icloud/config.toml")) == SyncTests.iCloudConfig)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.thisMacConfig)
+    }
+
+    @Test func aMergeThatCannotBeWrittenLeavesICloudAsItWas() async throws {
+        let h = try await twoMacHarness(iCloud: "closed = { slots = 4, peek = false }\n")
+        defer { h.store.stop() }
+
+        await #expect {
+            try await h.sync.turnOn(resolution: .merge(["closed.slots": .thisMac]))
+        } throws: { error in
+            guard case SyncError.mergeFailed = error else { return false }
+            return true
+        }
+
+        #expect(try iCloudText(h) == "closed = { slots = 4, peek = false }\n")
+        #expect(!h.sync.isOn)
+        #expect(h.store.isUsingDefaultFolder)
+        #expect(try read(h.localConfig.appendingPathComponent("config.toml")) == SyncTests.thisMacConfig)
+    }
+
+    @Test func aFailedMoveAfterAnUploadPutsICloudsFileBack() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+        let notesFolder = h.localNotes.path
+        h.store.relocationFileSystem = ConfigRelocationFileSystem(
+            copy: { from, to in
+                if from.path.hasPrefix(notesFolder) { throw CocoaError(.fileWriteNoPermission) }
+                try FileManager.default.copyItem(at: from, to: to)
+            },
+            remove: { try FileManager.default.removeItem(at: $0) })
+
+        await #expect {
+            try await h.sync.turnOn(resolution: .uploadThisMac)
+        } throws: { error in
+            guard case SyncError.notes = error else { return false }
+            return true
+        }
+
+        #expect(try iCloudText(h) == SyncTests.iCloudConfig)
+        #expect(!h.sync.isOn)
+    }
+
+    @Test func aPendingICloudConfigIsNotComparedUntilItDownloads() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+        let status = FakeUbiquitousStatus()
+        h.store.fileReader = CoordinatedFileReader(status: status)
+        status.set(h.iCloudConfig.appendingPathComponent("config.toml"), .notDownloaded)
+
+        await #expect(throws: SyncError.downloadsPending(1)) { try await h.sync.planTurnOn() }
+
+        #expect(!h.sync.isOn)
+        #expect(try backups(h).isEmpty)
+    }
+
+    @Test func aConflictingThemesFolderIsStillRefused() async throws {
+        let h = try await harness { environment in
+            try self.write("y", to: environment.iCloudConfigFolderURL.appendingPathComponent("themes/theirs.toml"))
+        }
+        defer { h.store.stop() }
+
+        await #expect(throws: SyncError.config(.conflict("themes"))) { try await h.sync.turnOn() }
+
+        #expect(try backups(h).isEmpty)
+        #expect(try read(h.localConfig.appendingPathComponent("themes/mine.toml")) == "x")
     }
 
     // MARK: - No secrets, no local settings
@@ -526,7 +700,7 @@ let notesFolderManifest = ModuleManifest(
         #expect(model.status == .off)
         #expect(model.statusText == SettingsText.string("settings.sync.status.off"))
 
-        model.request(true)
+        await model.request(true)
         #expect(model.pending?.turnsOn == true)
         #expect(model.confirmationText?.hasPrefix(SettingsText.string("settings.sync.confirm.on")) == true)
         #expect(model.confirmationText?.contains("iCloud Drive › Vigie") == true)
@@ -534,7 +708,7 @@ let notesFolderManifest = ModuleManifest(
         model.cancel()
         #expect(model.pending == nil)
 
-        model.request(true)
+        await model.request(true)
         await model.confirm()
         #expect(model.error == nil)
         #expect(h.sync.isOn)
@@ -544,7 +718,7 @@ let notesFolderManifest = ModuleManifest(
         model.revealInFinder()
         #expect(revealed.map(\.path) == [h.root.path])
 
-        model.request(false)
+        await model.request(false)
         #expect(model.confirmationText?.hasPrefix(SettingsText.string("settings.sync.confirm.off")) == true)
         #expect(model.confirmationText?.contains("back to this Mac") == true)
         await model.confirm()
@@ -559,7 +733,7 @@ let notesFolderManifest = ModuleManifest(
         }
         defer { h.store.stop() }
         let model = SyncPaneModel(controller: h.sync)
-        model.request(true)
+        await model.request(true)
         #expect(model.confirmationText?.contains(SettingsText.string("settings.sync.confirm.adopt")) == true)
         // iCloud Drive turned off meanwhile: the confirmation fails inline, nothing moves.
         try fm.removeItem(at: h.environment.iCloudDriveFolderURL)
@@ -579,7 +753,7 @@ let notesFolderManifest = ModuleManifest(
         defer { unavailable.store.stop() }
         for (name, h) in [("on", on), ("off", off), ("unavailable", unavailable)] {
             let model = SyncPaneModel(controller: h.sync)
-            if name == "off" { model.request(true) }
+            if name == "off" { await model.request(true) }
             let (window, view) = hostOffscreen(
                 Form { SyncSection(model: model) }.formStyle(.grouped), size: CGSize(width: 560, height: 300))
             defer { window.close() }

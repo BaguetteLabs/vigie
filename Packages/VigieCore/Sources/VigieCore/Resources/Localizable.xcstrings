@@ -397,6 +397,42 @@
         }
       }
     },
+    "settings.sync.error.choiceRequired": {
+      "comment": "Sync error when a change is applied without choosing between this Mac's and iCloud's settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac's settings and the ones in iCloud differ. Choose which to keep first."
+          }
+        }
+      }
+    },
+    "settings.sync.error.merge": {
+      "comment": "Sync error when iCloud's config.toml could not be replaced or merged. %@ is the reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie could not update the settings in iCloud, so nothing changed: %@"
+          }
+        }
+      }
+    },
+    "settings.sync.error.unreadable": {
+      "comment": "Sync error when iCloud's config.toml is not readable (still downloading, or invalid).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The settings file in iCloud cannot be read yet."
+          }
+        }
+      }
+    },
     "settings.userFolder.error.sameFolder": {
       "comment": "Folder move refused: it is the folder in use.",
       "extractionState": "manual",

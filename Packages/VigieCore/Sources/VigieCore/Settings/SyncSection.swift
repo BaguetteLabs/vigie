@@ -55,11 +55,11 @@ public final class SyncPaneModel {
     public var canToggle: Bool { !isWorking && (controller.isOn || isAvailable) }
 
     /// The toggle: asks for confirmation of the change (the toggle keeps showing the real state until then).
-    public func request(_ on: Bool) {
+    public func request(_ on: Bool) async {
         guard !isWorking, on != controller.isOn else { return }
         refresh()
         do throws(SyncError) {
-            pending = try on ? controller.planTurnOn() : controller.planTurnOff()
+            pending = try await on ? controller.planTurnOn() : controller.planTurnOff()
             error = nil
             result = nil
         } catch {
@@ -116,7 +116,7 @@ struct SyncSection: View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
                 Toggle(
-                    isOn: Binding(get: { model.controller.isOn }, set: { model.request($0) })
+                    isOn: Binding(get: { model.controller.isOn }, set: { value in Task { await model.request(value) } })
                 ) {
                     Text(CoreSettings.label("config.sync.icloud"))
                     Text(verbatim: model.statusText)
