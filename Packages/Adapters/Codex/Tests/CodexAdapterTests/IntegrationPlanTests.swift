@@ -131,6 +131,43 @@ import Testing
         #expect(try await Self.install(diff.newText, runBoth: true).isEmpty)
     }
 
+    /// A71: a `notify` owned by another app (the first element's file name is `SomeOtherClient`).
+    private static let foreign =
+        "model = \"x\"\nnotify = [\"/Applications/Some Other.app/Contents/MacOS/SomeOtherClient\", \"--event\", \"codex\"]\n"
+
+    @Test func aForeignNotifyIsReportedAndNoDiffIsPlanned() async throws {
+        do {
+            let plan = try await Self.install(Self.foreign)
+            Issue.record("expected a conflict, got a plan of \(plan.count) diff(s)")
+        } catch let error as CodexAdapterError {
+            guard case .notifyConflict(let program, let manualLine) = error else {
+                Issue.record("wrong error \(error)")
+                return
+            }
+            #expect(program == "SomeOtherClient")
+            #expect(manualLine.contains("\"--chain\", \"/Applications/Some Other.app/Contents/MacOS/SomeOtherClient\""))
+            let text = try #require(error.errorDescription)
+            #expect(text.contains("SomeOtherClient") && text.contains("changed nothing"))
+            #expect(text.contains("Run both") && text.contains(Self.wrapperPrefixLine))
+        }
+    }
+
+    @Test func leavingAForeignNotifyAloneWritesNothingAtAnyStage() async throws {
+        // Install refuses, Disconnect has nothing to remove: the foreign argv stays as it is.
+        await #expect(throws: CodexAdapterError.self) { _ = try await Self.install(Self.foreign) }
+        #expect(try await Self.remove(Self.foreign).isEmpty)
+    }
+
+    @Test func chainingAForeignNotifyKeepsItsArgvAndRestoresItExactly() async throws {
+        let diff = try #require(try await Self.install(Self.foreign, runBoth: true).first)
+        #expect(diff.oldText == Self.foreign)
+        #expect(diff.newText.contains("\"hook\", \"codex\", \"--chain\", "))
+        let restored = try #require(try await Self.remove(diff.newText).first)
+        #expect(restored.newText == Self.foreign)
+    }
+
+    private static let wrapperPrefixLine = #"notify = ["/Users/romain/.local/bin/vigie", "hook", "codex", "--chain""#
+
     @Test func theOtherBuildsEntryIsForeignToo() async throws {
         let old = "notify = [\"/Users/romain/.local/bin/vigie-dev\", \"hook\", \"codex\"]\n"
         await #expect(throws: CodexAdapterError.self) { _ = try await Self.install(old) }
