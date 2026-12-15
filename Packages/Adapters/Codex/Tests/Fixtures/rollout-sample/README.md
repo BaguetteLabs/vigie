@@ -18,5 +18,14 @@ here. Do not replace these with real session files.
 | `truncated-last-line.jsonl` | the last line is cut and has no newline (Codex is still writing it) |
 | `malformed-line.jsonl` | lines that are not valid JSON between valid lines |
 | `empty.jsonl` | zero bytes |
+| `usage-5h-weekly.jsonl` | two `token_count` records with `rate_limits`: a 300-minute and a 10080-minute window (Story 8.3) |
+| `usage-weekly-only.jsonl` | `primary` is the 10080-minute window, `secondary` is null |
+| `usage-monthly.jsonl` | `primary` is a 43200-minute window, `secondary` is null |
+| `usage-no-rate-limits.jsonl` | a `token_count` with `info` and no `rate_limits` key |
+| `usage-rolled-over.jsonl` | a 300-minute window whose `resets_at` is before the test clock (dropped), plus a live weekly one |
+| `usage-malformed.jsonl` | a non-JSON line and a `token_count` with a string `used_percent` and a non-object window, around a good record |
+
+The `usage-*` files use the test clock `2026-12-01T10:30:00Z` (Unix `1796121000`): their `resets_at` values are set
+against it. Their percentages, plan name and token numbers are invented.
 
 The very long line is not stored: the tests build a line above the 1 MiB bound in memory.
