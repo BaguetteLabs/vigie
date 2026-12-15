@@ -57,4 +57,60 @@ import Testing
         let brokenWorktree = FakeProjectFileSystem(files: ["/w/.git": "not a gitdir line"])
         #expect(GitBranch.current(containing: Self.url("/w"), fileSystem: brokenWorktree) == nil)
     }
+
+    @Test func controlCharactersAreStrippedFromTheBranch() {
+        let fs = FakeProjectFileSystem(
+            directories: ["/r/.git"],
+            files: ["/r/.git/HEAD": "ref: refs/heads/fe\u{1B}[31mat\u{9B}-\u{7}x\u{202E}y\n"])
+        #expect(GitBranch.current(containing: Self.url("/r"), fileSystem: fs) == "fe[31mat-xy")
+    }
+
+    @Test func aLongBranchIsCutAtACharacterBoundary() {
+        let name = String(repeating: "é", count: 200)  // 400 bytes
+        let fs = FakeProjectFileSystem(directories: ["/r/.git"], files: ["/r/.git/HEAD": "ref: refs/heads/\(name)\n"])
+        let branch = GitBranch.current(containing: Self.url("/r"), fileSystem: fs)
+        #expect(branch == String(repeating: "é", count: 127))  // 254 bytes: the next é would pass 255
+        #expect((branch?.utf8.count ?? 0) <= 255)
+    }
+
+    @Test func aBranchOfOnlyControlCharactersGivesNil() {
+        let fs = FakeProjectFileSystem(directories: ["/r/.git"], files: ["/r/.git/HEAD": "ref: refs/heads/\u{1B}\u{7}\n"])
+        #expect(GitBranch.current(containing: Self.url("/r"), fileSystem: fs) == nil)
+    }
+}
+
+/// A FIFO named `HEAD` or `.git` must be refused without being opened for a blocking read.
+@Suite struct SpecialFileTests {
+    func makeRepo() throws -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "vigie-fifo-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        return root
+    }
+
+    @Test func aFIFOHeadGivesNilWithoutBlocking() throws {
+        let root = try makeRepo()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root.appendingPathComponent(".git"), withIntermediateDirectories: true)
+        #expect(mkfifo(root.appendingPathComponent(".git/HEAD").path, 0o644) == 0)
+        #expect(GitBranch.current(containing: root, fileSystem: DiskProjectFileSystem()) == nil)
+    }
+
+    @Test func aFIFOGitFileGivesNilAndTheRepositoryFallsBackToTheFolder() throws {
+        let root = try makeRepo()
+        defer { try? FileManager.default.removeItem(at: root) }
+        #expect(mkfifo(root.appendingPathComponent(".git").path, 0o644) == 0)
+        #expect(GitBranch.current(containing: root, fileSystem: DiskProjectFileSystem()) == nil)
+        #expect(
+            ProjectFolder.repositoryRoot(containing: root, fileSystem: DiskProjectFileSystem()).standardizedFileURL
+                == root.standardizedFileURL)
+    }
+
+    @Test func aRegularFileStillReads() throws {
+        let root = try makeRepo()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("HEAD")
+        try Data("ref: refs/heads/main\n".utf8).write(to: file)
+        #expect(DiskProjectFileSystem().readTextFile(file.path) == "ref: refs/heads/main\n")
+    }
 }

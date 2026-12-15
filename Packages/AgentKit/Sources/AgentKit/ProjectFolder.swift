@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Read-only file system access for finding a project folder. Injected, so tests use a fake and the app never
@@ -20,12 +21,19 @@ public struct DiskProjectFileSystem: ProjectFileSystem {
         return isDirectory.boolValue
     }
 
+    /// Reads only a regular file, and never blocks: the open is non-blocking and the type is checked on the open
+    /// descriptor, so a FIFO or device named `.git` or `HEAD` (or swapped in meanwhile) is refused unread.
     public func readTextFile(_ path: String) -> String? {
-        guard let handle = FileHandle(forReadingAtPath: path) else { return nil }
-        defer { try? handle.close() }
+        let descriptor = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+        guard descriptor >= 0 else { return nil }
+        defer { close(descriptor) }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else { return nil }
         // A worktree's `.git` file is one short line.
-        guard let data = try? handle.read(upToCount: 4096) else { return nil }
-        return String(data: data, encoding: .utf8)
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        let count = read(descriptor, &buffer, buffer.count)
+        guard count >= 0 else { return nil }
+        return String(bytes: buffer[..<count], encoding: .utf8)
     }
 }
 
@@ -35,6 +43,13 @@ public struct DiskProjectFileSystem: ProjectFileSystem {
 /// `session.start` Vigie saw (``pinnedFolder(projectDir:sessionStartCwd:)``), else, when Vigie first met the
 /// session mid-way, the repository containing the `cwd` (``repositoryRoot(containing:fileSystem:)``).
 public enum ProjectFolder {
+    /// The directory `CLAUDE_PROJECT_DIR`-style input names, or nil: it must be an absolute path to an existing
+    /// directory (through `fileSystem`, no disk access of its own). Anything else is ignored, so the `cwd` rule decides.
+    public static func existingProjectDirectory(_ path: String?, fileSystem: any ProjectFileSystem) -> URL? {
+        guard let path, path.hasPrefix("/"), fileSystem.isDirectory(path) == true else { return nil }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
     /// The folder to pin when an event arrives, no file access: `projectDir` when the event carries it, else the
     /// `cwd` of a `session.start`, else nil (the repository lookup then decides).
     public static func pinnedFolder(projectDir: URL?, sessionStartCwd: URL?) -> URL? {

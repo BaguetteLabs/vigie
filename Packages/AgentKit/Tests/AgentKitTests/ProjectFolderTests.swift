@@ -96,4 +96,12 @@ struct FakeProjectFileSystem: ProjectFileSystem {
         #expect(
             ProjectFolder.repositoryRoot(containing: Self.url("/r/app/src/../lib/."), fileSystem: fs).path == "/r/app")
     }
+
+    @Test func aProjectDirectoryMustBeAnAbsoluteExistingDirectory() {
+        let fs = FakeProjectFileSystem(directories: ["/repo"], files: ["/note.txt": "x"])
+        #expect(ProjectFolder.existingProjectDirectory("/repo", fileSystem: fs)?.path == "/repo")
+        for bad in [nil, "", "repo", "./repo", "/missing", "/note.txt"] {
+            #expect(ProjectFolder.existingProjectDirectory(bad, fileSystem: fs) == nil, "\(bad ?? "nil")")
+        }
+    }
 }

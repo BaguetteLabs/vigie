@@ -23,12 +23,30 @@ public enum GitBranch {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         let prefix = "ref: refs/heads/"
         if trimmed.hasPrefix(prefix) {
-            let name = String(trimmed.dropFirst(prefix.count))
+            let name = sanitized(String(trimmed.dropFirst(prefix.count)))
             return name.isEmpty ? nil : name
         }
         let isHash =
             (trimmed.count == 40 || trimmed.count == 64) && trimmed.allSatisfy { $0.isHexDigit && !$0.isUppercase }
         return isHash ? String(trimmed.prefix(7)) : nil
+    }
+
+    /// The longest branch name kept, in UTF-8 bytes.
+    static let maxNameBytes = 255
+
+    /// `name` without control, format and line-separator characters (C0, C1, DEL, ESC, bidi marks), cut to
+    /// ``maxNameBytes`` at a character boundary, so a hostile `HEAD` cannot reach the UI as markup or a flood.
+    static func sanitized(_ name: String) -> String {
+        let blocked: Set<Unicode.GeneralCategory> = [.control, .format, .lineSeparator, .paragraphSeparator]
+        var result = String.UnicodeScalarView()
+        var bytes = 0
+        for scalar in name.unicodeScalars where !blocked.contains(scalar.properties.generalCategory) {
+            let size = String(scalar).utf8.count
+            if bytes + size > maxNameBytes { break }
+            result.append(scalar)
+            bytes += size
+        }
+        return String(result)
     }
 
     private static func headFile(containing cwd: URL, fileSystem: any ProjectFileSystem) -> String? {
