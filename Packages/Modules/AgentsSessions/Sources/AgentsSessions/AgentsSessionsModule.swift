@@ -184,6 +184,10 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     @ObservationIgnored var supportTask: Task<Void, Never>?
     /// The background re-checks of adapters whose version was `unknown`, by adapter (`AdapterSupportGate.swift`).
     @ObservationIgnored var versionRetryTasks: [AgentID: Task<Void, Never>] = [:]
+    /// Which task owns each ``versionRetryTasks`` entry, so an old task never clears a newer one's.
+    @ObservationIgnored var versionRetryGenerations: [AgentID: UUID] = [:]
+    /// True from `stop()` until the next `start`: a version check that is still running schedules nothing.
+    @ObservationIgnored var supportGateStopped = false
     /// Delays between those re-checks, and how the module waits them out (a test seam).
     @ObservationIgnored let versionRetryDelays: [Duration]
     @ObservationIgnored let retrySleep: @Sendable (Duration) async throws -> Void
@@ -231,6 +235,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     }
 
     public func start(context: any ModuleContext) async throws {
+        supportGateStopped = false
         let log = context.log
         self.log = log
         settings = context.settings
@@ -327,6 +332,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
 
     public func stop() async {
         isRunning = false
+        supportGateStopped = true
         askAlert?.resolve()
         askAlert = nil
         askTerminalAlert?.resolve()

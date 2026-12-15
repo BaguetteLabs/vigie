@@ -1,6 +1,7 @@
 import AgentKit
 import Foundation
 import ModuleKit
+import Synchronization
 import Testing
 
 @testable import AgentsSessions
@@ -119,6 +120,44 @@ final class ScriptedVersionAdapter: AgentAdapter, @unchecked Sendable {
     func normalize(_ hook: HookPayload, sentAt: Date) -> [AgentEvent] { inner.normalize(hook, sentAt: sentAt) }
 }
 
+/// An adapter whose first version check waits until the test releases it; later checks answer at once.
+final class GatedVersionAdapter: AgentAdapter, @unchecked Sendable {
+    private let lock = NSLock()
+    private var calls = 0
+    private var continuation: CheckedContinuation<Void, Never>?
+    private let firstAnswer: AgentVersion?
+    private let inner = FakeAdapter()
+
+    init(firstAnswer: AgentVersion?) { self.firstAnswer = firstAnswer }
+
+    var id: AgentID { inner.id }
+    var name: LocalizedStringResource { inner.name }
+    var capabilities: Set<AgentCapability> { inner.capabilities }
+
+    var isBlocked: Bool { lock.withLock { continuation != nil } }
+    func release() {
+        let waiting = lock.withLock { () -> CheckedContinuation<Void, Never>? in
+            defer { continuation = nil }
+            return continuation
+        }
+        waiting?.resume()
+    }
+
+    func detectVersion(context: any AdapterContext) async -> AgentVersion? {
+        let first = lock.withLock { () -> Bool in
+            calls += 1
+            return calls == 1
+        }
+        guard first else { return AgentVersion(raw: "") }
+        await withCheckedContinuation { next in lock.withLock { continuation = next } }
+        return firstAnswer
+    }
+    func support(for version: AgentVersion?) -> AdapterSupport {
+        ScriptedVersionAdapter.matrix.support(for: version)
+    }
+    func normalize(_ hook: HookPayload, sentAt: Date) -> [AgentEvent] { inner.normalize(hook, sentAt: sentAt) }
+}
+
 /// Records the delays the module asks to wait and lets a test release each wait.
 final class RetryClock: @unchecked Sendable {
     private let lock = NSLock()
@@ -229,5 +268,45 @@ final class RetryClock: @unchecked Sendable {
         #expect(module.versionRetryTasks.isEmpty)
         await task.value
         #expect(adapter.checks == 1)
+    }
+
+    @Test func anOldRetryTaskNeverDropsANewerOne() async throws {
+        let adapter = GatedVersionAdapter(firstAnswer: AgentVersion(raw: "2.1.1"))
+        let sleeps = Mutex(0)
+        let module = AgentsSessionsModule(
+            adapters: AgentAdapters([adapter]), terminals: TerminalAdapters([]), liveness: FakeLiveness(),
+            versionRetryDelays: [.seconds(5)],
+            retrySleep: { _ in
+                // The first wait ends at once; the next ones last until the task is cancelled.
+                if sleeps.withLock({ n in n += 1; return n }) > 1 { try await Task.sleep(for: .seconds(3600)) }
+            })
+        module.scheduleVersionRetry(of: adapter)
+        let old = try #require(module.versionRetryTasks["fake"])
+        while !adapter.isBlocked { await Task.yield() }  // the old task is inside its version check
+
+        module.scheduleVersionRetry(of: adapter)  // cancels the old task and replaces it
+        let newer = try #require(module.versionRetryTasks["fake"])
+        adapter.release()
+        await old.value
+
+        #expect(module.versionRetryTasks["fake"] != nil)  // the newer task is still owned, so still cancellable
+        await module.stop()
+        await newer.value
+        #expect(module.versionRetryTasks.isEmpty)
+    }
+
+    @Test func aRefreshThatFinishesAfterStopSchedulesNoRetry() async throws {
+        let adapter = GatedVersionAdapter(firstAnswer: Self.timedOut)
+        let module = AgentsSessionsModule(
+            adapters: AgentAdapters([adapter]), terminals: TerminalAdapters([]), liveness: FakeLiveness(),
+            versionRetryDelays: [.seconds(5)], retrySleep: { _ in try await Task.sleep(for: .seconds(3600)) })
+        let refresh = Task { await module.refreshAdapterSupport() }
+        while !adapter.isBlocked { await Task.yield() }
+        await module.stop()
+        adapter.release()
+        await refresh.value
+        #expect(module.versionRetryTasks.isEmpty)
+        module.scheduleVersionRetry(of: adapter)
+        #expect(module.versionRetryTasks.isEmpty)
     }
 }

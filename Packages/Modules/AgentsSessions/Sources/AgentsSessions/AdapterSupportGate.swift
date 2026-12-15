@@ -21,7 +21,10 @@ extension AgentsSessionsModule {
     func refreshAdapterSupport() async {
         cancelVersionRetries()
         for adapter in adapters.adapters {
+            guard !supportGateStopped else { return }
             let support = await checkSupport(of: adapter)
+            // A refresh that was cancelled, or that finished after `stop()`, schedules nothing.
+            guard !Task.isCancelled, !supportGateStopped else { return }
             if support == .unknown { scheduleVersionRetry(of: adapter) }
         }
     }
@@ -31,6 +34,8 @@ extension AgentsSessionsModule {
     func checkSupport(of adapter: any AgentAdapter) async -> AdapterSupport {
         let context = adapterContexts[adapter.id] ?? fallbackAdapterContext(for: adapter)
         let version = await adapter.detectVersion(context: context)
+        // The answer of a check that was cancelled, or that outlived `stop()`, is not applied.
+        guard !Task.isCancelled, !supportGateStopped else { return adapterSupport[adapter.id] ?? .unknown }
         let support = adapter.support(for: version)
         pipeline?.setSupport(support, for: adapter.id)
         adapterSupport[adapter.id] = support
@@ -44,9 +49,12 @@ extension AgentsSessionsModule {
 
     /// Checks `adapter` again after each delay, off the main actor while it runs, until a version is read.
     func scheduleVersionRetry(of adapter: any AgentAdapter) {
+        guard !supportGateStopped else { return }
         versionRetryTasks[adapter.id]?.cancel()
         let schedule = versionRetryDelays
         let sleep = retrySleep
+        let generation = UUID()
+        versionRetryGenerations[adapter.id] = generation
         versionRetryTasks[adapter.id] = Task { [weak self] in
             var attempt = 0
             while !Task.isCancelled {
@@ -56,8 +64,14 @@ extension AgentsSessionsModule {
                 )
                 do { try await sleep(delay) } catch { return }
                 guard !Task.isCancelled, let self else { return }
-                if await self.checkSupport(of: adapter) != .unknown {
-                    self.versionRetryTasks[adapter.id] = nil
+                let support = await self.checkSupport(of: adapter)
+                // A newer task may own the entry by now: only the task that still holds it clears it.
+                guard !Task.isCancelled else { return }
+                if support != .unknown {
+                    if self.versionRetryGenerations[adapter.id] == generation {
+                        self.versionRetryTasks[adapter.id] = nil
+                        self.versionRetryGenerations[adapter.id] = nil
+                    }
                     return
                 }
                 attempt += 1
@@ -68,6 +82,7 @@ extension AgentsSessionsModule {
     func cancelVersionRetries() {
         for task in versionRetryTasks.values { task.cancel() }
         versionRetryTasks.removeAll()
+        versionRetryGenerations.removeAll()
     }
 
     /// A context for an adapter App assembly gave none: its declared defaults and this module's services.
