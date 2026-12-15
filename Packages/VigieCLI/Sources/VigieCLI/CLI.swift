@@ -44,6 +44,9 @@ public enum CLI {
     /// `run` returns the command's own exit status (64 on a usage error, 127 when the program is not found) and writes
     /// nothing to stdout or stderr itself.
     ///
+    /// `statusline` writes nothing of its own: only the `--then` command's stdout (through `rawOutput`), and returns
+    /// 0, or that command's exit status.
+    ///
     /// `agent` returns 2 with one stderr line on a usage error, its only output; otherwise it delivers through
     /// the same path (or logs and drops a reserved agent id) and returns 0 with no output, also when the line
     /// could neither be sent nor spooled (AD-6).
@@ -59,6 +62,9 @@ public enum CLI {
         log: (String) -> Void = AgentCommand.logLine,
         now: @escaping @Sendable () -> Date = { Date() },
         errorOutput: (String) -> Void = writeToStandardError,
+        statusLineInput: () -> StatusLineCommand.Input = StatusLineCommand.liveInput,
+        statusLineEnvironment: AppEnvironment = .current,
+        rawOutput: (Data) -> Void = { FileHandle.standardOutput.write($0) },
         output: (String) -> Void
     ) -> Int32 {
         let resolvedDelivery = { delivery ?? Delivery.live(startedAt: startedAt, budget: HookCommand.budget) }
@@ -117,6 +123,13 @@ public enum CLI {
             case .dropped: break
             }
             return status(for: outcome, errorOutput: errorOutput)
+        case "statusline":
+            // Claude Code's status line (docs/decisions/plan-usage-statusline.md): never an error, never a message.
+            let result = StatusLineCommand(
+                options: .parse(Array(arguments.dropFirst())), environment: statusLineEnvironment, now: now
+            ).run(input: statusLineInput())
+            if !result.output.isEmpty { rawOutput(result.output) }
+            return result.status
         case "version":
             output(versionLine)
             return 0

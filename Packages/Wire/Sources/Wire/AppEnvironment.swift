@@ -53,6 +53,9 @@ public struct AppEnvironment: Sendable {
     /// `<Application Support>/drops/`: file promises dropped on the notch are materialized here, one folder per
     /// drop, before a drop zone handler runs (AD-19).
     public let dropsDirectory: URL
+    /// `<Application Support>/statusline/`: one capture file per Account, written by `vigie statusline` and read by
+    /// the Claude adapter (plan usage from Claude Code's status line, `docs/decisions/plan-usage-statusline.md`).
+    public let statusLineDirectory: URL
     /// The folder used when no override applies: the release one, for both flavors.
     public let defaultConfigFolderURL: URL
     /// The config folder chosen at launch when it is not the default: an explicit override (init parameter, or
@@ -99,6 +102,13 @@ public struct AppEnvironment: Sendable {
     /// `[config] folder` in `local.toml`: the table and key of the recorded config folder location (AD-12).
     public static let configFolderRecordTable = "config"
     public static let configFolderRecordKey = "folder"
+
+    /// The capture file of one Account: `<statusLineDirectory>/<account>.json`. nil when `account` is not a valid
+    /// Account id (a slug: no path separators), so a crafted argument never leaves the folder.
+    public func statusLineFileURL(account: String) -> URL? {
+        guard StatusLineCapture.isValidAccountID(account) else { return nil }
+        return statusLineDirectory.appendingPathComponent(account + ".json")
+    }
 
     /// `<folder>/themes/`.
     public static func themesFolderURL(in folder: URL) -> URL {
@@ -209,6 +219,7 @@ public struct AppEnvironment: Sendable {
         instanceLockURL = support.appendingPathComponent("instance.lock")
         localConfigURL = support.appendingPathComponent("local.toml")
         dropsDirectory = support.appendingPathComponent("drops", isDirectory: true)
+        statusLineDirectory = support.appendingPathComponent("statusline", isDirectory: true)
         defaultConfigFolderURL = homeDirectoryURL.appendingPathComponent(".config/vigie", isDirectory: true)
 
         self.homeDirectoryURL = homeDirectoryURL
