@@ -64,7 +64,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 key: "adapters",
                 label: LocalizedStringResource("agentsSessions.setting.adapters", bundle: bundle),
                 kind: .list(of: .string, default: ["claude"]),
-                scope: .synced),
+                // Names the agent CLIs installed on this Mac (Story 16.4 scope audit).
+                scope: .local),
             SettingDescriptor(
                 key: "stale_after",
                 label: LocalizedStringResource("agentsSessions.setting.staleAfter", bundle: bundle),
@@ -81,7 +82,8 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 key: holdIdleSleepKey,
                 label: LocalizedStringResource("agentsSessions.setting.holdIdleSleep", bundle: bundle),
                 kind: .bool(default: false),
-                scope: .synced,
+                // A power choice of this Mac (a laptop and a desktop differ), Story 16.4 scope audit.
+                scope: .local,
                 help: LocalizedStringResource("agentsSessions.setting.holdIdleSleep.help", bundle: bundle)),
             SettingDescriptor(
                 key: warnBeforeSleepKey,

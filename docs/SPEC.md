@@ -779,14 +779,14 @@ style = "black"               # black | menu_bar
 [modules."agents.sessions"]
 enabled = true
 priority = 1
-adapters = ["claude", "codex", "gemini"]
+# adapters = ["claude", "codex", "gemini"]   # local (local.toml, [modules."agents.sessions".local]): the agent CLIs installed on this Mac
 done_to_idle = "15m"
 stale_after = "10m"           # working with no event this long → stale look
 ignored_paths = []            # sessions whose cwd is under these paths are ignored
 ask_default_agent = "claude"
 ask_cwd = "file_folder"       # home | file_folder | "<path>"
 ask_alt_cwd = "~/Code"        # used when ⌥ is held on drop
-hold_idle_sleep = false       # keep the Mac from idle-sleeping while an agent works (§7.1.2); replaces [general] prevent_idle_sleep
+# hold_idle_sleep = false    # local (local.toml); keep the Mac from idle-sleeping while an agent works (§7.1.2); replaces [general] prevent_idle_sleep
 warn_before_sleep = true      # peek when a sleep starts while an agent works (§7.1.2)
 
 [modules."agents.sessions".local]   # local
@@ -854,7 +854,7 @@ clipboard_clear = "30s"
 enabled = false
 reminders = true              # peek at each event's own Calendar alarm times; no closed-notch glance (§7.5)
 hide_all_day = false          # leave all-day events out of the tab and the reminders
-calendars = []                # included calendar ids (EventKit); empty = every calendar
+# calendars = []             # local (local.toml); included calendar ids (EventKit ids are per Mac); empty = every calendar
 
 [modules.integrations]
 update_checks = true          # scripts installed from a link, at most once a day (§9.5)
@@ -879,7 +879,7 @@ sha256 = "41ab…"              # declined on this Mac only; a byte change asks 
 | Data | Where | Sync |
 |---|---|---|
 | Config and personalization (theme, presence, colors, alert and sound settings, module settings) | Config folder | iCloud, optional |
-| Machine-specific settings (displays, virtual notch, terminal, config folder location, script confirmations, scripts enabled per Mac) | Local | Never |
+| Machine-specific settings (displays, virtual notch, terminal, installed agent adapters, keep-awake, calendar selection, config folder location, script confirmations, scripts enabled per Mac; audit: `docs/decisions/sync-scope-audit.md`) | Local | Never |
 | AI auth tokens (per Account), settings marked `secret` | Keychain | Never |
 | Activity log (30 days), running timers | Application Support | Never |
 | Script modules | Config folder, readable Markdown | With the config folder; confirmation required on each Mac before first run (§9.2) |

@@ -61,6 +61,8 @@ public final class CalendarModule: NotchModule {
                 key: "calendars",
                 label: LocalizedStringResource("calendar.setting.calendars", bundle: bundle),
                 kind: .list(of: .string, default: []),
+                // EventKit `calendarIdentifier`s are device-local (Story 16.4 scope audit).
+                scope: .local,
                 help: LocalizedStringResource("calendar.setting.calendars.help", bundle: bundle),
                 customControl: true),
         ],

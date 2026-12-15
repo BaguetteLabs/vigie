@@ -179,11 +179,13 @@ public final class ConfigStore {
         didCreateConfigThisLaunch = created.contains("Created \(configURL.lastPathComponent)")
         await reload()
         await migrateLegacyKeys()
+        await migrateScopeChanges()
         armWatches()
     }
 
     /// `[general] prevent_idle_sleep` (Story 4.12) became `[modules."agents.sessions"] hold_idle_sleep` (Story 4.15).
     static let legacyPreventIdleSleep = ConfigKeyPath(["general", "prevent_idle_sleep"])
+    /// Where `hold_idle_sleep` lived in `config.toml` before Story 16.4 made it machine-specific.
     static let holdIdleSleep = ConfigKeyPath(["modules", "agents.sessions", "hold_idle_sleep"])
 
     /// Moves `prevent_idle_sleep` to `hold_idle_sleep`, keeping the user's value, then removes the old key. A
@@ -199,6 +201,37 @@ public final class ConfigStore {
             logger.info("Migrated general.prevent_idle_sleep to modules.agents.sessions.hold_idle_sleep")
         } catch {
             logger.error("Could not migrate general.prevent_idle_sleep: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Keys that moved from `config.toml` to `local.toml` because they are machine-specific (Story 16.4 scope
+    /// audit): `from` is the old synced path, `to` the `.local` path. Append only; never remove an entry.
+    static let scopeMigrations: [(from: ConfigKeyPath, to: ConfigKeyPath)] = {
+        let moved: [(ModuleID, String)] = [
+            ("agents.sessions", "adapters"), ("agents.sessions", "hold_idle_sleep"), ("calendar", "calendars"),
+        ]
+        return moved.map { (.module($0.0, $0.1), .module($0.0, $0.1, scope: .local)) }
+    }()
+
+    /// Moves each ``scopeMigrations`` value from `config.toml` to `local.toml` once, then removes it from
+    /// `config.toml`: the user's value is kept on this Mac, and no longer travels through iCloud. A value already
+    /// in `local.toml` wins. A value that is not a plain scalar or list is left alone. A failed write leaves both
+    /// files as they were for that key and is retried next launch.
+    func migrateScopeChanges() async {
+        for (from, to) in Self.scopeMigrations {
+            guard let value = configFile.document.value(at: from) else { continue }
+            guard let scalar = ConfigDifference.scalar(for: value) else { continue }
+            do {
+                if localFile.document.value(at: to) == nil {
+                    try await write(to, value: scalar, local: true)
+                }
+                try await write(from, value: nil, local: false)
+                logger.info("Moved \(from.description, privacy: .public) to local.toml (machine-specific)")
+            } catch {
+                logger.error(
+                    "Could not move \(from.description, privacy: .public) to local.toml: \(String(describing: error), privacy: .public)"
+                )
+            }
         }
     }
 

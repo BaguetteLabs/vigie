@@ -4,9 +4,9 @@ import Testing
 
 @testable import VigieCore
 
-/// Story 4.15: `[general] prevent_idle_sleep` moves to `[modules."agents.sessions"] hold_idle_sleep`.
+/// Story 4.15: `[general] prevent_idle_sleep` moves to `[modules."agents.sessions"] hold_idle_sleep`, which Story 16.4 then moves to `local.toml`.
 @MainActor @Suite struct ConfigMigrationTests {
-    static let hold = ConfigKeyPath(["modules", "agents.sessions", "hold_idle_sleep"])
+    static let hold = ConfigKeyPath.module("agents.sessions", "hold_idle_sleep", scope: .local)
     static let old = ConfigKeyPath(["general", "prevent_idle_sleep"])
 
     @Test func theOldTrueValueIsKept() async throws {
@@ -14,7 +14,7 @@ import Testing
         let (store, _) = try await fixture.makeStore(
             manifests: [PowerServiceTests.sessionsManifest],
             config: "[general]\nhide_in_fullscreen = true\nprevent_idle_sleep = true\n")
-        #expect(store.rawValue(at: Self.hold, in: .synced) == .bool(true))
+        #expect(store.rawValue(at: Self.hold, in: .local) == .bool(true))
         #expect(store.rawValue(at: Self.old, in: .synced) == nil)
         #expect(store.value(Self.hold, as: Bool.self) == true)
         let text = try String(contentsOf: fixture.configURL, encoding: .utf8)
@@ -26,7 +26,7 @@ import Testing
         let fixture = ConfigFixture()
         let (store, _) = try await fixture.makeStore(
             manifests: [PowerServiceTests.sessionsManifest], config: "[general]\nprevent_idle_sleep = false\n")
-        #expect(store.rawValue(at: Self.hold, in: .synced) == .bool(false))
+        #expect(store.rawValue(at: Self.hold, in: .local) == .bool(false))
         #expect(store.rawValue(at: Self.old, in: .synced) == nil)
     }
 

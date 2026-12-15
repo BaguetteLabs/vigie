@@ -55,17 +55,16 @@ peek_duration = "5s"          # dwell, paused on hover
 [modules."agents.sessions"]
 enabled = true
 priority = 1
-adapters = ["claude", "codex", "gemini"]
 done_to_idle = "15m"
 stale_after = "10m"           # working with no event this long → stale look
 ignored_paths = []            # sessions whose cwd is under these paths are ignored
 ask_default_agent = "claude"
 ask_cwd = "file_folder"       # home | file_folder | "<path>"
 ask_alt_cwd = "~/Code"        # used when ⌥ is held on drop
-hold_idle_sleep = false       # keep the Mac from idle-sleeping while an agent works (not lid close or Sleep)
 warn_before_sleep = true      # peek when a sleep starts while an agent works
 
-# Per-adapter settings. The table is `adapter` (singular): `adapters` above is the list of enabled adapters.
+# `adapters` (enabled adapters) and `hold_idle_sleep` are per Mac and live in local.toml.
+# Per-adapter settings. The table is `adapter` (singular).
 # [modules."agents.sessions".adapter.claude]
 # usage_providers = ["local", "plan"]   # plan: opt-in plan limits (Settings › Usage)
 # plan_auth goes in local.toml (per Mac): token | claude_code (reuse Claude Code's login, after Allow)

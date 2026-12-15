@@ -414,7 +414,7 @@ final class RecordingHost: HostControl, @unchecked Sendable {
         #expect(hold != nil && warn != nil)
         if case .bool(let value)? = hold?.kind { #expect(value == false) } else { Issue.record("bool") }
         if case .bool(let value)? = warn?.kind { #expect(value == true) } else { Issue.record("bool") }
-        #expect(hold?.scope == .synced)
+        #expect(hold?.scope == .local)
         #expect(warn?.scope == .synced)
     }
 

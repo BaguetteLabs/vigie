@@ -172,13 +172,13 @@ extension FakeKeychainClient {
         let sessions = ModuleManifest(
             id: testManifest.id, name: testManifest.name, icon: testManifest.icon,
             settings: testManifest.settings + [
-                SettingDescriptor(key: "adapters", label: "Adapters", kind: .list(of: .string, default: ["claude"]))
+                SettingDescriptor(key: "ignored_paths", label: "Ignored", kind: .list(of: .string, default: []))
             ])
         let (config, watcher) = try await fixture.makeStore(
             manifests: [sessions],
             config: """
                 [modules."agents.sessions"]
-                adapters = ["claude"]
+                ignored_paths = ["~/x"]
 
                 [modules."agents.sessions".adapter.claude]
                 usage_providers = ["local"]
@@ -200,7 +200,7 @@ extension FakeKeychainClient {
 
         let synced = try String(contentsOf: fixture.configURL, encoding: .utf8)
         #expect(synced.contains(#"usage_providers = ["local", "plan"]"#))
-        #expect(synced.contains(#"adapters = ["claude"]"#))
+        #expect(synced.contains(#"ignored_paths = ["~/x"]"#))
         #expect(!synced.contains("plan_auth"))
         let local = try String(contentsOf: fixture.localURL, encoding: .utf8)
         #expect(local.contains(#"plan_auth = "claude_code""#))

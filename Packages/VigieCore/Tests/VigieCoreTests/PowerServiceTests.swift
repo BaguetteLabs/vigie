@@ -127,7 +127,7 @@ final class Flag: Sendable {
         settings: [
             SettingDescriptor(
                 key: "hold_idle_sleep", label: LocalizedStringResource(stringLiteral: "Hold"),
-                kind: .bool(default: false), scope: .synced),
+                kind: .bool(default: false), scope: .local),
             SettingDescriptor(
                 key: "warn_before_sleep", label: LocalizedStringResource(stringLiteral: "Warn"),
                 kind: .bool(default: true), scope: .synced),
@@ -136,12 +136,12 @@ final class Flag: Sendable {
     @MainActor @Test func factoryReadsHoldIdleSleepFromConfig() async throws {
         let fixture = ConfigFixture()
         let (store, watcher) = try await fixture.makeStore(
-            manifests: [Self.sessionsManifest], config: "[modules.\"agents.sessions\"]\nhold_idle_sleep = false\n")
+            manifests: [Self.sessionsManifest], local: "[modules.\"agents.sessions\".local]\nhold_idle_sleep = false\n")
         let factory = CoreModuleContextFactory(
             environment: fixture.environment, eventBus: InProcessEventBus(), configStore: store)
         let token = factory.power.preventIdleSleep(reason: "probe")
         #expect(!factory.power.isPreventingIdleSleep)
-        try fixture.writeConfig("[modules.\"agents.sessions\"]\nhold_idle_sleep = true\n")
+        try fixture.writeLocal("[modules.\"agents.sessions\".local]\nhold_idle_sleep = true\n")
         await store.fireAndSettle(watcher)
         for _ in 0..<100 where !factory.power.isPreventingIdleSleep {
             try await Task.sleep(for: .milliseconds(10))

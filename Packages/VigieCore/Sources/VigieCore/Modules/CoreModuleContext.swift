@@ -283,8 +283,9 @@ public struct CoreModuleContextFactory: ModuleContextFactory {
             activity: activity, logger: logger)
     }
 
-    /// `[modules."agents.sessions"] hold_idle_sleep` (Story 4.15; replaces `[general] prevent_idle_sleep`).
-    static let holdIdleSleepPath = ConfigKeyPath(["modules", "agents.sessions", "hold_idle_sleep"])
+    /// `[modules."agents.sessions".local] hold_idle_sleep` in `local.toml` (Story 4.15; replaces `[general]
+    /// prevent_idle_sleep`; machine-specific since Story 16.4).
+    static let holdIdleSleepPath = ConfigKeyPath.module("agents.sessions", "hold_idle_sleep", scope: .local)
     /// `[modules."agents.sessions"] warn_before_sleep`.
     static let warnBeforeSleepPath = ConfigKeyPath(["modules", "agents.sessions", "warn_before_sleep"])
 
