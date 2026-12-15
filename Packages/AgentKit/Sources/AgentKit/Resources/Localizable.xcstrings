@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Account label"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du compte"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The name shown next to the provider when it has several Accounts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom affiché à côté du fournisseur quand il a plusieurs comptes."
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Accounts"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comptes"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Extra Accounts of this agent on this Mac, by id. The default Account is always there."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comptes supplémentaires de cet agent sur ce Mac, par identifiant. Le compte par défaut est toujours présent."
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "Account location"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emplacement du compte"
+          }
         }
       }
     },
@@ -70,6 +100,12 @@
             "state" : "translated",
             "value" : "The agent's config folder for this Account (for Claude Code, its CLAUDE_CONFIG_DIR)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier de configuration de l'agent pour ce compte (pour Claude Code, son CLAUDE_CONFIG_DIR)."
+          }
         }
       }
     },
@@ -78,6 +114,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agent"
