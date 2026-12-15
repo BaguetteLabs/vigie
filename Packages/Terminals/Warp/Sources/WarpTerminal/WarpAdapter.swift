@@ -146,9 +146,17 @@ public struct WarpAdapter: TerminalAdapter {
         components.scheme = "warp"
         components.host = "action"
         components.path = mode == .window ? "/new_window" : "/new_tab"
-        if let cwd { components.queryItems = [URLQueryItem(name: "path", value: cwd.path)] }
+        // Encoded by hand: `queryItems` leaves `+` raw, and a reader may take it for a space.
+        if let cwd, let value = cwd.path.addingPercentEncoding(withAllowedCharacters: queryValueAllowed) {
+            components.percentEncodedQueryItems = [URLQueryItem(name: "path", value: value)]
+        }
         return components.url
     }
+
+    /// What may stay unescaped in a query value: letters, digits, `-._~/:@?`. Everything else, `& + = # % ;` and
+    /// spaces included, is percent-encoded.
+    private static let queryValueAllowed = CharacterSet(
+        charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~/:@?")
 
     /// The session URL to open: `focusURL` verbatim when valid, else built from `sessionUUID` (`warppreview`
     /// scheme for the Preview channel). nil when neither identifies a pane.

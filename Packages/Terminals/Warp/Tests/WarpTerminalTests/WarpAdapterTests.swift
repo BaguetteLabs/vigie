@@ -311,3 +311,26 @@ func locator(_ fields: [String: String]) -> TerminalLocator {
         #expect(list.matching(env: ["TERM_PROGRAM": "Apple_Terminal"]) == nil)
     }
 }
+
+@Suite struct WarpActionURLTests {
+    @Test(arguments: [
+        ("/Users/me/a&b", "warp://action/new_tab?path=/Users/me/a%26b"),
+        ("/Users/me/c+d", "warp://action/new_tab?path=/Users/me/c%2Bd"),
+        ("/Users/me/100%", "warp://action/new_tab?path=/Users/me/100%25"),
+        ("/Users/me/x#y", "warp://action/new_tab?path=/Users/me/x%23y"),
+        ("/Users/me/my project", "warp://action/new_tab?path=/Users/me/my%20project"),
+        ("/Users/me/日本", "warp://action/new_tab?path=/Users/me/%E6%97%A5%E6%9C%AC"),
+        ("/Users/me/a=b?c", "warp://action/new_tab?path=/Users/me/a%3Db?c"),
+    ])
+    func theFolderIsPercentEncodedInTheQueryValue(path: String, expected: String) throws {
+        let url = try #require(WarpAdapter.actionURL(mode: .tab, cwd: URL(fileURLWithPath: path)))
+        #expect(url.absoluteString == expected)
+        // Warp reads the value back as the folder, whole.
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        #expect(items?.first?.value == path)
+    }
+
+    @Test func aWindowUsesNewWindowAndNoFolderHasNoQuery() throws {
+        #expect(WarpAdapter.actionURL(mode: .window, cwd: nil)?.absoluteString == "warp://action/new_window")
+    }
+}
