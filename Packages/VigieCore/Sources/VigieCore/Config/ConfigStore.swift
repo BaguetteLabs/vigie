@@ -16,6 +16,9 @@ import os
 public final class ConfigStore {
     /// Current problems in both files, sorted by file then key. Recomputed on every load.
     public private(set) var problems: [ConfigProblem] = []
+    /// Conflicting versions of `config.toml` that were saved as copies (Story 16.4), oldest first, each reported
+    /// once. The setup-problem reporter shows them.
+    public private(set) var conflictNotices: [ConfigConflictNotice] = []
     /// Bumped whenever a resolved value changes; `value(_:as:)` reads it so SwiftUI views re-render.
     public private(set) var revision = 0
     /// True when ``start()`` created `config.toml` from the default file in this launch (a true first run), false
@@ -60,6 +63,12 @@ public final class ConfigStore {
     @ObservationIgnored private var pendingRetryTask: Task<Void, Never>?
     /// Files whose pending download was logged (once per wait).
     @ObservationIgnored private var loggedPending: Set<String> = []
+    /// Finds the iCloud conflict versions of `config.toml` at each reload (Story 16.4). Tests replace it.
+    @ObservationIgnored var conflictVersions: any ConfigConflictVersionProviding = SystemConfigConflictVersions()
+    /// Names the conflict copies of a version without a date. Tests replace it.
+    @ObservationIgnored var conflictClock: @Sendable () -> Date = { Date() }
+    /// A failed conflict check, kept as a problem until a later check succeeds.
+    @ObservationIgnored private var conflictProblem: ConfigProblem?
     /// Tests only: the file steps of a relocation (copy, remove), so a failing step can be injected.
     @ObservationIgnored var relocationFileSystem = ConfigRelocationFileSystem.standard
     /// Tests only: rewrites the patched text before verification.
@@ -497,6 +506,7 @@ public final class ConfigStore {
     // MARK: - Loading
 
     func performReload() async {
+        await checkConflicts()
         let reader = fileReader
         async let configRead = reader.readResult(configURL)
         async let localRead = reader.readResult(localURL)
@@ -510,6 +520,43 @@ public final class ConfigStore {
         let rawChanged = Self.changedLeafPaths(oldConfig, configFile.document)
             .union(Self.changedLeafPaths(oldLocal, localFile.document))
         recompute(rawChanged: rawChanged)
+    }
+
+    /// Saves the conflict versions of `config.toml` as dated copies and settles them, off the main actor. The file
+    /// in use is never changed, so an invalid current file keeps the last valid values. A failure leaves the
+    /// versions unresolved and shows a setup problem until a later check works.
+    private func checkConflicts() async {
+        let url = configURL
+        let provider = conflictVersions
+        let now = conflictClock()
+        let outcome = await Task.detached {
+            ConfigConflictResolver.resolve(configURL: url, provider: provider, now: now)
+        }.value
+        switch outcome {
+        case .none:
+            guard conflictProblem != nil else { return }
+            conflictProblem = nil
+            recompute()
+        case .saved(let copies):
+            logger.notice(
+                "Saved \(copies.count, privacy: .public) conflicting version(s) of \(url.lastPathComponent, privacy: .public) next to it"
+            )
+            conflictNotices += copies.map { ConfigConflictNotice(copy: $0) }
+            if conflictProblem != nil {
+                conflictProblem = nil
+                recompute()
+            }
+        case .failed(let reason):
+            logger.error(
+                "Could not save conflicting versions of \(url.lastPathComponent, privacy: .public): \(reason, privacy: .public); leaving them unresolved"
+            )
+            let problem = ConfigProblem(
+                kind: .conflictCopyFailed, path: url, key: nil,
+                message: "\(url.lastPathComponent) has conflicting versions that could not be saved: \(reason)")
+            guard problem != conflictProblem else { return }
+            conflictProblem = problem
+            recompute()
+        }
     }
 
     /// Reloads again after ``pendingRetryInterval`` while a file is still downloading from iCloud.
@@ -605,7 +652,8 @@ public final class ConfigStore {
             .filter { oldEnabled[$0] != resolution.enabled[$0] }
             .sorted()
 
-        let newProblems = [configFile.problem, localFile.problem].compactMap { $0 } + resolution.problems
+        let newProblems =
+            [configFile.problem, localFile.problem, conflictProblem].compactMap { $0 } + resolution.problems
         let previousIDs = Set(problems.map(\.id))
         for problem in newProblems where !previousIDs.contains(problem.id) {
             switch problem.kind {
@@ -617,8 +665,8 @@ public final class ConfigStore {
             case .invalidValue, .wrongFile:
                 logger.error(
                     "\(problem.message, privacy: .public) (\(problem.path.lastPathComponent, privacy: .public))")
-            case .invalidFile:
-                break  // logged when read
+            case .invalidFile, .conflictCopyFailed:
+                break  // logged when read or checked
             }
         }
         if newProblems != problems { problems = newProblems }

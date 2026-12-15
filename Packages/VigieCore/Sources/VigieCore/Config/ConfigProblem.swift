@@ -12,6 +12,9 @@ public struct ConfigProblem: Sendable, Equatable, Identifiable {
         case wrongFile
         /// A key no core setting or registered module declares; it is ignored.
         case unknownKey
+        /// iCloud holds conflicting versions of `config.toml` and Vigie could not save them as copies (Story
+        /// 16.4). The versions stay unresolved; the current file is in use.
+        case conflictCopyFailed
     }
 
     public let kind: Kind
@@ -36,6 +39,7 @@ public struct ConfigProblem: Sendable, Equatable, Identifiable {
             case .invalidValue: "invalidValue"
             case .wrongFile: "wrongFile"
             case .unknownKey: "unknownKey"
+            case .conflictCopyFailed: "conflictCopyFailed"
             }
         return "\(tag)|\(path.path)|\(key ?? "")"
     }

@@ -2461,6 +2461,54 @@
         }
       }
     },
+    "vigiecore.setup.title.conflictCopyFailed": {
+      "comment": "Title: conflicting iCloud versions of the config file could not be saved. %@ is the file name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ has conflicting versions"
+          }
+        }
+      }
+    },
+    "vigiecore.setup.body.conflictCopyFailed": {
+      "comment": "Setup problem sentence: the conflicting versions could not be saved as copies.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie could not save the other versions, so they stay in iCloud. It keeps the current file and tries again."
+          }
+        }
+      }
+    },
+    "vigiecore.setup.title.conflictSaved": {
+      "comment": "Title of an info notice: a conflicting version of the config file was saved as a copy. %@ is the file name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflicting copy of %@ saved"
+          }
+        }
+      }
+    },
+    "vigiecore.setup.body.conflictSaved": {
+      "comment": "Info notice: another Mac changed the settings at the same time. %1$@ is the saved copy's file name, %2$@ the folder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Mac changed your settings at the same time. Vigie kept the current file and saved the other version as %1$@ in %2$@."
+          }
+        }
+      }
+    },
     "vigiecore.setup.title.hotkeyConflict": {
       "comment": "Title: two shortcuts use the same keys. %1$@ and %2$@ are hotkey names with their owner.",
       "extractionState": "manual",

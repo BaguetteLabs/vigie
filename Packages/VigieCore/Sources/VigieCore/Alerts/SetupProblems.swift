@@ -25,6 +25,8 @@ public final class SetupProblemReporter {
     private let notifier: any Notifier
     private let log: Logger
     private var handles: [String: AlertHandle] = [:]
+    /// Conflict copies already announced (each is announced once).
+    private var announcedConflicts: Set<String> = []
     private var observing = false
 
     public init(
@@ -64,12 +66,17 @@ public final class SetupProblemReporter {
             handles[key] = notifier.post(event)
             log.info("Setup problem alert posted")
         }
+        for notice in configStore.conflictNotices where announcedConflicts.insert(notice.id).inserted {
+            _ = notifier.post(event(for: notice))
+            log.info("Config conflict notice posted")
+        }
     }
 
     private func track() {
         guard observing else { return }
         withObservationTracking {
             _ = configStore.problems
+            _ = configStore.conflictNotices
             _ = hotkeys.problems
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
@@ -119,12 +126,26 @@ public final class SetupProblemReporter {
         case .unknownKey:
             title = format("vigiecore.setup.title.unknownKey", subject)
             body = format("vigiecore.setup.body.unknownKey")
+        case .conflictCopyFailed:
+            title = format("vigiecore.setup.title.conflictCopyFailed", file)
+            body = format("vigiecore.setup.body.conflictCopyFailed")
         }
         let pane: String
         if case .invalidFile = problem.kind { pane = "general" } else { pane = Self.pane(forKey: problem.key) }
         return NotifierEvent(
             kind: alertKind, severity: .warn, title: title, body: body, action: .openSettings(pane: pane),
             dedupeKey: dedupeKey(problem), category: format("vigiecore.setup.category.config"))
+    }
+
+    /// The info notice that a conflicting version of `config.toml` was saved as a copy (Story 16.4).
+    func event(for notice: ConfigConflictNotice) -> NotifierEvent {
+        let folder = configStore.environment.abbreviatingHome(notice.copy.deletingLastPathComponent())
+        return NotifierEvent(
+            kind: Self.alertKind, severity: .info,
+            title: Self.format("vigiecore.setup.title.conflictSaved", configStore.configURL.lastPathComponent),
+            body: Self.format("vigiecore.setup.body.conflictSaved", notice.id, folder),
+            action: .openSettings(pane: "general"), dedupeKey: "config-conflict:" + notice.id,
+            category: Self.format("vigiecore.setup.category.config"))
     }
 
     static func event(for problem: HotkeyProblem) -> NotifierEvent? {
