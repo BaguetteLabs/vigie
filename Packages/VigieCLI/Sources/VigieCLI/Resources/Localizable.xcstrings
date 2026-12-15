@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "%@ given more than once"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ indiqué plusieurs fois"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "invalid agent id “%@” (start with a-z, then a-z, 0-9, “_” or “-”)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "identifiant d'agent « %@ » invalide (commencer par a-z, puis a-z, 0-9, « _ » ou « - »)"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "invalid status “%@”"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "statut « %@ » invalide"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie agent: %1$@ (usage: %2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie agent : %1$@ (usage : %2$@)"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "missing --agent"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "--agent manquant"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "missing --session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "--session manquant"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "give --status or --end"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "indiquer --status ou --end"
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ needs a value"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ attend une valeur"
           }
         }
       }
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "give either --status or --end, not both"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "indiquer --status ou --end, pas les deux"
+          }
         }
       }
     },
@@ -118,6 +172,12 @@
             "state" : "translated",
             "value" : "unknown option “%@”"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "option « %@ » inconnue"
+          }
         }
       }
     },
@@ -126,6 +186,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie agent --agent <id> --session <id> (--status working|blocked|done|failed|idle | --end) [--cwd <path>] [--message <text>]"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie agent --agent <id> --session <id> (--status working|blocked|done|failed|idle | --end) [--cwd <path>] [--message <text>]"
@@ -142,6 +208,12 @@
             "state" : "translated",
             "value" : "vigie: could not reach Vigie or write its spool file"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie : impossible de joindre Vigie ou d'écrire son fichier spool"
+          }
         }
       }
     },
@@ -153,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie event: the payload is not valid JSON"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie event : la charge utile n'est pas du JSON valide"
           }
         }
       }
@@ -166,6 +244,12 @@
             "state" : "translated",
             "value" : "vigie event: invalid topic “%1$@” (use a-z, 0-9, “.”, “_” and “-”, at most %2$ld characters)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie event : sujet « %1$@ » invalide (utiliser a-z, 0-9, « . », « _ » et « - », %2$ld caractères au plus)"
+          }
         }
       }
     },
@@ -177,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie event: missing topic (usage: vigie event <topic> [json])"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie event : sujet manquant (usage : vigie event <topic> [json])"
           }
         }
       }
@@ -190,6 +280,12 @@
             "state" : "translated",
             "value" : "vigie: unexpected argument “%@”"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie : argument « %@ » inattendu"
+          }
         }
       }
     },
@@ -201,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "queued"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mis en file d'attente"
           }
         }
       }
@@ -214,6 +316,12 @@
             "state" : "translated",
             "value" : "reload requested"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rechargement demandé"
+          }
         }
       }
     },
@@ -225,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie run: %1$@\nUsage: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run : %1$@\nUsage : %2$@"
           }
         }
       }
@@ -238,6 +352,12 @@
             "state" : "translated",
             "value" : "expected a command after --"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "commande attendue après --"
+          }
         }
       }
     },
@@ -249,6 +369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "expected -- before the command"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "-- attendu avant la commande"
           }
         }
       }
@@ -262,6 +388,12 @@
             "state" : "translated",
             "value" : "vigie run: cannot execute: %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run : exécution impossible : %@"
+          }
         }
       }
     },
@@ -273,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie run: command not found: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run : commande introuvable : %@"
           }
         }
       }
@@ -286,6 +424,12 @@
             "state" : "translated",
             "value" : "FAILED · EXIT %d"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÉCHEC · CODE %d"
+          }
         }
       }
     },
@@ -294,6 +438,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vigie run -- <command> [args]"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "vigie run -- <command> [args]"
@@ -309,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usage: vigie <command> [options]\n\nCommands:\n  event <topic> [json]  Send an event to Vigie (payload from the argument, else stdin, else {})\n  reload                Ask Vigie to reload its config from disk\n  hook <agent>          Forward an agent hook event (called by agent hooks)\n  agent --agent <id> --session <id> (--status <status> | --end) [--cwd <path>] [--message <text>]\n                        Report a session of any other agent; status is working, blocked, done, failed or idle\n  run -- <command> [args]\n                        Run any command and report it as a session; exits with the command's status\n  version               Print the command name and bundle identifier"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage : vigie <command> [options]\n\nCommandes :\n  event <topic> [json]  Envoyer un événement à Vigie (charge utile de l'argument, sinon de stdin, sinon {})\n  reload                Demander à Vigie de recharger sa configuration depuis le disque\n  hook <agent>          Transmettre un événement de hook d'agent (appelé par les hooks d'agent)\n  agent --agent <id> --session <id> (--status <status> | --end) [--cwd <path>] [--message <text>]\n                        Signaler une session de tout autre agent ; le statut est working, blocked, done, failed ou idle\n  run -- <command> [args]\n                        Exécuter une commande et la signaler comme session ; se termine avec le statut de la commande\n  version               Afficher le nom de la commande et l'identifiant du bundle"
           }
         }
       }
