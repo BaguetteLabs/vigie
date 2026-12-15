@@ -64,3 +64,32 @@ Codex writes one rollout file per session: `~/.codex/sessions/YYYY/MM/DD/rollout
   event, with another id, gives a second row: the rule does not merge in that direction.
 - **Fixtures:** `Tests/Fixtures/rollout-sample/` is synthetic, labeled `0.173.0-alpha.4.1 (schema sample, synthetic)`.
   The `0.167.0` rollout shape is unverified (the files that gave the key names were written by `0.173.0-alpha.4.1`).
+
+## Usage (Story 8.3)
+
+No credential, no consent, no network (AD-16): Vigie reads Codex's own rollout files through the `RolloutFileSystem`
+seam, off the main actor.
+
+- `CodexRateLimitDecoder` (pure) reads the `token_count` records: `info.total_token_usage` (token totals) and
+  `rate_limits` (`plan_type` and the windows). A window is `used_percent` (clamped to 0...100), `window_minutes` and
+  `resets_at` (Unix seconds). Windows are keyed by `window_minutes`, never by `primary` or `secondary`: 300 is `5h`,
+  10080 is `weekly`, 1440 is `daily`, any other length is named by its length (`720 h`, `90 min`). A null window,
+  or one without a length or percent, is skipped. A window whose `resets_at` has passed is dropped: unknown, never
+  the old percent.
+- `CodexUsageProvider` (`usage_providers` entry `plan`, off by default like Claude's) reads the tail (512 KiB) of the
+  newest 6 rollout files modified in the last 8 days, takes the newest snapshot, and returns the existing
+  `UsageSnapshot`. `isStale` when the snapshot is over 15 minutes old or has no window left (no window: no ring,
+  A18). No rollout or no `token_count`: `PlanUsageError.noData` (Settings says it waits). `usesLocalSource` is true, so
+  `agents.usage` calls it every 30 s; a call that finds the same files (path, size, date) answers from its cache
+  without reading them, so an idle Codex costs one directory listing per 30 s.
+- `CodexLogReader` (`usage_providers` entry `local`, on by default like Claude's) gives the 7-day history one
+  `UsageRecord` per `token_count` with `last_token_usage`: `cached_input_tokens` is treated as part of
+  `input_tokens` (cache read; input is the rest), `cache_write_input_tokens` likewise (cache creation),
+  `reasoning_output_tokens` as part of `output_tokens`. Message id `t<total_tokens>`. Session, folder and model come
+  from `session_meta` and `turn_context`.
+- **Cost:** the price table has no Codex model (`prices.json` section `codex` is empty), so Codex records are
+  unpriced and the cost shows with `≈`. Vigie does not invent prices: adding them is Romain's decision.
+- **Windows of other lengths** (for example 43200 minutes) are in the snapshot, but the dial and bars of the Usage
+  tab only know `5h`, `weekly` and `daily` (`QuotaWindowKind`), so they are not drawn yet.
+- **Not done:** several Codex Accounts (the sessions path ignores `CODEX_HOME`); the `0.167.0` shape and real
+  `rate_limits` on a real plan are unverified.
