@@ -151,6 +151,25 @@ public final class IOKitRootDomainPort: RootDomainPort, @unchecked Sendable {
     }
 }
 
+/// The `systemWillSleep` messages that wait out the warning grace and have not been acknowledged yet. A token leaves
+/// the set exactly once, so the delayed answer and the one sent on deregister never both reach `IOAllowPowerChange`.
+final class PendingPowerAcknowledgements: Sendable {
+    private let tokens = Mutex<[Int]>([])
+
+    func add(_ token: Int) { tokens.withLock { $0.append(token) } }
+
+    /// True when `token` was still waiting (and now is not).
+    func take(_ token: Int) -> Bool {
+        tokens.withLock { tokens in
+            guard let index = tokens.firstIndex(of: token) else { return false }
+            tokens.remove(at: index)
+            return true
+        }
+    }
+
+    func takeAll() -> [Int] { tokens.withLock { tokens in defer { tokens = [] }; return tokens } }
+}
+
 /// `context.power` (Story 4.12, AD-19, AD-5).
 ///
 /// Keep-awake: every `preventIdleSleep(reason:)` call is a request; while at least one request is open **and**
@@ -196,6 +215,7 @@ public final class CorePowerService: PowerService {
     private let rootDomain: (any RootDomainPort)?
     private let warnsBeforeSleep: @Sendable () -> Bool
     private let wait: @Sendable (Duration) async -> Void
+    private let pendingAcknowledgements = PendingPowerAcknowledgements()
 
     /// - Parameters:
     ///   - isEnabled: reads `[modules."agents.sessions"] hold_idle_sleep`.
@@ -234,6 +254,11 @@ public final class CorePowerService: PowerService {
     }
 
     deinit {
+        // Answer the sleeps that still wait out the grace while the connection is open: after it closes the
+        // system would wait for its 30 s timeout.
+        if let rootDomain {
+            for token in pendingAcknowledgements.takeAll() { rootDomain.allowPowerChange(token: token) }
+        }
         rootDomain?.deregister()
         if let activity = state.withLock({ $0.activity }) { activities.end(activity) }
     }
@@ -286,9 +311,11 @@ public final class CorePowerService: PowerService {
             // Gives the module a moment to post the peek; the sleep is never held longer than `warningGrace`.
             let wait = wait
             let grace = Self.warningGrace
+            let pending = pendingAcknowledgements
+            pending.add(token)
             Task { [rootDomain] in
                 await wait(grace)
-                rootDomain.allowPowerChange(token: token)
+                if pending.take(token) { rootDomain.allowPowerChange(token: token) }
             }
         case .systemWillNotSleep:
             state.withLock { $0.idleSleepAllowed = false }

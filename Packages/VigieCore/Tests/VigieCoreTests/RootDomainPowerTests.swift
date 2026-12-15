@@ -141,6 +141,27 @@ final class GatedWait: Sendable {
         token.cancel()
     }
 
+    @Test func deregisteringDuringTheGraceWindowStillAcknowledgesOnce() async throws {
+        var s: Setup? = Self.setup()
+        let token = s?.power.preventIdleSleep(reason: "r")
+        let port = try #require(s?.port)
+        let gate = try #require(s?.gate)
+        let stream = try #require(s?.power.sleepWake)
+        s?.port.deliver(.systemWillSleep, token: 33)
+        _ = await Self.firstEvents(stream, count: 1)
+        for _ in 0..<200 where gate.waits.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(port.allowed.isEmpty)
+
+        token?.cancel()
+        s = nil  // the service goes away inside the window: deregisters
+        #expect(port.allowed == [33])
+        #expect(port.deregistrations == 1)
+
+        gate.releaseAll()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(port.allowed == [33])  // exactly one answer per message
+    }
+
     @Test func willNotSleepAndWakeMessagesAreNotAnswered() {
         let s = Self.setup()
         let token = s.power.preventIdleSleep(reason: "r")
