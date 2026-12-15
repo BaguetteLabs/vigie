@@ -10,6 +10,12 @@
             "state": "translated",
             "value": "Drag to reorder"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glisser pour réordonner"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -34,6 +46,12 @@
             "state": "translated",
             "value": "%1$@ / %2$@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "blocked"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bloqué"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state": "translated",
             "value": "done"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terminé"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en échec"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state": "translated",
             "value": "idle"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inactif"
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "stale"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sans signal"
           }
         }
       }
@@ -106,6 +154,12 @@
             "state": "translated",
             "value": "working"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en cours"
+          }
         }
       }
     },
@@ -118,6 +172,12 @@
             "state": "translated",
             "value": "Open settings"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages"
+          }
         }
       }
     },
@@ -129,6 +189,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open System Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages Système"
           }
         }
       }
@@ -150,6 +216,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Copied %lld lines"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ligne copiée"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld lignes copiées"
                 }
               }
             }
@@ -178,6 +262,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "COPIÉ · %lld LIGNE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "COPIÉ · %lld LIGNES"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -189,6 +291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO TEXT FOUND"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN TEXTE TROUVÉ"
           }
         }
       }
@@ -202,6 +310,12 @@
             "state": "translated",
             "value": "No text found"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun texte trouvé"
+          }
         }
       }
     },
@@ -210,6 +324,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
@@ -225,6 +345,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ESC · CANCEL"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCHAP · ANNULER"
           }
         }
       }
@@ -250,6 +376,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÉLÉMENT"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÉLÉMENTS"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -261,6 +405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DROP ·"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉPÔT ·"
           }
         }
       }
@@ -274,6 +424,12 @@
             "state": "translated",
             "value": "Not available for this item"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponible pour cet élément"
+          }
         }
       }
     },
@@ -285,6 +441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO AGENT CONNECTED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN AGENT CONNECTÉ"
           }
         }
       }
@@ -298,6 +460,12 @@
             "state": "translated",
             "value": "Connect Claude Code, Codex or Gemini in Settings."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez Claude Code, Codex ou Gemini dans les Réglages."
+          }
         }
       }
     },
@@ -309,6 +477,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO ACTIVE SESSIONS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUNE SESSION ACTIVE"
           }
         }
       }
@@ -322,6 +496,12 @@
             "state": "translated",
             "value": "Agent sessions appear here when they start."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions d'agent apparaissent ici quand elles démarrent."
+          }
         }
       }
     },
@@ -333,6 +513,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO EVENTS TODAY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN ÉVÉNEMENT AUJOURD'HUI"
           }
         }
       }
@@ -346,6 +532,12 @@
             "state": "translated",
             "value": "NO TABS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN ONGLET"
+          }
         }
       }
     },
@@ -357,6 +549,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Turn on a module in Settings to add a tab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez un module dans les Réglages pour ajouter un onglet."
           }
         }
       }
@@ -370,6 +568,12 @@
             "state": "translated",
             "value": "NO WIDGETS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN WIDGET"
+          }
         }
       }
     },
@@ -381,6 +585,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pick Home widgets in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez les widgets de l'Accueil dans les Réglages."
           }
         }
       }
@@ -394,6 +604,12 @@
             "state": "translated",
             "value": "NO NOTES"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUNE NOTE"
+          }
         }
       }
     },
@@ -405,6 +621,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOTES LOCKED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTES VERROUILLÉES"
           }
         }
       }
@@ -418,6 +640,12 @@
             "state": "translated",
             "value": "Waiting for iCloud Keychain, or enter your recovery key."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente du Trousseau iCloud, ou saisissez votre clé de récupération."
+          }
         }
       }
     },
@@ -429,6 +657,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO MATCH"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN RÉSULTAT"
           }
         }
       }
@@ -442,6 +676,12 @@
             "state": "translated",
             "value": "Press ⌥⌘N to write one."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur ⌥⌘N pour en écrire une."
+          }
         }
       }
     },
@@ -453,6 +693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "STASH EMPTY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉSERVE VIDE"
           }
         }
       }
@@ -478,6 +724,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Glissez un fichier, du texte ou une image sur l'encoche, ou appuyez sur ⌘V, pour le garder ici pendant %lld jour."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Glissez un fichier, du texte ou une image sur l'encoche, ou appuyez sur ⌘V, pour le garder ici pendant %lld jours."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -489,6 +753,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOTHING RUNNING"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIEN EN COURS"
           }
         }
       }
@@ -502,6 +772,12 @@
             "state": "translated",
             "value": "NO USAGE PROVIDER"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN FOURNISSEUR D'UTILISATION"
+          }
         }
       }
     },
@@ -513,6 +789,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO COST DATA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUNE DONNÉE DE COÛT"
           }
         }
       }
@@ -526,6 +808,12 @@
             "state": "translated",
             "value": "NO HISTORY YET"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAS ENCORE D'HISTORIQUE"
+          }
         }
       }
     },
@@ -537,6 +825,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "READING LOGS…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LECTURE DES JOURNAUX…"
           }
         }
       }
@@ -550,6 +844,12 @@
             "state": "translated",
             "value": "Turn on a usage provider for Claude Code, Codex or Gemini CLI in Settings."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez un fournisseur d'utilisation pour Claude Code, Codex ou Gemini CLI dans les Réglages."
+          }
         }
       }
     },
@@ -561,6 +861,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
           }
         }
       }
@@ -574,6 +880,12 @@
             "state": "translated",
             "value": "Settings (⌘,)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages (⌘,)"
+          }
         }
       }
     },
@@ -585,6 +897,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Online · %1$@ · %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ligne · %1$@ · %2$@"
           }
         }
       }
@@ -598,6 +916,12 @@
             "state": "translated",
             "value": "Home"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil"
+          }
         }
       }
     },
@@ -610,6 +934,12 @@
             "state": "translated",
             "value": "needs attention"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "demande votre attention"
+          }
         }
       }
     },
@@ -618,6 +948,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VIGIE"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "VIGIE"
@@ -634,6 +970,12 @@
             "state": "translated",
             "value": "Open %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir %@"
+          }
         }
       }
     },
@@ -645,6 +987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hidden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué"
           }
         }
       }
@@ -658,6 +1006,12 @@
             "state": "translated",
             "value": "Privacy mode on"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode confidentialité activé"
+          }
         }
       }
     },
@@ -669,6 +1023,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copies the script's text"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie le texte du script"
           }
         }
       }
@@ -682,6 +1042,12 @@
             "state": "translated",
             "value": "Opens the script's link"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre le lien du script"
+          }
         }
       }
     },
@@ -693,6 +1059,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Runs the script's command"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécute la commande du script"
           }
         }
       }
@@ -706,6 +1078,12 @@
             "state": "translated",
             "value": "Author: %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auteur : %@"
+          }
         }
       }
     },
@@ -717,6 +1095,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Author: %@ (claimed by the file)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auteur : %@ (déclaré par le fichier)"
           }
         }
       }
@@ -730,6 +1114,12 @@
             "state": "translated",
             "value": "Author: not given"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auteur : non indiqué"
+          }
         }
       }
     },
@@ -741,6 +1131,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
@@ -754,6 +1150,12 @@
             "state": "translated",
             "value": "Close"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
         }
       }
     },
@@ -762,6 +1164,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Code"
@@ -778,6 +1186,12 @@
             "state": "translated",
             "value": "Code · %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code · %@"
+          }
         }
       }
     },
@@ -789,6 +1203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer"
           }
         }
       }
@@ -802,6 +1222,12 @@
             "state": "translated",
             "value": "Decline"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser"
+          }
         }
       }
     },
@@ -810,6 +1236,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentation"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Documentation"
@@ -826,6 +1258,12 @@
             "state": "translated",
             "value": "Downloading the script…"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement du script…"
+          }
         }
       }
     },
@@ -837,6 +1275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirm lets this file run on this Mac. Decline disables it on this Mac only; other Macs are not affected. Any change to the file asks again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer autorise ce fichier à s'exécuter sur ce Mac. Refuser le désactive sur ce Mac seulement ; les autres Macs ne sont pas touchés. Toute modification du fichier redemande une confirmation."
           }
         }
       }
@@ -850,6 +1294,12 @@
             "state": "translated",
             "value": "Whole file as text"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier complet en texte"
+          }
         }
       }
     },
@@ -858,6 +1308,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front matter"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Front matter"
@@ -874,6 +1330,12 @@
             "state": "translated",
             "value": "Confirm saves this file in your scripts folder on this Mac and runs it. Decline or Cancel leaves nothing behind."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmer enregistre ce fichier dans votre dossier de scripts sur ce Mac et l'exécute. Refuser ou Annuler ne laisse rien derrière."
+          }
         }
       }
     },
@@ -885,6 +1347,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No code block."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun bloc de code."
           }
         }
       }
@@ -898,6 +1366,12 @@
             "state": "translated",
             "value": "No documentation."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune documentation."
+          }
         }
       }
     },
@@ -909,6 +1383,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No front matter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun front matter."
           }
         }
       }
@@ -922,6 +1402,12 @@
             "state": "translated",
             "value": "Privacy mode hides the file. Turn it off to review and confirm."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode confidentialité masque le fichier. Désactivez-le pour examiner et confirmer."
+          }
         }
       }
     },
@@ -933,6 +1419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Source: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source : %@"
           }
         }
       }
@@ -946,6 +1438,12 @@
             "state": "translated",
             "value": "Review script"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examiner le script"
+          }
         }
       }
     },
@@ -957,6 +1455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not verified: its signature does not match any key this Vigie trusts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vérifié : sa signature ne correspond à aucune clé de confiance de ce Vigie."
           }
         }
       }
@@ -970,6 +1474,12 @@
             "state": "translated",
             "value": "Anyone could have written or changed this file. Read all of it before you confirm."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N'importe qui a pu écrire ou modifier ce fichier. Lisez-le en entier avant de confirmer."
+          }
         }
       }
     },
@@ -981,6 +1491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not verified: the file says it comes from another site."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vérifié : le fichier indique venir d'un autre site."
           }
         }
       }
@@ -994,6 +1510,12 @@
             "state": "translated",
             "value": "Not verified: this file is not signed."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vérifié : ce fichier n'est pas signé."
+          }
         }
       }
     },
@@ -1005,6 +1527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verified: Vigie Script repository"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié : dépôt de scripts Vigie"
           }
         }
       }
@@ -1018,6 +1546,12 @@
             "state": "translated",
             "value": "Scripts run as the user, with no sandbox. Only install scripts you trust."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les scripts s'exécutent avec vos droits, sans bac à sable. N'installez que des scripts de confiance."
+          }
         }
       }
     },
@@ -1029,6 +1563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "CHECKED JUST NOW"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VÉRIFIÉ À L'INSTANT"
           }
         }
       }
@@ -1042,6 +1582,12 @@
             "state": "translated",
             "value": "UPDATED %@ AGO"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIS À JOUR IL Y A %@"
+          }
         }
       }
     },
@@ -1053,6 +1599,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "UPDATED %lld MIN AGO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIS À JOUR IL Y A %lld MIN"
           }
         }
       }
@@ -1066,6 +1618,12 @@
             "state": "translated",
             "value": "UPDATED <1 MIN AGO"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIS À JOUR IL Y A <1 MIN"
+          }
         }
       }
     },
@@ -1077,6 +1635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOT CONFIRMED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NON CONFIRMÉ"
           }
         }
       }
@@ -1090,6 +1654,12 @@
             "state": "translated",
             "value": "Opens the Script Confirmation"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre la confirmation du script"
+          }
         }
       }
     },
@@ -1101,6 +1671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TEXT"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TEXTE"
           }
         }
       }
@@ -1114,6 +1690,12 @@
             "state": "translated",
             "value": "SCROLL ↓"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉFILER ↓"
+          }
         }
       }
     },
@@ -1125,6 +1707,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DISMISS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCARTER"
           }
         }
       }
@@ -1138,6 +1726,12 @@
             "state": "translated",
             "value": "FOCUS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ACTIVER"
+          }
         }
       }
     },
@@ -1146,6 +1740,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AGENT"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "AGENT"
@@ -1162,6 +1762,12 @@
             "state": "translated",
             "value": "PROJECT · LAST ACTION"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROJET · DERNIÈRE ACTION"
+          }
         }
       }
     },
@@ -1174,6 +1780,12 @@
             "state": "translated",
             "value": "STATUS · T+"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉTAT · T+"
+          }
         }
       }
     },
@@ -1182,6 +1794,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TERMINAL"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "TERMINAL"
@@ -1198,6 +1816,12 @@
             "state": "translated",
             "value": "SESSIONS · %lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESSIONS · %lld"
+          }
         }
       }
     },
@@ -1209,6 +1833,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SESSIONS · %1$lld · %2$lld ALERTS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESSIONS · %1$lld · %2$lld ALERTES"
           }
         }
       }
@@ -1222,6 +1852,12 @@
             "state": "translated",
             "value": "SESSIONS · %lld · 1 ALERT"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SESSIONS · %lld · 1 ALERTE"
+          }
         }
       }
     },
@@ -1233,6 +1869,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "↑↓ SELECT · ↵ FOCUS · ⌘1–9 TABS · ESC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↑↓ CHOISIR · ↵ ACTIVER · ⌘1–9 ONGLETS · ÉCHAP"
           }
         }
       }
@@ -1246,6 +1888,12 @@
             "state": "translated",
             "value": "%lld active"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld actives"
+          }
         }
       }
     },
@@ -1254,6 +1902,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agents"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Agents"
@@ -1270,6 +1924,12 @@
             "state": "translated",
             "value": "SORTED BY URGENCY"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRIÉ PAR URGENCE"
+          }
         }
       }
     },
@@ -1281,6 +1941,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a duration such as 90s, 15m or 1h30m."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une durée telle que 90s, 15m ou 1h30m."
           }
         }
       }
@@ -1294,6 +1960,12 @@
             "state": "translated",
             "value": "This change couldn't be saved."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette modification n'a pas pu être enregistrée."
+          }
         }
       }
     },
@@ -1305,6 +1977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a whole number."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nombre entier."
           }
         }
       }
@@ -1318,6 +1996,12 @@
             "state": "translated",
             "value": "Enter a number."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nombre."
+          }
         }
       }
     },
@@ -1329,6 +2013,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shortcut recording is unavailable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'enregistrement de raccourci est indisponible."
           }
         }
       }
@@ -1342,6 +2032,12 @@
             "state": "translated",
             "value": "Add"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
         }
       }
     },
@@ -1353,6 +2049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer"
           }
         }
       }
@@ -1366,6 +2068,12 @@
             "state": "translated",
             "value": "Choose…"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir…"
+          }
         }
       }
     },
@@ -1377,6 +2085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir"
           }
         }
       }
@@ -1390,6 +2104,12 @@
             "state": "translated",
             "value": "Reset to Default"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir la valeur par défaut"
+          }
         }
       }
     },
@@ -1401,6 +2121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
           }
         }
       }
@@ -1414,6 +2140,12 @@
             "state": "translated",
             "value": "Not set"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non défini"
+          }
         }
       }
     },
@@ -1425,6 +2157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stored in the Keychain."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stocké dans le Trousseau."
           }
         }
       }
@@ -1438,6 +2176,12 @@
             "state": "translated",
             "value": "Set"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Définir"
+          }
         }
       }
     },
@@ -1449,6 +2193,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré"
           }
         }
       }
@@ -1462,6 +2212,12 @@
             "state": "translated",
             "value": "Stored in the Keychain. Not available here."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stocké dans le Trousseau. Indisponible ici."
+          }
         }
       }
     },
@@ -1473,6 +2229,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendar settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages du calendrier"
           }
         }
       }
@@ -1486,6 +2248,12 @@
             "state": "translated",
             "value": "Allow access in System Settings › Privacy & Security › Calendars; Vigie only reads events."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez l'accès dans Réglages Système › Confidentialité et sécurité › Calendriers ; Vigie ne fait que lire les événements."
+          }
         }
       }
     },
@@ -1497,6 +2265,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vigie can't read your calendars"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie ne peut pas lire vos calendriers"
           }
         }
       }
@@ -1510,6 +2284,12 @@
             "state": "translated",
             "value": "CALENDAR ACCESS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ACCÈS AU CALENDRIER"
+          }
         }
       }
     },
@@ -1521,6 +2301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SETUP · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CONFIGURATION · %@"
           }
         }
       }
@@ -1534,6 +2320,12 @@
             "state": "translated",
             "value": "PIN"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉPINGLER"
+          }
         }
       }
     },
@@ -1545,6 +2337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "QUICK LOOK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APERÇU RAPIDE"
           }
         }
       }
@@ -1558,6 +2356,12 @@
             "state": "translated",
             "value": "REVEAL"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AFFICHER"
+          }
         }
       }
     },
@@ -1569,6 +2373,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "UNPIN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉSÉPINGLER"
           }
         }
       }
@@ -1582,6 +2392,12 @@
             "state": "translated",
             "value": "ADDED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AJOUTÉ"
+          }
         }
       }
     },
@@ -1593,6 +2409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "EXPIRES"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXPIRE"
           }
         }
       }
@@ -1606,6 +2428,12 @@
             "state": "translated",
             "value": "ITEM"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉLÉMENT"
+          }
         }
       }
     },
@@ -1614,6 +2442,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SOURCE"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "SOURCE"
@@ -1630,6 +2464,12 @@
             "state": "translated",
             "value": "STASH EMPTY"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉSERVE VIDE"
+          }
         }
       }
     },
@@ -1641,6 +2481,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "COPY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COPIER"
           }
         }
       }
@@ -1654,6 +2500,12 @@
             "state": "translated",
             "value": "DRAG OUT"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GLISSER"
+          }
         }
       }
     },
@@ -1665,6 +2517,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "MOVE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉPLACER"
           }
         }
       }
@@ -1678,6 +2536,12 @@
             "state": "translated",
             "value": "⌥ DRAG"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥ GLISSER"
+          }
         }
       }
     },
@@ -1689,6 +2553,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "␣ QUICK LOOK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "␣ APERÇU RAPIDE"
           }
         }
       }
@@ -1702,6 +2572,12 @@
             "state": "translated",
             "value": "On expiry: references leave the shelf, file untouched. Copies and saved items go to the Trash."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l'expiration : les références quittent l'étagère, fichier intact. Les copies et les éléments enregistrés vont à la Corbeille."
+          }
         }
       }
     },
@@ -1713,6 +2589,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingler"
           }
         }
       }
@@ -1726,6 +2608,12 @@
             "state": "translated",
             "value": "Quick Look"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu rapide"
+          }
         }
       }
     },
@@ -1737,6 +2625,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reveal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
           }
         }
       }
@@ -1750,6 +2644,12 @@
             "state": "translated",
             "value": "Send to"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer vers"
+          }
         }
       }
     },
@@ -1761,6 +2661,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unpin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désépingler"
           }
         }
       }
@@ -1774,6 +2680,12 @@
             "state": "translated",
             "value": "PINNED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉPINGLÉ"
+          }
         }
       }
     },
@@ -1785,6 +2697,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ASK AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMANDER À L'IA"
           }
         }
       }
@@ -1798,6 +2716,12 @@
             "state": "translated",
             "value": "Drop a file to start a session"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez un fichier pour démarrer une session"
+          }
         }
       }
     },
@@ -1809,6 +2733,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NO TARGETS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUNE DESTINATION"
           }
         }
       }
@@ -1822,6 +2752,12 @@
             "state": "translated",
             "value": "%1$@ in %2$@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dans %2$@"
+          }
         }
       }
     },
@@ -1833,6 +2769,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SEND TO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENVOYER VERS"
           }
         }
       }
@@ -1846,6 +2788,12 @@
             "state": "translated",
             "value": "DRAG · MOVE  ⌥ DRAG · COPY"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GLISSER · DÉPLACER  ⌥ GLISSER · COPIER"
+          }
         }
       }
     },
@@ -1857,6 +2805,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "BLOCKED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLOQUÉ"
           }
         }
       }
@@ -1870,6 +2824,12 @@
             "state": "translated",
             "value": "DONE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TERMINÉ"
+          }
         }
       }
     },
@@ -1881,6 +2841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DOWN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HORS SERVICE"
           }
         }
       }
@@ -1894,6 +2860,12 @@
             "state": "translated",
             "value": "DOWN SINCE %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HORS SERVICE DEPUIS %@"
+          }
         }
       }
     },
@@ -1905,6 +2877,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lldD"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldJ"
           }
         }
       }
@@ -1918,6 +2896,12 @@
             "state": "translated",
             "value": "%1$lldD %2$lldH"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lldJ %2$lldH"
+          }
         }
       }
     },
@@ -1926,6 +2910,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldH"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%lldH"
@@ -1942,6 +2932,12 @@
             "state": "translated",
             "value": "%1$lldH%2$02lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lldH%2$02lld"
+          }
         }
       }
     },
@@ -1953,6 +2949,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lldM"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldMIN"
           }
         }
       }
@@ -1966,6 +2968,12 @@
             "state": "translated",
             "value": "FAILED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCHEC"
+          }
         }
       }
     },
@@ -1977,6 +2985,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "FAILED · EXIT %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCHEC · CODE %lld"
           }
         }
       }
@@ -1990,6 +3004,12 @@
             "state": "translated",
             "value": "IDLE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INACTIF"
+          }
         }
       }
     },
@@ -1998,6 +3018,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -2014,6 +3040,12 @@
             "state": "translated",
             "value": "CHECKED %@ AGO"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VÉRIFIÉ IL Y A %@"
+          }
         }
       }
     },
@@ -2025,6 +3057,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "CHECKED %lld MIN AGO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VÉRIFIÉ IL Y A %lld MIN"
           }
         }
       }
@@ -2038,6 +3076,12 @@
             "state": "translated",
             "value": "CHECKED <1 MIN AGO"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VÉRIFIÉ IL Y A <1 MIN"
+          }
         }
       }
     },
@@ -2049,6 +3093,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SINCE %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEPUIS %@"
           }
         }
       }
@@ -2062,6 +3112,12 @@
             "state": "translated",
             "value": "RUNNING"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN COURS"
+          }
         }
       }
     },
@@ -2073,6 +3129,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "STALE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SANS SIGNAL"
           }
         }
       }
@@ -2086,6 +3148,12 @@
             "state": "translated",
             "value": "WARN"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALERTE"
+          }
         }
       }
     },
@@ -2094,6 +3162,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -2110,6 +3184,12 @@
             "state": "translated",
             "value": "WORKING"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN COURS"
+          }
         }
       }
     },
@@ -2122,6 +3202,12 @@
             "state": "translated",
             "value": "DISMISS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCARTER"
+          }
         }
       }
     },
@@ -2130,6 +3216,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAUSE"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "PAUSE"
@@ -2146,6 +3238,12 @@
             "state": "translated",
             "value": "REMOVE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RETIRER"
+          }
         }
       }
     },
@@ -2157,6 +3255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "RESET"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉINITIALISER"
           }
         }
       }
@@ -2170,6 +3274,12 @@
             "state": "translated",
             "value": "RESUME"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REPRENDRE"
+          }
         }
       }
     },
@@ -2181,6 +3291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SKIP"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PASSER"
           }
         }
       }
@@ -2194,6 +3310,12 @@
             "state": "translated",
             "value": "SNOOZE 5M"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REPORTER 5 MIN"
+          }
         }
       }
     },
@@ -2205,6 +3327,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "START BREAK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COMMENCER LA PAUSE"
           }
         }
       }
@@ -2218,6 +3346,12 @@
             "state": "translated",
             "value": "STOP"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ARRÊTER"
+          }
         }
       }
     },
@@ -2229,6 +3363,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "UNDO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ANNULER"
           }
         }
       }
@@ -2242,6 +3382,12 @@
             "state": "translated",
             "value": "BREAK DUE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAUSE À FAIRE"
+          }
         }
       }
     },
@@ -2253,6 +3399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "End time"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heure de fin"
           }
         }
       }
@@ -2266,6 +3418,12 @@
             "state": "translated",
             "value": "Name"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
         }
       }
     },
@@ -2277,6 +3435,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom (facultatif)"
           }
         }
       }
@@ -2290,6 +3454,12 @@
             "state": "translated",
             "value": "COUNTDOWN TO"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COMPTE À REBOURS JUSQU'AU"
+          }
         }
       }
     },
@@ -2301,6 +3471,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "+ COUNTDOWN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ COMPTE À REBOURS"
           }
         }
       }
@@ -2314,6 +3490,12 @@
             "state": "translated",
             "value": "New countdown to a clock time"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau compte à rebours jusqu'à une heure donnée"
+          }
         }
       }
     },
@@ -2326,6 +3508,12 @@
             "state": "translated",
             "value": "Minutes, optionally followed by a name"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes, éventuellement suivies d'un nom"
+          }
         }
       }
     },
@@ -2334,6 +3522,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "45"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "45"
@@ -2350,6 +3544,12 @@
             "state": "translated",
             "value": "↵ START"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↵ DÉMARRER"
+          }
         }
       }
     },
@@ -2358,6 +3558,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIN"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "MIN"
@@ -2374,6 +3580,12 @@
             "state": "translated",
             "value": "POMODORO"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POMODORO"
+          }
         }
       }
     },
@@ -2385,6 +3597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start a Pomodoro, %@ minutes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer un Pomodoro, %@ minutes"
           }
         }
       }
@@ -2398,6 +3616,12 @@
             "state": "translated",
             "value": "A Pomodoro is already running. Stop it to start another."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un Pomodoro est déjà en cours. Arrêtez-le pour en démarrer un autre."
+          }
         }
       }
     },
@@ -2409,6 +3633,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Work and break cycles: work, short break, long break (minutes)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycles de travail et de pause : travail, pause courte, pause longue (minutes)."
           }
         }
       }
@@ -2422,6 +3652,12 @@
             "state": "translated",
             "value": "Pomodoro, %@ minutes, already running"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomodoro, %@ minutes, déjà en cours"
+          }
         }
       }
     },
@@ -2433,6 +3669,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start a %lld minute timer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer un minuteur de %lld minutes"
           }
         }
       }
@@ -2446,6 +3688,12 @@
             "state": "translated",
             "value": "START"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉMARRER"
+          }
         }
       }
     },
@@ -2457,6 +3705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "QUICK START"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DÉMARRAGE RAPIDE"
           }
         }
       }
@@ -2470,6 +3724,12 @@
             "state": "translated",
             "value": "SORTED BY END TIME"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRIÉ PAR HEURE DE FIN"
+          }
         }
       }
     },
@@ -2481,6 +3741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "RUNNING · %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN COURS · %lld"
           }
         }
       }
@@ -2494,6 +3760,12 @@
             "state": "translated",
             "value": "REMOVED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RETIRÉ"
+          }
         }
       }
     },
@@ -2505,6 +3777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "elapsed %lld percent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pour cent écoulés"
           }
         }
       }
@@ -2518,6 +3796,12 @@
             "state": "translated",
             "value": "reset %1$@ in %2$@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "réinitialisation à %1$@ dans %2$@"
+          }
         }
       }
     },
@@ -2529,6 +3813,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ELAPSED %lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÉCOULÉ %lld %%"
           }
         }
       }
@@ -2542,6 +3832,12 @@
             "state": "translated",
             "value": "IN %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DANS %@"
+          }
         }
       }
     },
@@ -2553,6 +3849,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "AHEAD OF PACE · +%lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN AVANCE SUR LE RYTHME · +%lld"
           }
         }
       }
@@ -2566,6 +3868,12 @@
             "state": "translated",
             "value": "WARN · ≥ %lld%%"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALERTE · ≥ %lld %%"
+          }
         }
       }
     },
@@ -2577,6 +3885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "WITHIN PACE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DANS LE RYTHME"
           }
         }
       }
@@ -2590,6 +3904,12 @@
             "state": "translated",
             "value": "WITHIN PACE · +%lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DANS LE RYTHME · +%lld"
+          }
         }
       }
     },
@@ -2601,6 +3921,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "RESET"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉINIT."
           }
         }
       }
@@ -2614,6 +3940,12 @@
             "state": "translated",
             "value": "%lld%%"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
         }
       }
     },
@@ -2625,6 +3957,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DAILY QUOTA ONLY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QUOTA QUOTIDIEN SEULEMENT"
           }
         }
       }
@@ -2638,6 +3976,12 @@
             "state": "translated",
             "value": "LOCAL LOGS ONLY"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JOURNAUX LOCAUX SEULEMENT"
+          }
         }
       }
     },
@@ -2649,6 +3993,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
           }
         }
       }
@@ -2662,6 +4012,12 @@
             "state": "translated",
             "value": "WARN"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALERTE"
+          }
         }
       }
     },
@@ -2673,6 +4029,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "WEEKLY ONLY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEBDOMADAIRE SEULEMENT"
           }
         }
       }
@@ -2686,6 +4048,12 @@
             "state": "translated",
             "value": "Move down"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descendre"
+          }
         }
       }
     },
@@ -2697,6 +4065,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move up"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter"
           }
         }
       }
@@ -2710,6 +4084,12 @@
             "state": "translated",
             "value": "NO PLAN WINDOWS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUNE FENÊTRE DE FORFAIT"
+          }
         }
       }
     },
@@ -2721,6 +4101,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API RATE"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TARIF API"
           }
         }
       }
@@ -2734,6 +4120,12 @@
             "state": "translated",
             "value": "API RATE · SOME MODELS UNPRICED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TARIF API · CERTAINS MODÈLES SANS PRIX"
+          }
         }
       }
     },
@@ -2742,6 +4134,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "≈ %@"
@@ -2758,6 +4156,12 @@
             "state": "translated",
             "value": "ESTIMATE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESTIMATION"
+          }
         }
       }
     },
@@ -2766,6 +4170,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "—"
@@ -2782,6 +4192,12 @@
             "state": "translated",
             "value": "FROM LOCAL LOGS · OFFLINE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'APRÈS LES JOURNAUX LOCAUX · HORS LIGNE"
+          }
         }
       }
     },
@@ -2793,6 +4209,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ACCOUNTS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COMPTES"
           }
         }
       }
@@ -2806,6 +4228,12 @@
             "state": "translated",
             "value": "PROJECTS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROJETS"
+          }
         }
       }
     },
@@ -2817,6 +4245,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "COST · TODAY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COÛT · AUJOURD'HUI"
           }
         }
       }
@@ -2830,6 +4264,12 @@
             "state": "translated",
             "value": "%@, ahead of pace"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, en avance sur le rythme"
+          }
         }
       }
     },
@@ -2838,6 +4278,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -2854,6 +4300,12 @@
             "state": "translated",
             "value": "%@, stale"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, périmé"
+          }
         }
       }
     },
@@ -2865,6 +4317,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quota warning, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement de quota, %@"
           }
         }
       }
@@ -2878,6 +4336,12 @@
             "state": "translated",
             "value": "%1$@ %2$lld percent"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld pour cent"
+          }
         }
       }
     },
@@ -2889,6 +4353,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DRAG TO REORDER · ALSO IN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GLISSER POUR RÉORDONNER · AUSSI DANS LES"
           }
         }
       }
@@ -2902,6 +4372,12 @@
             "state": "translated",
             "value": "SETTINGS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RÉGLAGES"
+          }
         }
       }
     },
@@ -2910,6 +4386,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ %2$@"
@@ -2926,6 +4408,12 @@
             "state": "translated",
             "value": "Tokens, last 7 days: %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetons, 7 derniers jours : %@"
+          }
         }
       }
     },
@@ -2937,6 +4425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ALL AGENTS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TOUS LES AGENTS"
           }
         }
       }
@@ -2950,6 +4444,12 @@
             "state": "translated",
             "value": "TOKENS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JETONS"
+          }
         }
       }
     },
@@ -2961,6 +4461,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "HISTORY · 7D"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HISTORIQUE · 7J"
           }
         }
       }
@@ -2974,6 +4480,12 @@
             "state": "translated",
             "value": "Usage"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation"
+          }
         }
       }
     },
@@ -2986,6 +4498,12 @@
             "state": "translated",
             "value": "AHEAD OF PACE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN AVANCE SUR LE RYTHME"
+          }
         }
       }
     },
@@ -2994,6 +4512,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -3010,6 +4534,12 @@
             "state": "translated",
             "value": "%lld %%"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
         }
       }
     },
@@ -3022,6 +4552,12 @@
             "state": "translated",
             "value": "0 PROVIDERS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 FOURNISSEUR"
+          }
         }
       }
     },
@@ -3030,6 +4566,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘,"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "⌘,"
@@ -3046,6 +4588,12 @@
             "state": "translated",
             "value": "USAGE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UTILISATION"
+          }
         }
       }
     },
@@ -3054,6 +4602,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5H"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "5H"
@@ -3070,6 +4624,12 @@
             "state": "translated",
             "value": "5 hour window"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fenêtre de 5 heures"
+          }
         }
       }
     },
@@ -3081,6 +4641,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "DAY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JOUR"
           }
         }
       }
@@ -3094,6 +4660,12 @@
             "state": "translated",
             "value": "daily"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quotidienne"
+          }
         }
       }
     },
@@ -3105,6 +4677,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "WEEK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SEM."
           }
         }
       }
@@ -3118,6 +4696,12 @@
             "state": "translated",
             "value": "weekly"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hebdomadaire"
+          }
         }
       }
     },
@@ -3126,6 +4710,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Vigie"
@@ -3142,6 +4732,12 @@
             "state" : "translated",
             "value" : "STATUS WIDGET"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WIDGET D'ÉTAT"
+          }
         }
       }
     },
@@ -3153,6 +4749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NUMBER WIDGET"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WIDGET NUMÉRIQUE"
           }
         }
       }
@@ -3166,6 +4768,12 @@
             "state" : "translated",
             "value" : "TEXT WIDGET"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WIDGET TEXTE"
+          }
         }
       }
     },
@@ -3174,6 +4782,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -3190,6 +4804,12 @@
             "state" : "translated",
             "value" : "EXIT %lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CODE %lld"
+          }
         }
       }
     },
@@ -3201,6 +4821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TIMED OUT · %lldS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DÉLAI DÉPASSÉ · %lldS"
           }
         }
       }
@@ -3214,6 +4840,12 @@
             "state" : "translated",
             "value" : "exit %lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "code %lld"
+          }
         }
       }
     },
@@ -3225,6 +4857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RUNNING"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EN COURS"
           }
         }
       }
@@ -3238,6 +4876,12 @@
             "state" : "translated",
             "value" : "NOT SCHEDULED"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NON PLANIFIÉE"
+          }
         }
       }
     },
@@ -3249,6 +4893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dans %@"
           }
         }
       }
@@ -3262,6 +4912,12 @@
             "state" : "translated",
             "value" : "every %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toutes les %@"
+          }
         }
       }
     },
@@ -3270,6 +4926,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "—"
@@ -3286,6 +4948,12 @@
             "state" : "translated",
             "value" : "%.1f s"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f s"
+          }
         }
       }
     },
@@ -3294,6 +4962,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld s"
@@ -3310,6 +4984,12 @@
             "state" : "translated",
             "value" : "%lld m"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
         }
       }
     },
@@ -3322,6 +5002,12 @@
             "state" : "translated",
             "value" : "%1$lld m %2$lld s"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min %2$lld s"
+          }
         }
       }
     },
@@ -3330,6 +5016,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld h"
@@ -3346,6 +5038,12 @@
             "state" : "translated",
             "value" : "%1$lld h %2$lld m"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min"
+          }
         }
       }
     },
@@ -3357,6 +5055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ABOUT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À PROPOS"
           }
         }
       }
@@ -3370,6 +5074,12 @@
             "state" : "translated",
             "value" : "FROM %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEPUIS %@"
+          }
         }
       }
     },
@@ -3381,6 +5091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NO DOCUMENTATION"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUCUNE DOCUMENTATION"
           }
         }
       }
@@ -3394,6 +5110,12 @@
             "state" : "translated",
             "value" : "RUNS"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXÉCUTIONS"
+          }
         }
       }
     },
@@ -3405,6 +5127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NO RUNS YET"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUCUNE EXÉCUTION POUR L'INSTANT"
           }
         }
       }
@@ -3418,6 +5146,12 @@
             "state" : "translated",
             "value" : "LAST RUN"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DERNIÈRE EXÉCUTION"
+          }
         }
       }
     },
@@ -3429,6 +5163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NEXT RUN"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PROCHAINE EXÉCUTION"
           }
         }
       }
@@ -3442,6 +5182,12 @@
             "state" : "translated",
             "value" : "TIMEOUT"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DÉLAI MAX"
+          }
         }
       }
     },
@@ -3450,6 +5196,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOURCE"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SOURCE"
@@ -3466,6 +5218,12 @@
             "state" : "translated",
             "value" : "Reveal"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
         }
       }
     },
@@ -3477,6 +5235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows the script file in Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche le fichier du script dans le Finder"
           }
         }
       }
@@ -3490,6 +5254,12 @@
             "state" : "translated",
             "value" : "Open source"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la source"
+          }
         }
       }
     },
@@ -3501,6 +5271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the script file in its default editor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le fichier du script dans son éditeur par défaut"
           }
         }
       }
@@ -3514,6 +5290,12 @@
             "state" : "translated",
             "value" : "checked %@ ago"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vérifié il y a %@"
+          }
         }
       }
     },
@@ -3525,6 +5307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "updated %@ ago"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mis à jour il y a %@"
           }
         }
       }
@@ -3538,6 +5326,12 @@
             "state" : "translated",
             "value" : "About, from %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos, depuis %@"
+          }
         }
       }
     },
@@ -3549,6 +5343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécutions"
           }
         }
       }
@@ -3562,6 +5362,12 @@
             "state": "translated",
             "value": "Review script update"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examiner la mise à jour du script"
+          }
         }
       }
     },
@@ -3573,6 +5379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The confirmed version keeps running until you confirm this update. Decline and Vigie won't offer this version again; Close keeps it waiting."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version confirmée continue de s'exécuter jusqu'à ce que vous confirmiez cette mise à jour. Avec Refuser, Vigie ne proposera plus cette version ; Fermer la garde en attente."
           }
         }
       }
@@ -3586,6 +5398,12 @@
             "state": "translated",
             "value": "Changes"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifications"
+          }
         }
       }
     },
@@ -3598,6 +5416,12 @@
             "state": "translated",
             "value": "Whole new file"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau fichier complet"
+          }
         }
       }
     },
@@ -3606,6 +5430,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ → %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Version %1$@ → %2$@"
@@ -3622,6 +5452,12 @@
             "state": "translated",
             "value": "not given"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non indiquée"
+          }
         }
       }
     },
@@ -3633,6 +5469,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%1$lld −%2$lld lines"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%1$lld −%2$lld lignes"
           }
         }
       }
@@ -3646,6 +5488,12 @@
             "state": "translated",
             "value": "%lld unchanged lines"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lignes inchangées"
+          }
         }
       }
     },
@@ -3657,6 +5505,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Added: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutée : %@"
           }
         }
       }
@@ -3670,6 +5524,12 @@
             "state": "translated",
             "value": "Removed: %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimée : %@"
+          }
         }
       }
     },
@@ -3682,6 +5542,12 @@
             "state": "translated",
             "value": "UPDATE AVAILABLE"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MISE À JOUR DISPONIBLE"
+          }
         }
       }
     },
@@ -3693,6 +5559,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Review the update"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examiner la mise à jour"
           }
         }
       }

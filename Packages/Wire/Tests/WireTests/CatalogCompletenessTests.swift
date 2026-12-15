@@ -8,7 +8,6 @@ import Testing
     /// Repo-relative paths of catalogs that still lack French. A catalog in this list that is complete fails
     /// too, so the entry gets removed.
     static let pending: Set<String> = [
-        "Packages/VigieUI/Sources/VigieUI/Resources/Localizable.xcstrings",
     ]
 
     static func repoRoot(from file: String = #filePath) -> URL? {
