@@ -53,6 +53,14 @@ Codex writes one rollout file per session: `~/.codex/sessions/YYYY/MM/DD/rollout
   Agents shows it (`AgentAdapter.limitations`). Native `PermissionRequest` hooks could show blocked; they are not
   used yet.
 - Tool calls (`custom_tool_call`) are not mapped: their keys are not verified.
-- **Not wired yet:** the tailer is not started by `agents.sessions`, and `transcriptWatcher` is still nil.
+- **Wiring:** `CodexAdapter.transcriptWatcher` (`CodexTranscriptWatcher`, capability `transcriptWatch`) starts one
+  `CodexRolloutTailer` on `~/.codex/sessions`. `agents.sessions` runs it only while Codex is in the `adapters`
+  setting (connected) and its CLI version lets events through (AD-23); the events go to the same reducer as the
+  `notify` events (AD-5). The module drops any `needs.input` or `session.error` from a transcript source.
+- **One row per run:** the `notify` `thread-id` may differ from the rollout `session_id`. A `notify` event whose
+  id no rollout session reported joins the rollout session with the same `cwd` and the most recent activity (at
+  most 30 min before the event); the match is remembered. With no match (no `cwd`, other folder, too old, or the
+  rollout not seen) it makes its own session, as before. A rollout that Vigie only learns after its `notify`
+  event, with another id, gives a second row: the rule does not merge in that direction.
 - **Fixtures:** `Tests/Fixtures/rollout-sample/` is synthetic, labeled `0.173.0-alpha.4.1 (schema sample, synthetic)`.
   The `0.167.0` rollout shape is unverified (the files that gave the key names were written by `0.173.0-alpha.4.1`).

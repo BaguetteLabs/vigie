@@ -16,6 +16,16 @@ public struct TranscriptLine: Hashable, Sendable {
 public protocol TranscriptWatcher: Sendable {
     /// Lines appended to `path` from now on; the stream ends when the consumer cancels.
     func watch(path: URL) -> AsyncStream<TranscriptLine>
+
+    /// Story 8.2: events the adapter decodes itself from the agent's session files under `home`, in batches, until
+    /// the consumer cancels. `agents.sessions` starts it only while the adapter is connected and its version is
+    /// supported, and feeds the events to the same reducer as hook events (AD-5). nil (the default) when this
+    /// watcher only follows a path through ``watch(path:)``.
+    func events(home: URL, now: @escaping @Sendable () -> Date) -> AsyncStream<[AgentEvent]>?
+}
+
+extension TranscriptWatcher {
+    public func events(home: URL, now: @escaping @Sendable () -> Date) -> AsyncStream<[AgentEvent]>? { nil }
 }
 
 /// One usage-relevant record from an agent's local logs.

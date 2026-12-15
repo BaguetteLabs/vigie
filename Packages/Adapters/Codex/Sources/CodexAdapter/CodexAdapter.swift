@@ -36,21 +36,27 @@ public struct CodexAdapter: AgentAdapter {
 
     private let runner: any ProcessRunner
     private let fileReader: any ConfigFileReader
+    private let rolloutFiles: any RolloutFileSystem
 
     public init(
         runner: any ProcessRunner = SystemProcessRunner(),
-        fileReader: any ConfigFileReader = FileSystemConfigFileReader()
+        fileReader: any ConfigFileReader = FileSystemConfigFileReader(),
+        rolloutFiles: any RolloutFileSystem = DiskRolloutFileSystem()
     ) {
         self.runner = runner
         self.fileReader = fileReader
+        self.rolloutFiles = rolloutFiles
     }
 
     public var id: AgentID { Self.agentID }
 
     public var name: LocalizedStringResource { L10n.resource("codex.adapter.name") }
 
-    /// `notify` only: no `needs.input` and no `session.error` (see ``limitations``).
-    public var capabilities: Set<AgentCapability> { [.hooks] }
+    /// `notify` and the rollout files: no `needs.input` and no `session.error` (see ``limitations``).
+    public var capabilities: Set<AgentCapability> { [.hooks, .transcriptWatch] }
+
+    /// Story 8.2: the rollout files, tailed by `CodexRolloutTailer` (`CodexTranscriptWatcher`).
+    public var transcriptWatcher: (any TranscriptWatcher)? { CodexTranscriptWatcher(fileSystem: rolloutFiles) }
 
     /// Story 8.2: neither `notify` nor the rollout files can show a pending approval or an error, so no Codex
     /// session is ever blocked or failed. Native `PermissionRequest` hooks could show blocked; they are not used yet.

@@ -91,7 +91,7 @@ import Testing
 
     @Test func capabilitiesAreHonest() {
         let capabilities = CodexAdapter().capabilities
-        #expect(capabilities == [.hooks])
+        #expect(capabilities == [.hooks, .transcriptWatch])
         #expect(CodexAdapter().logReader == nil && CodexAdapter().usageProvider == nil)
     }
 

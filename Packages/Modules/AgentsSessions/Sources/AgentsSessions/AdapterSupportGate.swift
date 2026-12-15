@@ -40,6 +40,7 @@ extension AgentsSessionsModule {
         pipeline?.setSupport(support, for: adapter.id)
         adapterSupport[adapter.id] = support
         updateSupportAlert(adapter, support: support)
+        refreshTranscriptSources()
         return support
     }
 

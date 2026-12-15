@@ -41,6 +41,9 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     /// Posted by the host once the launch sequence completes (AD-6 step 6).
     nonisolated static let hostReadyTopic = "host.ready"
 
+    /// The default of the `adapters` setting.
+    nonisolated static let defaultAdapters = ["claude"]
+
     public nonisolated static let staticManifest = ModuleManifest(
         id: "agents.sessions",
         name: LocalizedStringResource("agentsSessions.module.name", bundle: bundle),
@@ -63,7 +66,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
             SettingDescriptor(
                 key: "adapters",
                 label: LocalizedStringResource("agentsSessions.setting.adapters", bundle: bundle),
-                kind: .list(of: .string, default: ["claude"]),
+                kind: .list(of: .string, default: defaultAdapters),
                 // Names the agent CLIs installed on this Mac (Story 16.4 scope audit).
                 scope: .local),
             SettingDescriptor(
@@ -133,6 +136,12 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
     public let projectFileSystem: any ProjectFileSystem
 
     @ObservationIgnored var eventTask: Task<Void, Never>?
+    /// The running transcript sources by adapter (`TranscriptSources.swift`, Story 8.2).
+    @ObservationIgnored var transcriptTasks: [AgentID: Task<Void, Never>] = [:]
+    /// Ties hook events to the transcript session they belong to.
+    @ObservationIgnored let transcriptLinker = TranscriptSessionLinker()
+    /// The clock the transcript sources date unreadable lines with (a test seam).
+    @ObservationIgnored let transcriptClock: @Sendable () -> Date
     @ObservationIgnored var readyTask: Task<Void, Never>?
     @ObservationIgnored private var expiryToken: RegistrationToken?
     @ObservationIgnored private var livenessToken: RegistrationToken?
@@ -218,8 +227,10 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         installedApps: any InstalledAppChecking = WorkspaceInstalledApps(),
         openSettings: (@MainActor @Sendable (String) -> Void)? = nil,
         versionRetryDelays: [Duration]? = nil,
-        retrySleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        retrySleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        transcriptClock: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.transcriptClock = transcriptClock
         self.versionRetryDelays = versionRetryDelays ?? Self.versionRetryDelays
         self.retrySleep = retrySleep
         self.adapters = adapters
@@ -280,13 +291,16 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         // Subscribe before returning (AD-6 launch order: modules subscribe before the spool replay).
         let stream = context.events.subscribe(topicPrefix: "agent.")
         let pipeline = HookPipeline(adapters: adapters, log: log)
+        let linker = transcriptLinker
         self.pipeline = pipeline
         // AD-23: no event is normalized before each adapter's support is known; the stream buffers meanwhile.
         eventTask = Task.detached { [weak self] in
             await self?.refreshAdapterSupport()
             for await message in stream {
-                let batch = pipeline.normalizeBatch(message)
+                var batch = pipeline.normalizeBatch(message)
                 guard !batch.events.isEmpty else { continue }
+                // Story 8.2: a hook event of an agent with a transcript source joins that source's session.
+                batch.events = linker.relink(batch.events)
                 // HEAD is read before the batch applies, so an alert in it names the branch as of now.
                 await self?.refreshBranches(adding: batch.events.compactMap { $0.context.cwd })
                 let save = await self?.apply(
@@ -349,6 +363,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
         livenessPaused = false
         eventTask?.cancel()
         eventTask = nil
+        stopAllTranscriptSources()
         readyTask?.cancel()
         readyTask = nil
         expiryToken?.cancel()
