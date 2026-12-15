@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Codex"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie cannot read %@ safely, so it changed nothing. Fix the file, or add the notify line by hand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie ne peut pas lire %@ sans risque et n'a rien modifié. Corrigez le fichier ou ajoutez la ligne notify à la main."
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Codex already runs %1$@ as its notify program, so Vigie changed nothing. To run both, set \"If notify is taken\" to \"Run both\" in this adapter's settings and connect again. Or set this line in ~/.codex/config.toml yourself: %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex exécute déjà %1$@ comme programme notify, donc Vigie n'a rien modifié. Pour exécuter les deux, réglez « Si notify est déjà pris » sur « Exécuter les deux » dans les réglages de cet adaptateur, puis reconnectez. Ou ajoutez vous-même cette ligne dans ~/.codex/config.toml : %2$@"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Vigie as the notify program in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter Vigie comme programme notify dans %@"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "Remove Vigie's notify program from %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer le programme notify de Vigie de %@"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore the previous notify program in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir le programme notify précédent dans %@"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "Run the existing notify program and Vigie together in %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter ensemble le programme notify existant et Vigie dans %@"
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leave empty to find codex on your login shell's PATH."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisser vide pour trouver codex dans le PATH de votre shell de connexion."
           }
         }
       }
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "Executable"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécutable"
+          }
         }
       }
     },
@@ -118,6 +172,12 @@
             "state" : "translated",
             "value" : "Codex runs one notify program. Ask: change nothing and explain. Run both: Vigie runs the existing program first, then reports; Disconnect restores it."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex exécute un seul programme notify. Demander : ne rien changer et expliquer. Exécuter les deux : Vigie exécute d'abord le programme existant, puis signale ; Déconnecter le rétablit."
+          }
         }
       }
     },
@@ -129,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If notify is taken"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si notify est déjà pris"
           }
         }
       }
