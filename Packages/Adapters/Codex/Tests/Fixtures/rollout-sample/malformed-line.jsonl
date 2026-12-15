@@ -1,0 +1,5 @@
+{"ordinal":0,"payload":{"cli_version":"0.173.0-alpha.4.1","cwd":"/work/sample-project","model_provider":"sample-provider","session_id":"00000000-0000-4000-8000-00000000a001","source":"cli"},"timestamp":"2026-12-01T10:00:00.000Z","type":"session_meta"}
+{not json at all
+{"ordinal":1,"payload":{"turn_id":"turn-1","type":"task_started"},"timestamp":"2026-12-01T10:00:01.000Z","type":"event_msg"}
+{"ordinal":2,"payload":
+{"ordinal":2,"payload":{"turn_id":"turn-1","type":"task_complete"},"timestamp":"2026-12-01T10:00:02.000Z","type":"event_msg"}

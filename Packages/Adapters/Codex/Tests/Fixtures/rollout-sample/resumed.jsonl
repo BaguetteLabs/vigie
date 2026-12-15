@@ -1,0 +1,20 @@
+{"ordinal":0,"payload":{"cli_version":"0.173.0-alpha.4.1","cwd":"/work/sample-project","model_provider":"sample-provider","session_id":"00000000-0000-4000-8000-00000000a001","source":"cli"},"timestamp":"2026-12-01T10:00:00.000Z","type":"session_meta"}
+{"ordinal":1,"payload":{"approval_policy":"on-request","cwd":"/work/sample-project","model":"sample-model","sandbox_policy":{"mode":"workspace-write"},"turn_id":"turn-1"},"timestamp":"2026-12-01T10:00:01.000Z","type":"turn_context"}
+{"ordinal":2,"payload":{"turn_id":"turn-1","type":"task_started"},"timestamp":"2026-12-01T10:00:01.000Z","type":"event_msg"}
+{"ordinal":3,"payload":{"content":[{"text":"synthetic prompt","type":"output_text"}],"role":"user","type":"message"},"timestamp":"2026-12-01T10:00:02.000Z","type":"response_item"}
+{"ordinal":4,"payload":{"summary":[],"type":"reasoning"},"timestamp":"2026-12-01T10:00:03.000Z","type":"response_item"}
+{"ordinal":5,"payload":{"call_id":"call-1","name":"sample_tool","type":"custom_tool_call"},"timestamp":"2026-12-01T10:00:04.000Z","type":"response_item"}
+{"ordinal":6,"payload":{"call_id":"call-1","output":"synthetic output","type":"custom_tool_call_output"},"timestamp":"2026-12-01T10:00:05.000Z","type":"response_item"}
+{"ordinal":7,"payload":{"content":[{"text":"synthetic answer","type":"output_text"}],"role":"assistant","type":"message"},"timestamp":"2026-12-01T10:00:06.000Z","type":"response_item"}
+{"ordinal":8,"payload":{"info":{"total_token_usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}},"type":"token_count"},"timestamp":"2026-12-01T10:00:07.000Z","type":"event_msg"}
+{"ordinal":9,"payload":{"turn_id":"turn-1","type":"task_complete"},"timestamp":"2026-12-01T10:00:08.000Z","type":"event_msg"}
+{"ordinal":10,"payload":{"cli_version":"0.173.0-alpha.4.1","cwd":"/work/sample-project","model_provider":"sample-provider","session_id":"00000000-0000-4000-8000-00000000a001","source":"resume"},"timestamp":"2026-12-01T11:00:00.000Z","type":"session_meta"}
+{"ordinal":11,"payload":{"approval_policy":"on-request","cwd":"/work/sample-project","model":"sample-model","sandbox_policy":{"mode":"workspace-write"},"turn_id":"turn-2"},"timestamp":"2026-12-01T10:02:01.000Z","type":"turn_context"}
+{"ordinal":12,"payload":{"turn_id":"turn-2","type":"task_started"},"timestamp":"2026-12-01T10:02:01.000Z","type":"event_msg"}
+{"ordinal":13,"payload":{"content":[{"text":"synthetic prompt","type":"output_text"}],"role":"user","type":"message"},"timestamp":"2026-12-01T10:02:02.000Z","type":"response_item"}
+{"ordinal":14,"payload":{"summary":[],"type":"reasoning"},"timestamp":"2026-12-01T10:02:03.000Z","type":"response_item"}
+{"ordinal":15,"payload":{"call_id":"call-1","name":"sample_tool","type":"custom_tool_call"},"timestamp":"2026-12-01T10:02:04.000Z","type":"response_item"}
+{"ordinal":16,"payload":{"call_id":"call-1","output":"synthetic output","type":"custom_tool_call_output"},"timestamp":"2026-12-01T10:02:05.000Z","type":"response_item"}
+{"ordinal":17,"payload":{"content":[{"text":"synthetic answer","type":"output_text"}],"role":"assistant","type":"message"},"timestamp":"2026-12-01T10:02:06.000Z","type":"response_item"}
+{"ordinal":18,"payload":{"info":{"total_token_usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}},"type":"token_count"},"timestamp":"2026-12-01T10:02:07.000Z","type":"event_msg"}
+{"ordinal":19,"payload":{"turn_id":"turn-2","type":"task_complete"},"timestamp":"2026-12-01T10:02:08.000Z","type":"event_msg"}

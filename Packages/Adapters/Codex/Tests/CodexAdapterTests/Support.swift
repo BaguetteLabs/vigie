@@ -68,7 +68,7 @@ enum FixtureCatalog {
             (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]))
             ?? []
         return items.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-            .map(\.lastPathComponent).sorted()
+            .map(\.lastPathComponent).filter { AgentVersion(raw: $0).semver != nil }.sorted()
     }
 
     static func names(version: String) -> [String] {
