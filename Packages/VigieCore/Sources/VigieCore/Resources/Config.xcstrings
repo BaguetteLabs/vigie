@@ -10,6 +10,12 @@
             "state": "translated",
             "value": "Mode"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dark"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state": "translated",
             "value": "Light"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "System"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Système"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state": "translated",
             "value": "Presence"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Présence"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discrète"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state": "translated",
             "value": "Full"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complète"
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Theme"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème"
           }
         }
       }
@@ -106,6 +154,12 @@
             "state": "translated",
             "value": "Maximum side width"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur maximale des ailes"
+          }
         }
       }
     },
@@ -117,6 +171,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notch overlap"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chevauchement de l'encoche"
           }
         }
       }
@@ -130,6 +190,12 @@
             "state": "translated",
             "value": "Notch side inset"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrait latéral de l'encoche"
+          }
         }
       }
     },
@@ -141,6 +207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peek"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu"
           }
         }
       }
@@ -154,6 +226,12 @@
             "state": "translated",
             "value": "Peek duration"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée de l'aperçu"
+          }
         }
       }
     },
@@ -165,6 +243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Items per side"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments par côté"
           }
         }
       }
@@ -178,6 +262,12 @@
             "state": "translated",
             "value": "Allowed on"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisé le"
+          }
         }
       }
     },
@@ -189,6 +279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Display"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran"
           }
         }
       }
@@ -202,6 +298,12 @@
             "state": "translated",
             "value": "Close when the pointer leaves"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer quand le pointeur s'éloigne"
+          }
         }
       }
     },
@@ -213,6 +315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expand shortcut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourci d'ouverture"
           }
         }
       }
@@ -226,6 +334,12 @@
             "state": "translated",
             "value": "Hide in full screen"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer en plein écran"
+          }
         }
       }
     },
@@ -237,6 +351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Return to Home after"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à l'Accueil après"
           }
         }
       }
@@ -250,6 +370,12 @@
             "state": "translated",
             "value": "Immediately"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immédiatement"
+          }
         }
       }
     },
@@ -258,6 +384,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "10 min"
@@ -274,6 +406,12 @@
             "state": "translated",
             "value": "2 min"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 min"
+          }
         }
       }
     },
@@ -282,6 +420,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 s"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "30 s"
@@ -298,6 +442,12 @@
             "state": "translated",
             "value": "Never"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
+          }
         }
       }
     },
@@ -309,6 +459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hover delay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délai au survol"
           }
         }
       }
@@ -322,6 +478,12 @@
             "state": "translated",
             "value": "Launch at login"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir à la connexion"
+          }
         }
       }
     },
@@ -333,6 +495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open on hover"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir au survol"
           }
         }
       }
@@ -346,6 +514,12 @@
             "state": "translated",
             "value": "Tab order"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordre des onglets"
+          }
         }
       }
     },
@@ -357,6 +531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Home cards"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartes de l'Accueil"
           }
         }
       }
@@ -370,6 +550,12 @@
             "state": "translated",
             "value": "Backup"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde"
+          }
         }
       }
     },
@@ -381,6 +567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "CLI path"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemin de la CLI"
           }
         }
       }
@@ -394,6 +586,12 @@
             "state": "translated",
             "value": "Installed at"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé le"
+          }
         }
       }
     },
@@ -405,6 +603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edited file"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier modifié"
           }
         }
       }
@@ -418,6 +622,12 @@
             "state": "translated",
             "value": "Screen of the front window"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran de la fenêtre au premier plan"
+          }
         }
       }
     },
@@ -429,6 +639,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Screen of the mouse pointer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran du pointeur de la souris"
           }
         }
       }
@@ -442,6 +658,12 @@
             "state": "translated",
             "value": "Ring + time"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anneau + temps"
+          }
         }
       }
     },
@@ -453,6 +675,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Off"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
           }
         }
       }
@@ -466,6 +694,12 @@
             "state": "translated",
             "value": "Ring"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anneau"
+          }
         }
       }
     },
@@ -477,6 +711,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remaining time"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps restant"
           }
         }
       }
@@ -490,6 +730,12 @@
             "state": "translated",
             "value": "When Focus ends"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À la fin de la Concentration"
+          }
         }
       }
     },
@@ -501,6 +747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drop missed alerts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer les alertes manquées"
           }
         }
       }
@@ -514,6 +766,12 @@
             "state": "translated",
             "value": "Show the latest per module"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la dernière de chaque module"
+          }
         }
       }
     },
@@ -525,6 +783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cooldown"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délai de repos"
           }
         }
       }
@@ -538,6 +802,12 @@
             "state": "translated",
             "value": "Minimum severity"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravité minimale"
+          }
         }
       }
     },
@@ -550,6 +820,12 @@
             "state": "translated",
             "value": "Critical"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critique"
+          }
         }
       }
     },
@@ -558,6 +834,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Info"
@@ -574,6 +856,12 @@
             "state": "translated",
             "value": "Warning"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement"
+          }
         }
       }
     },
@@ -585,6 +873,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quiet hours"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heures calmes"
           }
         }
       }
@@ -598,6 +892,12 @@
             "state": "translated",
             "value": "Automatic (when sharing or recording)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique (pendant un partage ou un enregistrement d'écran)"
+          }
         }
       }
     },
@@ -609,6 +909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Force on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours activé"
           }
         }
       }
@@ -622,6 +928,12 @@
             "state": "translated",
             "value": "Blocked sound"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son de blocage"
+          }
         }
       }
     },
@@ -633,6 +945,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Break reminder sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son du rappel de pause"
           }
         }
       }
@@ -646,6 +964,12 @@
             "state": "translated",
             "value": "Calendar reminder sound"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son du rappel de calendrier"
+          }
         }
       }
     },
@@ -657,6 +981,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son de fin"
           }
         }
       }
@@ -670,6 +1000,12 @@
             "state": "translated",
             "value": "Sounds"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sons"
+          }
         }
       }
     },
@@ -681,6 +1017,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Failed sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son d'échec"
           }
         }
       }
@@ -694,6 +1036,12 @@
             "state": "translated",
             "value": "Quota warning sound"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son d'avertissement de quota"
+          }
         }
       }
     },
@@ -705,6 +1053,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timer end sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son de fin de minuteur"
           }
         }
       }
@@ -718,6 +1072,12 @@
             "state": "translated",
             "value": "Sync with iCloud"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchroniser avec iCloud"
+          }
         }
       }
     },
@@ -729,6 +1089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check for updates automatically"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher automatiquement les mises à jour"
           }
         }
       }
@@ -742,6 +1108,12 @@
             "state": "translated",
             "value": "Install updates automatically"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer automatiquement les mises à jour"
+          }
         }
       }
     },
@@ -753,6 +1125,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Update channel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canal de mise à jour"
           }
         }
       }
@@ -766,6 +1144,12 @@
             "state": "translated",
             "value": "Beta"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bêta"
+          }
         }
       }
     },
@@ -774,6 +1158,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stable"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Stable"
@@ -790,6 +1180,12 @@
             "state": "translated",
             "value": "Update check interval"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalle de recherche des mises à jour"
+          }
         }
       }
     },
@@ -801,6 +1197,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Update price table"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour la table des tarifs"
           }
         }
       }
@@ -814,6 +1216,12 @@
             "state": "translated",
             "value": "Vigie downloads the signed list of model prices used for cost estimates at the update check interval. Off: the prices bundled with this version are used and no request is made."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie télécharge la liste signée des tarifs des modèles utilisée pour les estimations de coût, à l'intervalle de recherche des mises à jour. Désactivé : les tarifs inclus dans cette version sont utilisés et aucune requête n'est faite."
+          }
         }
       }
     },
@@ -825,6 +1233,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "When idle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au repos"
           }
         }
       }
@@ -838,6 +1252,12 @@
             "state": "translated",
             "value": "Hide"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer"
+          }
         }
       }
     },
@@ -849,6 +1269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder"
           }
         }
       }
@@ -862,6 +1288,12 @@
             "state": "translated",
             "value": "Shrink"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire"
+          }
         }
       }
     },
@@ -873,6 +1305,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Placement"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emplacement"
           }
         }
       }
@@ -886,6 +1324,12 @@
             "state": "translated",
             "value": "Below the menu bar"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous la barre des menus"
+          }
         }
       }
     },
@@ -898,6 +1342,12 @@
             "state": "translated",
             "value": "In the menu bar"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la barre des menus"
+          }
         }
       }
     },
@@ -906,6 +1356,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Position"
@@ -922,6 +1378,12 @@
             "state": "translated",
             "value": "Center"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centre"
+          }
         }
       }
     },
@@ -934,6 +1396,12 @@
             "state": "translated",
             "value": "Right"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Droite"
+          }
         }
       }
     },
@@ -942,6 +1410,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Style"
@@ -958,6 +1432,12 @@
             "state": "translated",
             "value": "Black"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noir"
+          }
         }
       }
     },
@@ -969,6 +1449,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menu bar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre des menus"
           }
         }
       }
@@ -982,6 +1468,12 @@
             "state": "translated",
             "value": "Virtual notch width"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur de l'encoche virtuelle"
+          }
         }
       }
     },
@@ -993,6 +1485,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Focus filter set up"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtre de Concentration configuré"
           }
         }
       }
@@ -1006,6 +1504,12 @@
             "state": "translated",
             "value": "Confirmed file (SHA-256)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier confirmé (SHA-256)"
+          }
         }
       }
     },
@@ -1017,6 +1521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Declined file (SHA-256)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier refusé (SHA-256)"
           }
         }
       }
@@ -1030,6 +1540,12 @@
             "state": "translated",
             "value": "Enabled on this Mac"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé sur ce Mac"
+          }
         }
       }
     },
@@ -1041,6 +1557,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installed from"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé depuis"
           }
         }
       }
@@ -1054,6 +1576,12 @@
             "state": "translated",
             "value": "Signature fetched from"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signature récupérée depuis"
+          }
         }
       }
     },
@@ -1065,6 +1593,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installed on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé le"
           }
         }
       }
@@ -1078,6 +1612,12 @@
             "state": "translated",
             "value": "Declined update (SHA-256)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour refusée (SHA-256)"
+          }
         }
       }
     },
@@ -1089,6 +1629,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Config folder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier de config"
           }
         }
       }
@@ -1102,6 +1648,12 @@
             "state": "translated",
             "value": "Idle color"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur d'inactivité"
+          }
         }
       }
     },
@@ -1113,6 +1665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Working color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur d'activité"
           }
         }
       }
@@ -1126,6 +1684,12 @@
             "state": "translated",
             "value": "Done color"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur de fin"
+          }
         }
       }
     },
@@ -1137,6 +1701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blocked color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur de blocage"
           }
         }
       }
@@ -1150,6 +1720,12 @@
             "state": "translated",
             "value": "Failed color"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur d'échec"
+          }
         }
       }
     },
@@ -1161,6 +1737,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Within pace color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur dans le rythme"
           }
         }
       }
@@ -1174,6 +1756,12 @@
             "state": "translated",
             "value": "Ahead of pace color"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur en avance sur le rythme"
+          }
         }
       }
     },
@@ -1186,6 +1774,12 @@
             "state": "translated",
             "value": "Quota warning color"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur d'avertissement de quota"
+          }
         }
       }
     },
@@ -1197,6 +1791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Setup completed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuration terminée"
           }
         }
       }

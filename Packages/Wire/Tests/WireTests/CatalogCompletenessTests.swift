@@ -8,8 +8,6 @@ import Testing
     /// Repo-relative paths of catalogs that still lack French. A catalog in this list that is complete fails
     /// too, so the entry gets removed.
     static let pending: Set<String> = [
-        "Packages/VigieCore/Sources/VigieCore/Resources/Config.xcstrings",
-        "Packages/VigieCore/Sources/VigieCore/Resources/Localizable.xcstrings",
         "Packages/VigieUI/Sources/VigieUI/Resources/Localizable.xcstrings",
     ]
 
