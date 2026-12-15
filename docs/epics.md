@@ -1016,7 +1016,7 @@ So that agent-written code is gated from day one and fork PRs are safe.
 
 **Given** the built app bundle
 **When** the locale check step runs
-**Then** it fails if any shipped locale is missing from the bundle (English only for now)
+**Then** it fails if any shipped locale is missing from the bundle (English and French)
 
 **Given** later stories add the theme generator, adapter fixtures and the ConfigStore corpus
 **When** they land

@@ -50,7 +50,7 @@ A modular macOS notch companion. It works on Macs with a physical notch and on p
 | Notes | Notes folder, end-to-end encrypted (§7.6) |
 | Scripts | `<config folder>/modules/` |
 | Secrets | Keychain only (AI auth tokens, script settings marked secret); never in config files, never synced |
-| Language | English first; every string goes through i18n from the first commit |
+| Language | English and French (French added 2026-12-15); every string goes through i18n from the first commit |
 
 ### 2.1 License and business model
 - **License: GNU GPLv3 only (`GPL-3.0-only`)** (decided 2026-11-25). This replaces the 2026-11-06 decision "closed source for now, no license (all rights reserved)", which had itself superseded the GPL-3.0 and donationware model of earlier drafts. Donationware and the Settings "Support" pane in EXPERIENCE.md stay superseded (2026-11-06); the license change does not reinstate them. The code repository is public since 2026-11-25 (was private from 2026-11-06, AD-20).
