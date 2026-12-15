@@ -57,12 +57,15 @@ public struct ConfigDifference: Sendable, Equatable {
     /// Mac has no setting beyond the defaults (nothing to lose by adopting iCloud's).
     ///
     /// - Parameters:
+    ///   - adoptsWhenThisMacIsDefault: A `thisMac` document that holds only defaults needs no choice (turning
+    ///     sync on adopts iCloud's). False when turning sync off, where adopting `thisMac` would drop the
+    ///     settings the user sees now.
     ///   - isMachineSpecific: The key is a `.local` setting; it never counts.
     ///   - isSensitive: The key is a secret or looks sensitive; its values are never held.
     ///   - defaultValues: The values that count as the default of a key (the declared default and the shipped
     ///     file's, which may spell a duration differently); empty for a key without one.
     public static func between(
-        thisMac: ConfigDocument, iCloud: ConfigDocument,
+        thisMac: ConfigDocument, iCloud: ConfigDocument, adoptsWhenThisMacIsDefault: Bool = true,
         isMachineSpecific: (ConfigKeyPath) -> Bool,
         isSensitive: (ConfigKeyPath) -> Bool = looksSensitive,
         defaultValues: (ConfigKeyPath) -> [ConfigValue] = { _ in [] }
@@ -73,7 +76,7 @@ public struct ConfigDifference: Sendable, Equatable {
             guard let value else { return false }
             return defaultValues(path).contains { equivalent($0, value) }
         }
-        if mine.allSatisfy({ isDefault($0.key, $0.value) }) { return nil }
+        if adoptsWhenThisMacIsDefault, mine.allSatisfy({ isDefault($0.key, $0.value) }) { return nil }
         let iCloudIsDefault = theirs.allSatisfy { isDefault($0.key, $0.value) }
 
         var entries: [Entry] = []

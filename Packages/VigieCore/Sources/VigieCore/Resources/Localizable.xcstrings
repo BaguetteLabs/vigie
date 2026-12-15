@@ -493,6 +493,42 @@
         }
       }
     },
+    "settings.sync.choiceOff.text": {
+      "comment": "Sync choice shown when turning sync off and this Mac's local config folder already holds a config.toml that differs from the iCloud one. %lld is the number of differing settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac already has its own settings file, different from the one in iCloud Drive › Vigie (%lld differences). Choose which to keep on this Mac."
+          }
+        }
+      }
+    },
+    "settings.sync.choiceOff.keepICloud": {
+      "comment": "Button when turning sync off: the iCloud settings replace this Mac's old local copy, which is backed up.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the iCloud settings on this Mac"
+          }
+        }
+      }
+    },
+    "settings.sync.choiceOff.keepThisMac": {
+      "comment": "Button when turning sync off: this Mac's old local settings file is used as it is; the iCloud settings are backed up.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep this Mac's old settings"
+          }
+        }
+      }
+    },
     "settings.sync.review.thisMac": {
       "comment": "Review column and choice: the value on this Mac.",
       "extractionState": "manual",

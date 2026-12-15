@@ -72,9 +72,12 @@ extension ConfigStore {
     }
 
     /// The differences between this Mac's config and iCloud's that need a choice, or nil (Story 16.4).
-    public func difference(thisMac: ConfigDocument, iCloud: ConfigDocument) -> ConfigDifference? {
+    public func difference(
+        thisMac: ConfigDocument, iCloud: ConfigDocument, adoptsWhenThisMacIsDefault: Bool = true
+    ) -> ConfigDifference? {
         ConfigDifference.between(
-            thisMac: thisMac, iCloud: iCloud, isMachineSpecific: { self.isMachineSpecific($0) },
+            thisMac: thisMac, iCloud: iCloud, adoptsWhenThisMacIsDefault: adoptsWhenThisMacIsDefault,
+            isMachineSpecific: { self.isMachineSpecific($0) },
             isSensitive: { self.isSensitive($0) }, defaultValues: { self.defaultValues(for: $0) })
     }
 

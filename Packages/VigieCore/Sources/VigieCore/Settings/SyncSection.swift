@@ -82,9 +82,11 @@ public final class SyncPaneModel {
             text += " " + SettingsText.string("settings.sync.confirm.adopt")
         }
         if let difference = pending.difference {
-            text = SettingsText.format(
-                difference.iCloudIsDefault ? "settings.sync.choice.textDefault" : "settings.sync.choice.text",
-                difference.entries.count)
+            let key =
+                pending.turnsOn
+                ? (difference.iCloudIsDefault ? "settings.sync.choice.textDefault" : "settings.sync.choice.text")
+                : "settings.sync.choiceOff.text"
+            text = SettingsText.format(key, difference.entries.count)
         }
         if pending.backsUpConfig {
             let folder = controller.environment.abbreviatingHome(pending.backupsFolder)
@@ -275,13 +277,19 @@ struct SyncChoiceView: View {
             Button {
                 Task { await model.resolve(.uploadThisMac) }
             } label: {
-                Text(SettingsText.resource("settings.sync.choice.upload"))
+                Text(
+                    SettingsText.resource(
+                        model.pending?.turnsOn == false
+                            ? "settings.sync.choiceOff.keepThisMac" : "settings.sync.choice.upload"))
             }
             .keyboardShortcut(model.pending?.defaultResolution == .uploadThisMac ? .defaultAction : nil)
             Button {
                 Task { await model.resolve(.useICloud) }
             } label: {
-                Text(SettingsText.resource("settings.sync.choice.useICloud"))
+                Text(
+                    SettingsText.resource(
+                        model.pending?.turnsOn == false
+                            ? "settings.sync.choiceOff.keepICloud" : "settings.sync.choice.useICloud"))
             }
             .keyboardShortcut(model.pending?.defaultResolution == .useICloud ? .defaultAction : nil)
         }

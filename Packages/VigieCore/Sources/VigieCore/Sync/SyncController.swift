@@ -16,8 +16,10 @@ public struct SyncPlan: Sendable, Equatable {
     public let previousNotesRecord: String?
     /// Where this Mac's config files are backed up before they move, are adopted or replaced (Story 16.4).
     public let backupsFolder: URL
-    /// The settings that differ between this Mac and the iCloud config this Mac would adopt; nil when there is
-    /// nothing to choose (Story 16.4). Set only when turning sync on.
+    /// The settings that differ between this Mac's `config.toml` and iCloud's, when the move would adopt a
+    /// config already in the target folder; nil when there is nothing to choose (Story 16.4). Turning on: this
+    /// Mac's files against the iCloud config it would adopt. Turning off: the iCloud config against the stale
+    /// copy the local default folder already holds.
     public let difference: ConfigDifference?
 
     /// This Mac's config files are backed up when the config folder changes.
@@ -31,10 +33,12 @@ public struct SyncPlan: Sendable, Equatable {
     public var needsChoice: Bool { difference != nil }
 
     /// iCloud's config holds only defaults while this Mac's is customized (Story 16.4).
-    public var iCloudIsDefault: Bool { difference?.iCloudIsDefault ?? false }
+    /// Only when turning on.
+    public var iCloudIsDefault: Bool { turnsOn && (difference?.iCloudIsDefault ?? false) }
 
-    /// The action the choice offers first: uploading this Mac's settings when iCloud holds only defaults,
-    /// otherwise using iCloud's. Nil when no choice is needed.
+    /// The action the choice offers first. Turning on: uploading this Mac's settings when iCloud holds only
+    /// defaults, otherwise using iCloud's. Turning off: keeping the iCloud settings, which are the ones the user
+    /// sees now. Nil when no choice is needed.
     public var defaultResolution: SyncResolution? {
         guard needsChoice else { return nil }
         return iCloudIsDefault ? .uploadThisMac : .useICloud
@@ -48,12 +52,17 @@ public struct SyncPlan: Sendable, Equatable {
 }
 
 /// How the user settled a config that differs from iCloud's (Story 16.4).
+///
+/// Turning sync off reads them from the other side: "this Mac" is the stale `config.toml` the local default folder
+/// already holds, and the move would adopt it.
 public enum SyncResolution: Sendable, Equatable {
-    /// Adopt iCloud's config; this Mac's files are kept in the backup.
+    /// Turning on: adopt iCloud's config; this Mac's files are kept in the backup. Turning off: keep the iCloud
+    /// settings on this Mac: they replace the local copy, which is kept in the backup.
     case useICloud
-    /// Replace iCloud's `config.toml` with this Mac's; iCloud's is kept in the backup.
+    /// Turning on: replace iCloud's `config.toml` with this Mac's; iCloud's is kept in the backup. Turning off:
+    /// keep this Mac's old settings: the stale local copy is adopted as it is.
     case uploadThisMac
-    /// Write the chosen keys of this Mac into iCloud's `config.toml` (keys not listed keep iCloud's value).
+    /// Write the chosen keys of this Mac into the config that is kept (keys not listed keep iCloud's value).
     case merge([ConfigKeyPath: ConfigDifference.Side])
 }
 
@@ -166,26 +175,41 @@ public final class SyncController {
             turnsOn: true, configTarget: environment.iCloudConfigFolderURL,
             notesTarget: environment.iCloudNotesFolderURL)
         guard let config = base.config, config.adopts else { return base }
+        return try await comparing(base, config)
+    }
+
+    /// Reads both `config.toml` files of an adopting move and attaches what differs to the plan.
+    private func comparing(_ base: SyncPlan, _ config: ConfigRelocationPlan) async throws(SyncError) -> SyncPlan {
         let file = AppEnvironment.configFileName
-        switch await configStore.readConfigDocument(at: config.target.appendingPathComponent(file)) {
+        let thisMacFolder = base.turnsOn ? config.current : config.target
+        let iCloudFolder = base.turnsOn ? config.target : config.current
+        switch await configStore.readConfigDocument(at: iCloudFolder.appendingPathComponent(file)) {
         case .pending: throw .downloadsPending(1)
         case .missing, .invalid: return base
         case .document(let iCloud):
             guard
                 case .document(let thisMac) = await configStore.readConfigDocument(
-                    at: config.current.appendingPathComponent(file))
+                    at: thisMacFolder.appendingPathComponent(file))
             else { return base }
-            let difference = configStore.difference(thisMac: thisMac, iCloud: iCloud)
+            // Turning off, a default local copy is not "nothing to lose": adopting it would drop the iCloud
+            // settings the user sees now.
+            let difference = configStore.difference(
+                thisMac: thisMac, iCloud: iCloud, adoptsWhenThisMacIsDefault: base.turnsOn)
             logger.info("Sync plan: \(difference?.entries.count ?? 0, privacy: .public) differing setting(s)")
             return base.with(difference: difference)
         }
     }
 
     /// Checks turning sync off (back to the local defaults).
-    public func planTurnOff() throws(SyncError) -> SyncPlan {
-        try plan(
+    ///
+    /// When the local default folder already holds a `config.toml` that differs from the synced one, the plan
+    /// carries the ``SyncPlan/difference`` and ``SyncPlan/needsChoice`` is true (Story 16.4).
+    public func planTurnOff() async throws(SyncError) -> SyncPlan {
+        let base = try plan(
             turnsOn: false, configTarget: environment.defaultConfigFolderURL,
             notesTarget: environment.localNotesFolderURL)
+        guard let config = base.config, config.adopts else { return base }
+        return try await comparing(base, config)
     }
 
     private func plan(turnsOn: Bool, configTarget: URL, notesTarget: URL) throws(SyncError) -> SyncPlan {
@@ -233,9 +257,9 @@ public final class SyncController {
 
     /// Turns sync off: moves both folders back to their local defaults, then writes `icloud = false`.
     @discardableResult
-    public func turnOff() async throws(SyncError) -> SyncPlan {
-        let plan = try planTurnOff()
-        try await apply(plan)
+    public func turnOff(resolution: SyncResolution? = nil) async throws(SyncError) -> SyncPlan {
+        let plan = try await planTurnOff()
+        try await apply(plan, resolution: resolution)
         return plan
     }
 
@@ -264,12 +288,20 @@ public final class SyncController {
         var backup: URL?
         var overwritten: Data?
         if let config = plan.config {
-            let replacesICloud = plan.needsChoice && resolution != .useICloud
+            // Turning on, the config that may be replaced is iCloud's (the target); turning off it is the stale
+            // local copy (the target too). The one that is not kept is replaced; the other one stays as it is.
+            let keptResolution: SyncResolution = plan.turnsOn ? .useICloud : .uploadThisMac
+            let replacesTarget = plan.needsChoice && resolution != keptResolution
+            // The stale local copy is always backed up when turning off with a choice: it is what the user
+            // may be giving up, or adopting.
+            let backsUpTarget = plan.turnsOn ? replacesTarget : plan.needsChoice
             backup = try await backUp(
-                config.current, replacing: replacesICloud ? config.target : nil, in: plan.backupsFolder)
-            if replacesICloud, let resolution {
-                overwritten = try await overwriteICloudConfig(
-                    config, difference: plan.difference, resolution: resolution)
+                config.current, replacing: backsUpTarget ? config.target : nil,
+                otherName: plan.turnsOn ? ConfigBackup.iCloudSubfolder : ConfigBackup.localSubfolder,
+                in: plan.backupsFolder)
+            if replacesTarget, let resolution {
+                overwritten = try await overwriteTargetConfig(
+                    config, turnsOn: plan.turnsOn, difference: plan.difference, resolution: resolution)
             }
         }
         do throws(SyncError) {
@@ -287,9 +319,10 @@ public final class SyncController {
         )
     }
 
-    /// Replaces or merges iCloud's `config.toml`. Returns its previous bytes (to put back if the move fails).
-    private func overwriteICloudConfig(
-        _ config: ConfigRelocationPlan, difference: ConfigDifference?, resolution: SyncResolution
+    /// Replaces or merges the target folder's `config.toml` (iCloud's when turning on, the stale local copy when
+    /// turning off). Returns its previous bytes (to put back if the move fails).
+    private func overwriteTargetConfig(
+        _ config: ConfigRelocationPlan, turnsOn: Bool, difference: ConfigDifference?, resolution: SyncResolution
     ) async throws(SyncError) -> Data? {
         let file = AppEnvironment.configFileName
         let target = config.target.appendingPathComponent(file)
@@ -297,19 +330,34 @@ public final class SyncController {
             throw .mergeFailed(SettingsText.string("settings.sync.error.unreadable"))
         }
         do throws(ConfigError) {
-            switch resolution {
-            case .useICloud: return nil
-            case .uploadThisMac:
-                guard let mine = await configStore.readConfigData(at: config.current.appendingPathComponent(file))
-                else {
+            let source = config.current.appendingPathComponent(file)
+            switch (turnsOn, resolution) {
+            case (true, .useICloud), (false, .uploadThisMac): return nil
+            case (true, .uploadThisMac), (false, .useICloud):
+                // Turning on: this Mac's file replaces iCloud's. Turning off: iCloud's replaces the local copy.
+                guard let bytes = await configStore.readConfigData(at: source) else {
                     throw .fileUnavailable(file: file, reason: "cannot be read")
                 }
-                try await configStore.replaceConfigFile(at: target, with: mine)
-                logger.info("Uploaded this Mac's config to iCloud")
-            case .merge(let selections):
+                try await configStore.replaceConfigFile(at: target, with: bytes)
+                logger.info("Replaced the \(turnsOn ? "iCloud" : "local", privacy: .public) config")
+            case (_, .merge(let selections)):
                 let changes = difference?.changes(choosing: selections) ?? []
-                if changes.isEmpty { return nil }
-                try await configStore.applyConfigChanges(changes, to: target)
+                if changes.isEmpty, turnsOn { return nil }
+                if !turnsOn {
+                    // The merge starts from iCloud's settings; the keys set to "This Mac" come from the local copy.
+                    guard let bytes = await configStore.readConfigData(at: source) else {
+                        throw .fileUnavailable(file: file, reason: "cannot be read")
+                    }
+                    try await configStore.replaceConfigFile(at: target, with: bytes)
+                }
+                if !changes.isEmpty {
+                    do throws(ConfigError) {
+                        try await configStore.applyConfigChanges(changes, to: target)
+                    } catch {
+                        if !turnsOn { try? await configStore.replaceConfigFile(at: target, with: previous) }
+                        throw error
+                    }
+                }
             }
         } catch {
             throw .mergeFailed(String(describing: error))
@@ -345,14 +393,17 @@ public final class SyncController {
 
     /// Copies the config files of `folder` (and `iCloudFolder`'s `config.toml`) into a new dated folder under
     /// `root`, off the main actor.
-    private func backUp(_ folder: URL, replacing iCloudFolder: URL?, in root: URL) async throws(SyncError) -> URL? {
+    private func backUp(_ folder: URL, replacing otherFolder: URL?, otherName: String, in root: URL)
+        async throws(SyncError) -> URL?
+    {
         let fileSystem = configStore.relocationFileSystem
         let date = now()
         let result: Result<URL?, SyncError> = await Task.detached {
             do throws(SyncError) {
                 return .success(
                     try ConfigBackup.create(
-                        thisMac: folder, iCloudFolder: iCloudFolder, root: root, date: date, fileSystem: fileSystem))
+                        thisMac: folder, otherFolder: otherFolder, otherName: otherName, root: root, date: date,
+                        fileSystem: fileSystem))
             } catch {
                 return .failure(error)
             }

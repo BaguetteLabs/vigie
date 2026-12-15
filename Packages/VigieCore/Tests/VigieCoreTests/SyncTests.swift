@@ -799,6 +799,161 @@ let notesFolderManifest = ModuleManifest(
         #expect(!h.sync.isOn)
     }
 
+    // MARK: - Turning off next to a stale local config (Story 16.4)
+
+    /// A Mac that adopted iCloud's config (its own, older `config.toml` stayed in the default folder), sync on.
+    private func adoptedHarness(
+        local: String = SyncTests.thisMacConfig, iCloud: String = SyncTests.iCloudConfig
+    ) async throws -> Harness {
+        let h = try await twoMacHarness(local: local, iCloud: iCloud)
+        h.sync.now = tickingClock()
+        try await h.sync.turnOn(resolution: .useICloud)
+        return h
+    }
+
+    private func staleText(_ h: Harness) throws -> String {
+        try read(h.localConfig.appendingPathComponent("config.toml"))
+    }
+
+    @Test func turningOffNextToADifferingStaleLocalConfigNeedsAChoiceAndChangesNothingWithoutOne() async throws {
+        let h = try await adoptedHarness()
+        defer { h.store.stop() }
+
+        let plan = try await h.sync.planTurnOff()
+
+        #expect(plan.adoptsConfig && plan.needsChoice && !plan.iCloudIsDefault)
+        #expect(plan.defaultResolution == .useICloud)
+        let slots = try #require(plan.difference?.entries.first { $0.path == "closed.slots" })
+        #expect(slots.thisMacText == "2" && slots.iCloudText == "4")
+        await #expect(throws: SyncError.choiceRequired) { try await h.sync.apply(plan) }
+        await #expect(throws: SyncError.choiceRequired) { try await h.sync.turnOff() }
+        #expect(h.sync.isOn)
+        #expect(try staleText(h) == SyncTests.thisMacConfig)
+        #expect(try iCloudText(h) == SyncTests.iCloudConfig)
+    }
+
+    @Test func keepingTheICloudSettingsReplacesTheStaleCopyAndBacksItUp() async throws {
+        let h = try await adoptedHarness()
+        defer { h.store.stop() }
+
+        try await h.sync.turnOff(resolution: .useICloud)
+
+        #expect(!h.sync.isOn)
+        #expect(try staleText(h) == SyncTests.iCloudConfig)
+        #expect(h.store.value("closed.slots", as: Int.self) == 4)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.iCloudConfig)
+        #expect(try read(folder.appendingPathComponent("local/config.toml")) == SyncTests.thisMacConfig)
+        // The iCloud folder stays as it was for the other Macs.
+        #expect(try iCloudText(h) == SyncTests.iCloudConfig)
+    }
+
+    @Test func keepingThisMacsOldSettingsAdoptsTheStaleCopyAndBacksBothUp() async throws {
+        let h = try await adoptedHarness()
+        defer { h.store.stop() }
+
+        try await h.sync.turnOff(resolution: .uploadThisMac)
+
+        #expect(!h.sync.isOn)
+        #expect(try staleText(h) == SyncTests.thisMacConfig)
+        #expect(h.store.value("closed.slots", as: Int.self) == 2)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.iCloudConfig)
+        #expect(try read(folder.appendingPathComponent("local/config.toml")) == SyncTests.thisMacConfig)
+    }
+
+    @Test func reviewingWhenTurningOffStartsFromICloudAndTakesTheKeysSetToThisMac() async throws {
+        let h = try await adoptedHarness()
+        defer { h.store.stop() }
+
+        try await h.sync.turnOff(
+            resolution: .merge(["closed.slots": .thisMac, "general.open_on_hover": .iCloud]))
+
+        let kept = try ConfigDocument.parse(staleText(h))
+        #expect(kept.value(at: "closed.slots") == .int(2))
+        #expect(kept.value(at: "appearance.theme") == .string("twin-metal-tactical"))
+        #expect(kept.value(at: "general.open_on_hover") == nil)
+        #expect(kept.value(at: "closed.max_side_width") == .int(100))
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("local/config.toml")) == SyncTests.thisMacConfig)
+    }
+
+    @Test func turningOffNextToAnIdenticalStaleCopyAsksNothing() async throws {
+        let same = "[closed]\nslots = 4\n"
+        let h = try await adoptedHarness(local: same, iCloud: same)
+        defer { h.store.stop() }
+
+        let plan = try await h.sync.planTurnOff()
+        #expect(plan.adoptsConfig && !plan.needsChoice)
+        try await h.sync.apply(plan)
+        #expect(!h.sync.isOn)
+        #expect(try staleText(h) == same)
+    }
+
+    @Test func aDefaultStaleCopyNextToCustomizedICloudSettingsStillAsks() async throws {
+        let h = try await adoptedHarness(local: ConfigStore.defaultConfigText ?? "")
+        defer { h.store.stop() }
+
+        let plan = try await h.sync.planTurnOff()
+
+        #expect(plan.needsChoice && plan.defaultResolution == .useICloud)
+        try await h.sync.apply(plan, resolution: .useICloud)
+        #expect(h.store.value("closed.slots", as: Int.self) == 4)
+    }
+
+    @Test func turningOffWithNoLocalConfigAsksNothing() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        try await h.sync.turnOn()
+
+        let plan = try await h.sync.planTurnOff()
+
+        #expect(!plan.adoptsConfig && !plan.needsChoice)
+    }
+
+    @Test func aFailedMoveWhenKeepingICloudPutsTheStaleCopyBack() async throws {
+        let h = try await adoptedHarness()
+        defer { h.store.stop() }
+        // Notes move back out of iCloud; make that copy fail.
+        let iCloudNotes = h.iCloudNotes.path
+        h.store.relocationFileSystem = ConfigRelocationFileSystem(
+            copy: { from, to in
+                if from.path.hasPrefix(iCloudNotes) { throw CocoaError(.fileWriteNoPermission) }
+                try FileManager.default.copyItem(at: from, to: to)
+            },
+            remove: { try FileManager.default.removeItem(at: $0) })
+
+        await #expect {
+            try await h.sync.turnOff(resolution: .useICloud)
+        } throws: { error in
+            guard case SyncError.notes = error else { return false }
+            return true
+        }
+
+        #expect(h.sync.isOn)
+        #expect(try staleText(h) == SyncTests.thisMacConfig)
+        #expect(try iCloudText(h) == SyncTests.iCloudConfig)
+    }
+
+    @Test func paneAsksWhenTurningOffAndAppliesTheChoice() async throws {
+        let h = try await adoptedHarness()
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+
+        await model.request(false)
+
+        #expect(model.pending?.needsChoice == true)
+        #expect(model.confirmationText?.contains("already has its own settings file") == true)
+        #expect(model.confirmationText?.contains("3 differences") == true)
+        await model.confirm()
+        #expect(model.error == SyncError.choiceRequired.errorDescription)
+        #expect(h.sync.isOn)
+        await model.request(false)
+        await model.resolve(.useICloud)
+        #expect(model.error == nil && !h.sync.isOn)
+        #expect(try staleText(h) == SyncTests.iCloudConfig)
+    }
+
     @Test func paneExplainsADefaultICloudAndSuggestsUploading() async throws {
         let h = try await twoMacHarness(iCloud: "# nothing here yet\n")
         defer { h.store.stop() }

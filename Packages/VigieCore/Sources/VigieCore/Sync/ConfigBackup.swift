@@ -4,12 +4,15 @@ import Wire
 /// Dated copies of this Mac's config files, taken before sync moves, adopts or replaces them (Story 16.4).
 ///
 /// One folder per operation, `pre-sync-YYYYMMDD-HHMMSS`, under ``AppEnvironment/configBackupsFolderURL``. It
-/// holds this Mac's `config.toml`, `themes/` and `modules/` (those that exist) and, when the iCloud copy is about
-/// to be replaced, that copy in `icloud/`. The 5 newest folders are kept.
+/// holds the `config.toml`, `themes/` and `modules/` of the folder being moved (those that exist) and, when the
+/// config of the other folder is about to be replaced or adopted, that `config.toml` in `icloud/` (turning on)
+/// or `local/` (turning off). The 5 newest folders are kept.
 enum ConfigBackup {
     static let folderPrefix = "pre-sync-"
     static let keepCount = 5
     static let iCloudSubfolder = "icloud"
+    /// Where the stale local `config.toml` goes when turning sync off with a choice.
+    static let localSubfolder = "local"
 
     static func folderName(for date: Date) -> String {
         let formatter = DateFormatter()
@@ -18,18 +21,19 @@ enum ConfigBackup {
         return folderPrefix + formatter.string(from: date)
     }
 
-    /// Copies what exists of `thisMac`'s config items (and the iCloud `config.toml` when `iCloudFolder` is given)
+    /// Copies what exists of `thisMac`'s config items (and the `config.toml` of `otherFolder` when it is given)
     /// into a new dated folder under `root`, verifies the copies, then prunes old folders.
     ///
     /// - Returns: The new folder, or nil when there was nothing to copy (no folder is created).
     /// - Throws: ``SyncError/backupFailed(_:)``; the partial folder is removed.
     static func create(
-        thisMac: URL, iCloudFolder: URL?, root: URL, date: Date, fileSystem: ConfigRelocationFileSystem
+        thisMac: URL, otherFolder: URL?, otherName: String = iCloudSubfolder, root: URL, date: Date,
+        fileSystem: ConfigRelocationFileSystem
     ) throws(SyncError) -> URL? {
         let names = AppEnvironment.configFolderItemNames.filter {
             ConfigStore.itemExists(thisMac.appendingPathComponent($0))
         }
-        let iCloudConfig = iCloudFolder?.appendingPathComponent(AppEnvironment.configFileName)
+        let iCloudConfig = otherFolder?.appendingPathComponent(AppEnvironment.configFileName)
         let copiesICloud = iCloudConfig.map(ConfigStore.itemExists) ?? false
         guard !names.isEmpty || copiesICloud else { return nil }
 
@@ -46,7 +50,7 @@ enum ConfigBackup {
                 try copy(thisMac.appendingPathComponent(name), to: folder.appendingPathComponent(name), fileSystem)
             }
             if copiesICloud, let iCloudConfig {
-                let destination = folder.appendingPathComponent(iCloudSubfolder, isDirectory: true)
+                let destination = folder.appendingPathComponent(otherName, isDirectory: true)
                 try fm.createDirectory(at: destination, withIntermediateDirectories: true)
                 try copy(
                     iCloudConfig, to: destination.appendingPathComponent(iCloudConfig.lastPathComponent), fileSystem)

@@ -78,6 +78,18 @@ import Testing
         #expect(try difference("[a]\nx = 3\n", "[a]\nx = 3\n", defaults: defaults) == nil)
     }
 
+    @Test func aDefaultThisMacStillDiffersWhenTheOtherSideIsNotAdoptedBlindly() throws {
+        let defaults: [String: [ConfigValue]] = ["a.x": [.int(3)]]
+        let result = ConfigDifference.between(
+            thisMac: try doc("[a]\nx = 3\n"), iCloud: try doc("[a]\nx = 9\n"), adoptsWhenThisMacIsDefault: false,
+            isMachineSpecific: { _ in false }, defaultValues: { defaults[$0.description] ?? [] })
+        #expect(result?.entries.map(\.path.description) == ["a.x"])
+        let same = ConfigDifference.between(
+            thisMac: try doc("[a]\nx = 3\n"), iCloud: try doc(""), adoptsWhenThisMacIsDefault: false,
+            isMachineSpecific: { _ in false }, defaultValues: { defaults[$0.description] ?? [] })
+        #expect(same == nil)
+    }
+
     @Test func aDefaultICloudNextToACustomizedMacIsADifferenceThatSuggestsUploading() throws {
         let defaults: [String: [ConfigValue]] = ["a.x": [.int(3)], "a.y": [.bool(false)]]
         for theirs in ["", "# nothing\n", "[a]\nx = 3\ny = false\n"] {
