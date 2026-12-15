@@ -10,7 +10,6 @@ import Testing
     static let pending: Set<String> = [
         "App/Resources/InfoPlist.xcstrings",
         "App/Resources/Localizable.xcstrings",
-        "Packages/Adapters/Claude/Sources/ClaudeAdapter/Resources/Localizable.xcstrings",
         "Packages/Adapters/Codex/Sources/CodexAdapter/Resources/Localizable.xcstrings",
         "Packages/Modules/AgentsSessions/Sources/AgentsSessions/Resources/Localizable.xcstrings",
         "Packages/Modules/AgentsUsage/Sources/AgentsUsage/Resources/Localizable.xcstrings",
