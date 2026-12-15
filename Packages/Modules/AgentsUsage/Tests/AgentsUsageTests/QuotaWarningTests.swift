@@ -48,7 +48,7 @@ import VigieUI
         #expect(byKey["providers.claude.warn_threshold"]?.kind == .int(default: 0, min: 0, max: 100))
         #expect(manifest.settings.allSatisfy { $0.scope == .synced })
         #expect(
-            byKey["providers.claude.warn_threshold"].map { String(localized: $0.label) }
+            byKey["providers.claude.warn_threshold"].map { String(localizedEnglish: $0.label) }
                 == "Claude warning threshold (percent used)")
     }
 

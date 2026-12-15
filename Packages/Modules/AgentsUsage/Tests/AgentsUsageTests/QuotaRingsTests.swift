@@ -50,8 +50,8 @@ struct ProviderAdapter: AgentAdapter {
         #expect(settings[2].kind == .enumeration(options: ["5h", "5h+weekly"], default: "5h+weekly"))
         #expect(byKey["providers.claude.priority"]?.kind == .int(default: 0, min: 0, max: 99))
         #expect(settings.allSatisfy { $0.scope == .synced })
-        #expect(String(localized: settings[2].label) == "Quota rings")
-        #expect(byKey["providers.claude.priority"].map { String(localized: $0.label) } == "Claude ring priority")
+        #expect(String(localizedEnglish: settings[2].label) == "Quota rings")
+        #expect(byKey["providers.claude.priority"].map { String(localizedEnglish: $0.label) } == "Claude ring priority")
     }
 
     @Test func noProviderMeansAnEmptyLeftWing() {

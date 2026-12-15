@@ -9,7 +9,7 @@ import Testing
     @Test func manifest() {
         let manifest = AgentsUsageModule.staticManifest
         #expect(manifest.id == "agents.usage")
-        #expect(String(localized: manifest.name) == "Usage")
+        #expect(String(localizedEnglish: manifest.name) == "Usage")
         #expect(manifest.alertKinds == ["setup.problem", "usage.quota_warning"])
     }
 

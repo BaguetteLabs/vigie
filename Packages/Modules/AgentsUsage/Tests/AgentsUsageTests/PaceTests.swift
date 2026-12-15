@@ -21,7 +21,7 @@ import VigieUI
         #expect(byKey["pace"]?.kind == .bool(default: true))
         #expect(byKey["pace_tolerance"]?.kind == .int(default: 5, min: 0, max: 50))
         #expect(byKey["pace"]?.scope == .synced && byKey["pace_tolerance"]?.scope == .synced)
-        #expect(byKey["pace"].map { String(localized: $0.label) } == "Pace indicator")
+        #expect(byKey["pace"].map { String(localizedEnglish: $0.label) } == "Pace indicator")
     }
 
     @Test func pacedWindowIs5hElseWeekly() throws {

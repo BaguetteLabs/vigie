@@ -146,7 +146,7 @@ import VigieUI
         #expect(module.homeCard() != nil)
         module.openSettings?(AgentsUsageModule.settingsPane)
         #expect(opened.panes == ["agents.usage"])
-        #expect(String(localized: module.manifest.name) == "Usage")
+        #expect(String(localizedEnglish: module.manifest.name) == "Usage")
     }
 }
 
