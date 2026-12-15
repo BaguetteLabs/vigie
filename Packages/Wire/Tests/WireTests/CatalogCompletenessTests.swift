@@ -13,7 +13,6 @@ import Testing
         "Packages/Adapters/Claude/Sources/ClaudeAdapter/Resources/Localizable.xcstrings",
         "Packages/Adapters/Codex/Sources/CodexAdapter/Resources/Localizable.xcstrings",
         "Packages/AgentKit/Sources/AgentKit/Resources/Localizable.xcstrings",
-        "Packages/ModuleKit/Sources/ModuleKit/Resources/Localizable.xcstrings",
         "Packages/Modules/AgentsSessions/Sources/AgentsSessions/Resources/Localizable.xcstrings",
         "Packages/Modules/AgentsUsage/Sources/AgentsUsage/Resources/Localizable.xcstrings",
         "Packages/Modules/Calendar/Sources/Calendar/Resources/Localizable.xcstrings",

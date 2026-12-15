@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Module"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Module"
+          }
         }
       }
     }
