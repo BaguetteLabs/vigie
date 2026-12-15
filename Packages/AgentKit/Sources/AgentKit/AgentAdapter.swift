@@ -107,6 +107,10 @@ public protocol AgentAdapter: Sendable {
     /// (AD-5). Default: nil.
     func agentProcess(in ancestors: [ProcessInfoEntry], environment: [String: String]) -> AgentProcessRef?
 
+    /// What this adapter cannot show, in words for Settings › Agents (Story 8.2): one line per limit, e.g. "Codex
+    /// sessions can't show blocked". Default: none.
+    var limitations: [LocalizedStringResource] { get }
+
     /// Tier-2 integration (SPEC §8.3). Default: nil.
     var transcriptWatcher: (any TranscriptWatcher)? { get }
     /// The one parser of the agent's logs, shared by both agent modules (AD-23). Default: nil.
@@ -169,6 +173,7 @@ extension AgentAdapter {
     public func agentProcess(in ancestors: [ProcessInfoEntry], environment: [String: String]) -> AgentProcessRef? {
         nil
     }
+    public var limitations: [LocalizedStringResource] { [] }
     public var transcriptWatcher: (any TranscriptWatcher)? { nil }
     public var logReader: (any AgentLogReader)? { nil }
     public var usageProvider: (any UsageProvider)? { nil }

@@ -105,6 +105,8 @@ public final class AgentIntegrationsModel {
         public var kind: Kind = .hooks
         /// The adapter can install the status line bridge (``AgentAdapter/supportsStatusLineBridge``).
         public var supportsBridge = false
+        /// What the adapter cannot show (``AgentAdapter/limitations``), already in the user's language.
+        public var limitations: [String] = []
         public var bridge: BridgeStatus = .unknown
 
         public var canInstallBridge: Bool { supportsBridge && (bridge == .notInstalled || bridge == .partial) }
@@ -150,6 +152,7 @@ public final class AgentIntegrationsModel {
         rows = adapters.adapters.map {
             var row = Row(id: $0.id, name: String(localized: $0.name))
             row.supportsBridge = $0.supportsStatusLineBridge
+            row.limitations = $0.limitations.map { String(localized: $0) }
             return row
         }
     }

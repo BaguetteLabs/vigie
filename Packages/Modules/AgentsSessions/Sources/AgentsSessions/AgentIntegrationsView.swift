@@ -82,6 +82,12 @@ struct AgentIntegrationRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            ForEach(row.limitations, id: \.self) { limit in
+                Text(verbatim: limit)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if row.supportsBridge { bridgeView }
             phaseView
         }

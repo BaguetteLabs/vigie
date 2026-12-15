@@ -49,8 +49,17 @@ public struct CodexAdapter: AgentAdapter {
 
     public var name: LocalizedStringResource { L10n.resource("codex.adapter.name") }
 
-    /// `notify` only: no `needs.input` and no `session.error` (Story 8.2 reports this in Settings).
+    /// `notify` only: no `needs.input` and no `session.error` (see ``limitations``).
     public var capabilities: Set<AgentCapability> { [.hooks] }
+
+    /// Story 8.2: neither `notify` nor the rollout files can show a pending approval or an error, so no Codex
+    /// session is ever blocked or failed. Native `PermissionRequest` hooks could show blocked; they are not used yet.
+    public var limitations: [LocalizedStringResource] {
+        [
+            L10n.resource("codex.limits.blocked"), L10n.resource("codex.limits.failed"),
+            L10n.resource("codex.limits.reason"),
+        ]
+    }
 
     public var settings: [SettingDescriptor] {
         [

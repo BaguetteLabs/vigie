@@ -55,6 +55,60 @@
         }
       }
     },
+    "codex.limits.blocked" : {
+      "comment" : "Settings › Agents note: Codex sessions never show the blocked status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex sessions can't show blocked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sessions Codex ne peuvent pas afficher l'état BLOQUÉ"
+          }
+        }
+      }
+    },
+    "codex.limits.failed" : {
+      "comment" : "Settings › Agents note: Codex sessions never show the failed status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex sessions can't show failed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sessions Codex ne peuvent pas afficher l'état ÉCHEC"
+          }
+        }
+      }
+    },
+    "codex.limits.reason" : {
+      "comment" : "Settings › Agents note: why Codex sessions cannot show blocked or failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie follows Codex's session logs. They record neither approval requests nor errors."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie suit les journaux de session de Codex. Ils n'enregistrent ni les demandes d'approbation ni les erreurs."
+          }
+        }
+      }
+    },
     "codex.plan.install.summary" : {
       "comment" : "Integration diff summary. %@ = config file path.",
       "extractionState" : "manual",
