@@ -71,10 +71,22 @@ import Testing
         #expect(text.count == ConfigDifference.maxValueLength && text.hasSuffix("…"))
     }
 
-    @Test func aSideWithNothingBeyondTheDefaultsNeedsNoChoice() throws {
+    @Test func thisMacWithNothingBeyondTheDefaultsNeedsNoChoice() throws {
         let defaults: [String: [ConfigValue]] = ["a.x": [.int(3)], "a.y": [.bool(false)]]
         #expect(try difference("[a]\nx = 3\ny = false\n", "[a]\nx = 9\n", defaults: defaults) == nil)
-        #expect(try difference("[a]\nx = 9\n", "", defaults: defaults) == nil)
+        #expect(try difference("", "[a]\nx = 9\n", defaults: defaults) == nil)
+        #expect(try difference("[a]\nx = 3\n", "[a]\nx = 3\n", defaults: defaults) == nil)
+    }
+
+    @Test func aDefaultICloudNextToACustomizedMacIsADifferenceThatSuggestsUploading() throws {
+        let defaults: [String: [ConfigValue]] = ["a.x": [.int(3)], "a.y": [.bool(false)]]
+        for theirs in ["", "# nothing\n", "[a]\nx = 3\ny = false\n"] {
+            let result = try #require(try difference("[a]\nx = 9\n", theirs, defaults: defaults))
+            #expect(result.iCloudIsDefault)
+            #expect(result.entries.map(\.path.description) == ["a.x"])
+        }
+        let both = try #require(try difference("[a]\nx = 9\n", "[a]\nx = 8\n", defaults: defaults))
+        #expect(!both.iCloudIsDefault)
     }
 
     @Test func aMissingKeyEqualsTheOtherSidesDefault() throws {

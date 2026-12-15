@@ -42,10 +42,19 @@ public struct ConfigDifference: Sendable, Equatable {
     /// Differing keys, sorted by path.
     public let entries: [Entry]
 
+    /// The iCloud config holds no customized setting while this Mac does (Story 16.4): uploading this Mac's
+    /// settings is the default action, not adopting iCloud's.
+    public let iCloudIsDefault: Bool
+
+    init(entries: [Entry], iCloudIsDefault: Bool = false) {
+        self.entries = entries
+        self.iCloudIsDefault = iCloudIsDefault
+    }
+
     public var isEmpty: Bool { entries.isEmpty }
 
-    /// The differences between the two documents, or nil when nothing needs a choice: the maps are equal, or one
-    /// side has no setting beyond the defaults (nothing to lose by adopting or uploading).
+    /// The differences between the two documents, or nil when nothing needs a choice: the maps are equal, or this
+    /// Mac has no setting beyond the defaults (nothing to lose by adopting iCloud's).
     ///
     /// - Parameters:
     ///   - isMachineSpecific: The key is a `.local` setting; it never counts.
@@ -64,9 +73,8 @@ public struct ConfigDifference: Sendable, Equatable {
             guard let value else { return false }
             return defaultValues(path).contains { equivalent($0, value) }
         }
-        if mine.allSatisfy({ isDefault($0.key, $0.value) }) || theirs.allSatisfy({ isDefault($0.key, $0.value) }) {
-            return nil
-        }
+        if mine.allSatisfy({ isDefault($0.key, $0.value) }) { return nil }
+        let iCloudIsDefault = theirs.allSatisfy { isDefault($0.key, $0.value) }
 
         var entries: [Entry] = []
         for path in Set(mine.keys).union(theirs.keys).sorted() {
@@ -83,7 +91,7 @@ public struct ConfigDifference: Sendable, Equatable {
                     canChoose: !sensitive && (left.map { scalar(for: $0) != nil } ?? true),
                     thisMacValue: sensitive ? nil : left))
         }
-        return entries.isEmpty ? nil : ConfigDifference(entries: entries)
+        return entries.isEmpty ? nil : ConfigDifference(entries: entries, iCloudIsDefault: iCloudIsDefault)
     }
 
     /// The writes that turn the iCloud file into the merge: one per entry the user set to "This Mac". Entries

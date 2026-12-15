@@ -430,14 +430,53 @@ let notesFolderManifest = ModuleManifest(
         #expect(h.store.value("closed.slots", as: Int.self) == 4)
     }
 
-    @Test func aDefaultOrEmptySideNeedsNoChoice() async throws {
+    @Test func aDefaultThisMacNeedsNoChoice() async throws {
         let fresh = try await twoMacHarness(local: ConfigStore.defaultConfigText ?? "")
         defer { fresh.store.stop() }
-        #expect(try await fresh.sync.planTurnOn().needsChoice == false)
+        let plan = try await fresh.sync.planTurnOn()
+        #expect(plan.needsChoice == false && plan.defaultResolution == nil)
+        try await fresh.sync.apply(plan)
+        #expect(fresh.store.value("closed.slots", as: Int.self) == 4)
+    }
 
-        let empty = try await twoMacHarness(iCloud: "# nothing here yet\n")
-        defer { empty.store.stop() }
-        #expect(try await empty.sync.planTurnOn().needsChoice == false)
+    @Test func anEmptyOrDefaultICloudNextToACustomizedMacAsksAndSuggestsUploading() async throws {
+        for iCloud in ["# nothing here yet\n", ConfigStore.defaultConfigText ?? ""] {
+            let h = try await twoMacHarness(iCloud: iCloud)
+            defer { h.store.stop() }
+
+            let plan = try await h.sync.planTurnOn()
+
+            #expect(plan.needsChoice && plan.iCloudIsDefault)
+            #expect(plan.defaultResolution == .uploadThisMac)
+            await #expect(throws: SyncError.choiceRequired) { try await h.sync.apply(plan) }
+            #expect(try iCloudText(h) == iCloud)
+            #expect(!h.sync.isOn)
+            #expect(try backups(h).isEmpty)
+        }
+    }
+
+    @Test func uploadingOverADefaultICloudKeepsThisMacsSettingsAndBacksUpBothCopies() async throws {
+        let h = try await twoMacHarness(iCloud: "# nothing here yet\n")
+        defer { h.store.stop() }
+
+        try await h.sync.turnOn(resolution: .uploadThisMac)
+
+        #expect(try iCloudText(h) == SyncTests.thisMacConfig)
+        #expect(h.store.value("closed.slots", as: Int.self) == 2)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.thisMacConfig)
+        #expect(try read(folder.appendingPathComponent("icloud/config.toml")) == "# nothing here yet\n")
+    }
+
+    @Test func choosingICloudOverADefaultICloudStillBacksUpThisMacsFile() async throws {
+        let h = try await twoMacHarness(iCloud: "# nothing here yet\n")
+        defer { h.store.stop() }
+
+        try await h.sync.turnOn(resolution: .useICloud)
+
+        #expect(h.store.value("closed.slots", as: Int.self) == 3)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == SyncTests.thisMacConfig)
     }
 
     @Test func differingConfigsNeedAChoiceAndChangeNothingWithoutOne() async throws {
@@ -758,6 +797,19 @@ let notesFolderManifest = ModuleManifest(
         await model.confirm()
         #expect(model.error == SyncError.choiceRequired.errorDescription)
         #expect(!h.sync.isOn)
+    }
+
+    @Test func paneExplainsADefaultICloudAndSuggestsUploading() async throws {
+        let h = try await twoMacHarness(iCloud: "# nothing here yet\n")
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+
+        await model.request(true)
+
+        #expect(model.pending?.defaultResolution == .uploadThisMac)
+        #expect(model.confirmationText?.contains("only default settings") == true)
+        await model.resolve(.uploadThisMac)
+        #expect(try iCloudText(h) == SyncTests.thisMacConfig)
     }
 
     @Test func paneUseICloudAdoptsAndReportsTheBackup() async throws {

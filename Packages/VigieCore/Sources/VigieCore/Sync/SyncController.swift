@@ -30,6 +30,16 @@ public struct SyncPlan: Sendable, Equatable {
     /// The user must choose between this Mac's settings and iCloud's before the plan can be applied.
     public var needsChoice: Bool { difference != nil }
 
+    /// iCloud's config holds only defaults while this Mac's is customized (Story 16.4).
+    public var iCloudIsDefault: Bool { difference?.iCloudIsDefault ?? false }
+
+    /// The action the choice offers first: uploading this Mac's settings when iCloud holds only defaults,
+    /// otherwise using iCloud's. Nil when no choice is needed.
+    public var defaultResolution: SyncResolution? {
+        guard needsChoice else { return nil }
+        return iCloudIsDefault ? .uploadThisMac : .useICloud
+    }
+
     func with(difference: ConfigDifference?) -> SyncPlan {
         SyncPlan(
             turnsOn: turnsOn, config: config, notes: notes, previousNotesRecord: previousNotesRecord,

@@ -445,6 +445,18 @@
         }
       }
     },
+    "settings.sync.choice.textDefault": {
+      "comment": "Sync choice shown when turning sync on, iCloud holds only default settings and this Mac has customized ones. %lld is the number of settings that differ.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive › Vigie holds only default settings, and this Mac has %lld customized. Uploading this Mac's settings is suggested; using iCloud's would replace them here (they stay in the backup)."
+          }
+        }
+      }
+    },
     "settings.sync.choice.useICloud": {
       "comment": "Button: adopt the iCloud settings; this Mac's are kept in the backup.",
       "extractionState": "manual",
