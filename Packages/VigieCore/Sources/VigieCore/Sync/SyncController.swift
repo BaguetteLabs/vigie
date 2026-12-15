@@ -82,6 +82,9 @@ public enum SyncError: Error, Sendable, Equatable, LocalizedError {
     case choiceRequired
     /// iCloud's `config.toml` could not be replaced or merged; it is as it was.
     case mergeFailed(String)
+    /// A failed change could not be undone: the path is the folder that holds a copy of this Mac's config from
+    /// before (Story 16.4).
+    case restoreFailed(backup: String)
 
     public var errorDescription: String? {
         switch self {
@@ -93,6 +96,7 @@ public enum SyncError: Error, Sendable, Equatable, LocalizedError {
         case .backupFailed(let reason): SettingsText.format("settings.sync.error.backup", reason)
         case .choiceRequired: SettingsText.string("settings.sync.error.choiceRequired")
         case .mergeFailed(let reason): SettingsText.format("settings.sync.error.merge", reason)
+        case .restoreFailed(let backup): SettingsText.format("settings.sync.error.restore", backup)
         }
     }
 }
@@ -301,7 +305,7 @@ public final class SyncController {
                 in: plan.backupsFolder)
             if replacesTarget, let resolution {
                 overwritten = try await overwriteTargetConfig(
-                    config, turnsOn: plan.turnsOn, difference: plan.difference, resolution: resolution)
+                    config, turnsOn: plan.turnsOn, difference: plan.difference, resolution: resolution, backup: backup)
             }
         }
         do throws(SyncError) {
@@ -309,7 +313,14 @@ public final class SyncController {
         } catch {
             if let overwritten, let config = plan.config {
                 let file = config.target.appendingPathComponent(AppEnvironment.configFileName)
-                try? await configStore.replaceConfigFile(at: file, with: overwritten)
+                do throws(ConfigError) {
+                    try await configStore.replaceConfigFile(at: file, with: overwritten)
+                } catch {
+                    // The backup folder stays: it holds the files from before. Never silent.
+                    logger.error("Could not put the config back after a failed move: \(String(describing: error), privacy: .public)")
+                    lastBackupFolder = backup
+                    throw .restoreFailed(backup: backup?.path ?? "")
+                }
             }
             throw error
         }
@@ -322,8 +333,10 @@ public final class SyncController {
     /// Replaces or merges the target folder's `config.toml` (iCloud's when turning on, the stale local copy when
     /// turning off). Returns its previous bytes (to put back if the move fails).
     private func overwriteTargetConfig(
-        _ config: ConfigRelocationPlan, turnsOn: Bool, difference: ConfigDifference?, resolution: SyncResolution
+        _ config: ConfigRelocationPlan, turnsOn: Bool, difference: ConfigDifference?, resolution: SyncResolution,
+        backup: URL?
     ) async throws(SyncError) -> Data? {
+        var restoreFailed = false
         let file = AppEnvironment.configFileName
         let target = config.target.appendingPathComponent(file)
         guard let previous = await configStore.readConfigData(at: target) else {
@@ -354,12 +367,23 @@ public final class SyncController {
                     do throws(ConfigError) {
                         try await configStore.applyConfigChanges(changes, to: target)
                     } catch {
-                        if !turnsOn { try? await configStore.replaceConfigFile(at: target, with: previous) }
+                        if !turnsOn {
+                            do throws(ConfigError) {
+                                try await configStore.replaceConfigFile(at: target, with: previous)
+                            } catch {
+                                restoreFailed = true
+                                logger.error("Could not restore the local config after a failed merge: \(String(describing: error), privacy: .public)")
+                            }
+                        }
                         throw error
                     }
                 }
             }
         } catch {
+            if restoreFailed {
+                lastBackupFolder = backup
+                throw .restoreFailed(backup: backup?.path ?? "")
+            }
             throw .mergeFailed(String(describing: error))
         }
         return previous

@@ -61,6 +61,9 @@ public enum ConfigError: Error, Equatable, Sendable {
     case verificationFailed(key: String)
     /// The atomic write failed; the file is unchanged.
     case writeFailed(file: String, reason: String)
+    /// A multi-key write failed half way and the file could not be put back as it was; it may hold part of the
+    /// changes.
+    case rollbackFailed(file: String, reason: String)
     /// The key is a `secret` setting: its value lives only in the Keychain (`SecretStore`, AD-9), never in a
     /// config file.
     case secretKey(String)

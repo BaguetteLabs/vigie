@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import os
 
 /// A completed write: the bytes now on disk and their parsed document.
 struct ConfigWriteResult: Sendable {
@@ -86,14 +87,28 @@ actor ConfigWriter {
 
     /// Applies several key writes to the file at `url`, one verified atomic write each. If one fails, the file is
     /// put back as it was before the first, so a merge is all or nothing.
-    func apply(_ changes: [(path: ConfigKeyPath, value: TOMLScalar?)], to url: URL) throws(ConfigError) {
+    /// - Parameter restore: tests only; puts the original bytes back after a failed write.
+    func apply(
+        _ changes: [(path: ConfigKeyPath, value: TOMLScalar?)], to url: URL,
+        restore: @Sendable (Data, URL, String) throws(ConfigError) -> Void = { data, target, name in
+            try ConfigWriter.atomicWrite(data, to: target, name: name)
+        }
+    ) throws(ConfigError) {
         let target = url.resolvingSymlinksInPath()
         guard case .data(let original) = CoordinatedFileReader.readNow(target, status: SystemUbiquitousItemStatus())
         else { throw .fileUnavailable(file: url.lastPathComponent, reason: "cannot be read") }
         do throws(ConfigError) {
             for change in changes { _ = try write(change.path, value: change.value, to: url) }
         } catch {
-            try? Self.atomicWrite(original, to: target, name: url.lastPathComponent)
+            do throws(ConfigError) {
+                try restore(original, target, url.lastPathComponent)
+            } catch let restoreError {
+                // Never silent: the file may hold part of the changes. Counts and error type only, no values.
+                Logger(subsystem: "app.vigie", category: "config").error(
+                    "Could not restore \(url.lastPathComponent, privacy: .public) after a failed write of \(changes.count, privacy: .public) setting(s): \(String(describing: restoreError), privacy: .public)"
+                )
+                throw .rollbackFailed(file: url.lastPathComponent, reason: String(describing: restoreError))
+            }
             throw error
         }
     }

@@ -584,6 +584,34 @@ let notesFolderManifest = ModuleManifest(
         #expect(!h.sync.isOn)
     }
 
+    @Test func aMoveThatFailsWithoutAWayBackNamesTheBackupFolder() async throws {
+        let h = try await twoMacHarness()
+        defer {
+            h.store.stop()
+            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: h.iCloudConfig.path)
+        }
+        let notesFolder = h.localNotes.path
+        let iCloudFolder = h.iCloudConfig.path
+        h.store.relocationFileSystem = ConfigRelocationFileSystem(
+            copy: { from, to in
+                if from.path.hasPrefix(notesFolder) {
+                    // The upload already replaced iCloud's file; now it cannot be written back.
+                    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: iCloudFolder)
+                    throw CocoaError(.fileWriteNoPermission)
+                }
+                try FileManager.default.copyItem(at: from, to: to)
+            },
+            remove: { try FileManager.default.removeItem(at: $0) })
+
+        var caught: SyncError?
+        do { try await h.sync.turnOn(resolution: .uploadThisMac) } catch { caught = error }
+
+        let backup = try #require(h.sync.lastBackupFolder)
+        #expect(caught == .restoreFailed(backup: backup.path))
+        #expect(caught?.errorDescription?.contains(backup.path) == true)
+        #expect(fm.fileExists(atPath: backup.appendingPathComponent("config.toml").path))  // the backup is kept
+    }
+
     @Test func aPendingICloudConfigIsNotComparedUntilItDownloads() async throws {
         let h = try await twoMacHarness()
         defer { h.store.stop() }

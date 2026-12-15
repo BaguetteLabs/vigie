@@ -421,6 +421,18 @@
         }
       }
     },
+    "settings.sync.error.restore": {
+      "comment": "Sync error when a failed change could not be undone. %@ is the folder that holds a copy of the settings from before.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie could not put the settings in iCloud back as they were. A copy from before is in %@"
+          }
+        }
+      }
+    },
     "settings.sync.error.unreadable": {
       "comment": "Sync error when iCloud's config.toml is not readable (still downloading, or invalid).",
       "extractionState": "manual",
@@ -1737,6 +1749,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "The change couldn't be verified, so nothing was written."
+          }
+        }
+      }
+    },
+    "settings.error.rollbackFailed": {
+      "comment": "Inline Settings error when a failed save could not be undone; %@ is the file name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ may be partly changed: a failed save could not be undone."
           }
         }
       }

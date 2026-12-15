@@ -47,6 +47,7 @@ public struct SettingWriteError: LocalizedError, Equatable {
         case .fileHasErrors(let file): SettingsText.format("settings.error.fileHasErrors", file)
         case .verificationFailed: SettingsText.string("settings.error.verificationFailed")
         case .writeFailed(let file, _): SettingsText.format("settings.error.writeFailed", file)
+        case .rollbackFailed(let file, _): SettingsText.format("settings.error.rollbackFailed", file)
         case .secretKey: SettingsText.string("settings.error.secretKey")
         }
     }
