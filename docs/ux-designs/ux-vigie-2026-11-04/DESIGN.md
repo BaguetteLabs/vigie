@@ -821,8 +821,8 @@ After a drop on Image to Text, the left wing shows `COPIED · 3 LINES` (readout-
 `components.peek-panel`. Content inset `{spacing.peek-inset-x}`, starting just under the band.
 - **Beacon** (44px): A, a round radial tint in the alert hue with a 1px inner ring; C, a faint square with corner brackets in the alert hue. Holds the large glyph.
 - **Kicker:** state and reason in the alert hue (`BLOCKED · NEEDS INPUT`, `FAILED · HOST SLEPT`, `DONE`), followed by a live `T+` counter in `ink-3` for blocked and failed only. Done has no counter. Under Reduce motion the counter is static.
-- **Title:** `project / branch-or-path` in `ink-1`, separator in `ink-3`.
-- **Detail:** agent and pending request or last action; the command sits in a code chip (A: rose text on a 7% rose tint, `{rounded.a-code}`; C: gold text, no chip).
+- **Title:** the project name (the folder the agent was launched in) in `ink-1`. *Amended 2026-12-11, user ruling (rulings of 2026-12-04 and 2026-12-11): it was `project / branch-or-path`; the branch now comes first on the detail line, `branch · detail`.*
+- **Detail:** the branch first (`branch · `, omitted without git), then agent and pending request or last action; the command sits in a code chip (A: rose text on a 7% rose tint, `{rounded.a-code}`; C: gold text, no chip).
 - **Edge:** A, the iris rim takes the alert hue and runs at `{motion.blocked-cycle}`; C, hairline and corner marks take the alert hue.
 - **Dwell timer:** 1px line along the bottom (inset 26px, 12px up) draining left over `{motion.peek-dwell}`, in the alert hue (A gradient; C solid, over a tick scale).
 - Variants: blocked (blocked hue, diamond / bracketed square), done (done hue, ring + check / check in circle), failed (failed hue, × / X-in-square, stuttering).
