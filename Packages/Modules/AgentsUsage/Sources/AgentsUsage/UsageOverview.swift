@@ -131,7 +131,7 @@ extension AgentsUsageModule {
         return chart.total > 0 ? .chart(chart) : .empty
     }
 
-    /// Estimated cost per project (the last path component of `cwd`), most expensive first, the rest past
+    /// Estimated cost per project (the last path component of the repository folder of `cwd`, worktrees included), most expensive first, the rest past
     /// `costRows` summed into `N MORE`; the total and whether every record was priced.
     ///
     /// With `accountNames` (some provider has several Accounts), the same total split per named Account, most

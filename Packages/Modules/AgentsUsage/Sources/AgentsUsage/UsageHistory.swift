@@ -7,11 +7,18 @@ public struct UsageHistory: Sendable {
     public let store: UsageStore
     public let estimator: CostEstimator
     public let calendar: Calendar
+    /// Folds the worktrees of a repository into one project.
+    let projects: UsageProjectResolver
 
     public init(store: UsageStore, estimator: CostEstimator, calendar: Calendar = .current) {
+        self.init(store: store, estimator: estimator, calendar: calendar, projects: UsageProjectResolver())
+    }
+
+    init(store: UsageStore, estimator: CostEstimator, calendar: Calendar, projects: UsageProjectResolver) {
         self.store = store
         self.estimator = estimator
         self.calendar = calendar
+        self.projects = projects
     }
 
     /// Usage in `[since, until)` by `bucket` (empty buckets included), for one provider or all (nil), one of its
@@ -30,6 +37,7 @@ public struct UsageHistory: Sendable {
                 start = next
             }
         }
+        let groups = await projects.groups(for: rows.map(\.project))
         var buckets = starts.map { UsageSeriesBucket(start: $0) }
         var total = UsageTotals.zero
         var byModel: [String: UsageTotals] = [:]
@@ -42,7 +50,8 @@ public struct UsageHistory: Sendable {
                 unpricedRecords: cost == nil ? row.records : 0)
             total = total + totals
             byModel[row.model, default: .zero] = byModel[row.model, default: .zero] + totals
-            byProject[row.project, default: .zero] = byProject[row.project, default: .zero] + totals
+            let project = groups[row.project] ?? row.project
+            byProject[project, default: .zero] = byProject[project, default: .zero] + totals
             let key = UsageAccountKey(provider: row.provider, account: row.account)
             byAccount[key, default: .zero] = byAccount[key, default: .zero] + totals
             // Last bucket whose start is at or before the slot.
