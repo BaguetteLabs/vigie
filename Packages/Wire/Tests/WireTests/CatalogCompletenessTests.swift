@@ -12,7 +12,6 @@ import Testing
         "Packages/Modules/AgentsUsage/Sources/AgentsUsage/Resources/Localizable.xcstrings",
         "Packages/Modules/Integrations/Sources/Integrations/Resources/Localizable.xcstrings",
         "Packages/Modules/Shelf/Sources/Shelf/Resources/Localizable.xcstrings",
-        "Packages/Modules/Time/Sources/Time/Resources/Localizable.xcstrings",
         "Packages/VigieCore/Sources/VigieCore/Resources/Config.xcstrings",
         "Packages/VigieCore/Sources/VigieCore/Resources/Localizable.xcstrings",
         "Packages/VigieUI/Sources/VigieUI/Resources/Localizable.xcstrings",
