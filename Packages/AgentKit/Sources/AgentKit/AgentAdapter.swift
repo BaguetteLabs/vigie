@@ -84,6 +84,21 @@ public protocol AgentAdapter: Sendable {
     func removalPlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
         async throws -> [ConfigDiff]
 
+    // MARK: Status line bridge (plan usage without a credential)
+
+    /// True when the adapter can install a bridge that gives Vigie the agent's own plan limits
+    /// (`docs/decisions/plan-usage-statusline.md`). Default: false.
+    var supportsStatusLineBridge: Bool { get }
+    /// The edits that install the bridge in one Account's config location, for the user to confirm. Never part of
+    /// ``integrationPlan(context:inputs:account:)``. Empty: already installed (or another build's bridge is).
+    /// Throws ``MissingAccountLocation`` like the hook plan. Default: none.
+    func statusLinePlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
+        async throws -> [ConfigDiff]
+    /// The edits that remove this build's bridge from one Account's location, restoring the command it wrapped.
+    /// Default: none.
+    func statusLineRemovalPlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
+        async throws -> [ConfigDiff]
+
     /// Pure: the native event in `hook.raw` → normalized events (SPEC §7.1). `sentAt` is the envelope's
     /// `sent_at` and becomes each event's `context.at` (AD-5). Unknown or ignored native events → `[]`.
     func normalize(_ hook: HookPayload, sentAt: Date) -> [AgentEvent]
@@ -144,6 +159,13 @@ extension AgentAdapter {
     {
         account.isDefault ? try await removalPlan(context: context, inputs: inputs) : []
     }
+    public var supportsStatusLineBridge: Bool { false }
+    public func statusLinePlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
+        async throws -> [ConfigDiff]
+    { [] }
+    public func statusLineRemovalPlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
+        async throws -> [ConfigDiff]
+    { [] }
     public func agentProcess(in ancestors: [ProcessInfoEntry], environment: [String: String]) -> AgentProcessRef? {
         nil
     }

@@ -257,6 +257,40 @@ public struct ClaudeAdapter: AgentAdapter {
         return try hooksPlan(url, inputs: inputs).remove()
     }
 
+    // MARK: Status line bridge
+
+    public var supportsStatusLineBridge: Bool { true }
+
+    public func statusLinePlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
+        async throws -> [ConfigDiff]
+    {
+        try bridgePlan(inputs: inputs, account: account, forRemoval: false)?.install() ?? []
+    }
+
+    public func statusLineRemovalPlan(context: any AdapterContext, inputs: IntegrationInputs, account: AgentAccount)
+        async throws -> [ConfigDiff]
+    {
+        try bridgePlan(inputs: inputs, account: account, forRemoval: true)?.remove() ?? []
+    }
+
+    /// The bridge always targets the Account's own `settings.json` (`<location>/settings.json`, `~/.claude` for
+    /// the default Account), whatever `hooks_scope` says: it feeds that Account's usage. A location folder that
+    /// does not exist throws `MissingAccountLocation` for install and has nothing to remove.
+    private func bridgePlan(inputs: IntegrationInputs, account: AgentAccount, forRemoval: Bool) throws
+        -> ClaudeStatusLinePlan?
+    {
+        let location =
+            account.location ?? .configDirectory(inputs.homeDirectory.appendingPathComponent(".claude").path)
+        let folder = location.url(home: inputs.homeDirectory)
+        guard fileReader.directoryExists(folder) else {
+            if forRemoval { return nil }
+            throw MissingAccountLocation(account: account.id, path: location.path)
+        }
+        return ClaudeStatusLinePlan(
+            settingsURL: folder.appendingPathComponent("settings.json"), account: account.id, inputs: inputs,
+            reader: fileReader)
+    }
+
     private func hooksPlan(_ url: URL, inputs: IntegrationInputs) -> ClaudeHooksPlan {
         ClaudeHooksPlan(settingsURL: url, command: inputs.hookCommand(for: id), reader: fileReader)
     }

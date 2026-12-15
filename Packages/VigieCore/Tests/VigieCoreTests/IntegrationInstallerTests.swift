@@ -218,6 +218,35 @@ import Wire
         #expect(activity.entries.map(\.kind) == ["integration.install", "integration.remove"])
     }
 
+    /// The status line bridge keeps its own record (`<adapter>-statusline`), apart from the hooks' record.
+    @Test func theStatusLineBridgeHasItsOwnRecord() async throws {
+        let fixture = ConfigFixture()
+        let (store, _) = try await fixture.makeStore()
+        defer { store.stop() }
+        try write("{}\n")
+        let installer = installer(store: store)
+        _ = try await installer.apply(
+            try await installer.preview(
+                [diff(old: "{}\n", new: "{\"hooks\":{}}\n")], adapterID: "claude", action: .install))
+        _ = try await installer.apply(
+            try await installer.preview(
+                [diff(old: "{\"hooks\":{}}\n", new: "{\"hooks\":{},\"statusLine\":{}}\n")],
+                adapterID: "claude-statusline", action: .install))
+        var local = try String(contentsOf: fixture.localURL, encoding: .utf8)
+        #expect(local.contains("[integrations.claude]"))
+        #expect(local.contains("[integrations.claude-statusline]"))
+        #expect(store.problems.isEmpty)
+
+        _ = try await installer.apply(
+            try await installer.preview(
+                [diff(old: "{\"hooks\":{},\"statusLine\":{}}\n", new: "{\"hooks\":{}}\n")],
+                adapterID: "claude-statusline", action: .remove))
+        local = try String(contentsOf: fixture.localURL, encoding: .utf8)
+        #expect(local.contains("[integrations.claude]"))
+        // Only the hooks' record keeps its keys.
+        #expect(local.components(separatedBy: "installed_at =").count == 2)
+    }
+
     /// Story 7.11: one confirmation can carry several files (one per Account location); each is backed up and
     /// written, and an edit of another Account's file alone keeps the default's record.
     @Test func severalLocationsAreWrittenTogetherAndAccountEditsKeepTheRecord() async throws {

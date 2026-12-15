@@ -97,6 +97,150 @@
         }
       }
     },
+    "agentsSessions.integration.bridge.applied.install" : {
+      "comment" : "Shown after the status line bridge was installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status line bridge installed."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.applied.remove" : {
+      "comment" : "Shown after the status line bridge was removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status line bridge removed."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.help" : {
+      "comment" : "Help under the status line bridge.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gives Vigie the plan limits Claude Code passes to its status line. No login is read. A status line command you already have keeps running. You confirm the change first. Then choose Status line as Plan sign-in in Settings › Usage."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.install" : {
+      "comment" : "Button: install the status line bridge in the agent's config.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install status line bridge"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.remove" : {
+      "comment" : "Button: remove the status line bridge and restore the previous status line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove status line bridge"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.status.elsewhere" : {
+      "comment" : "Status line bridge status when the other Vigie build (release or dev) installed it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held by another Vigie build"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.status.installed" : {
+      "comment" : "Status line bridge status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.status.notInstalled" : {
+      "comment" : "Status line bridge status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not installed"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.status.partial" : {
+      "comment" : "Status line bridge status with several Accounts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed for some Accounts"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.status.unavailable" : {
+      "comment" : "Status line bridge status when settings.json is not valid JSON or has an unusual statusLine.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot be changed: settings file not understood"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.status.unknown" : {
+      "comment" : "Status line bridge status while it is checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.bridge.title" : {
+      "comment" : "Label of the status line bridge block in Settings › Agents.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status line bridge"
+          }
+        }
+      }
+    },
     "agentsSessions.module.name" : {
       "comment" : "Name of the agent sessions module, shown in Settings and as the Agents tab title.",
       "extractionState" : "manual",

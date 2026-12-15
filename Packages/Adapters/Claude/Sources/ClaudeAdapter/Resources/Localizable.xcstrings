@@ -180,6 +180,42 @@
           }
         }
       }
+    },
+    "claude.statusline.install.summary" : {
+      "comment" : "Integration diff summary for the status line bridge. %@ = settings file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the Vigie status line to %@"
+          }
+        }
+      }
+    },
+    "claude.statusline.remove.summary" : {
+      "comment" : "Integration diff summary for removing the status line bridge. %@ = settings file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the Vigie status line from %@ and restore the previous one"
+          }
+        }
+      }
+    },
+    "claude.statusline.wrap.summary" : {
+      "comment" : "Integration diff summary when a status line command already exists. %@ = settings file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap the status line command in %@ so Vigie can read plan usage; your command keeps running"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

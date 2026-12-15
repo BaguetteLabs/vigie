@@ -82,9 +82,41 @@ struct AgentIntegrationRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            if row.supportsBridge { bridgeView }
             phaseView
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The status line bridge: an explicit action next to Connect, never part of it.
+    @ViewBuilder private var bridgeView: some View {
+        LabeledContent {
+            HStack {
+                if row.canRemoveBridge {
+                    Button {
+                        Task { await model.removeStatusLine(row.id) }
+                    } label: {
+                        Text(verbatim: IntegrationText.string("agentsSessions.integration.bridge.remove"))
+                    }
+                    .disabled(isBusy)
+                }
+                if row.canInstallBridge {
+                    Button {
+                        Task { await model.installStatusLine(row.id) }
+                    } label: {
+                        Text(verbatim: IntegrationText.string("agentsSessions.integration.bridge.install"))
+                    }
+                    .disabled(isBusy)
+                }
+            }
+        } label: {
+            Text(verbatim: IntegrationText.string("agentsSessions.integration.bridge.title"))
+            Text(verbatim: IntegrationText.bridge(row.bridge))
+        }
+        Text(verbatim: IntegrationText.string("agentsSessions.integration.bridge.help"))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var isBusy: Bool {
@@ -111,7 +143,7 @@ struct AgentIntegrationRow: View {
                 apply: { Task { await model.confirm(row.id) } },
                 cancel: { model.cancel(row.id) })
         case .applied(let action, let result):
-            Text(verbatim: IntegrationText.applied(action, result))
+            Text(verbatim: IntegrationText.applied(action, result, kind: row.kind))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

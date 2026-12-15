@@ -45,6 +45,26 @@ public final class AgentIntegrationsModel {
         case failed(String)
     }
 
+    /// What a plan installs or removes: the hooks (Connect, Disconnect) or the status line bridge (an explicit,
+    /// separate action: `docs/decisions/plan-usage-statusline.md`).
+    public enum Kind: Equatable, Sendable {
+        case hooks
+        case statusLine
+    }
+
+    /// Where the status line bridge stands, from its two plans.
+    public enum BridgeStatus: Equatable, Sendable {
+        case unknown
+        case installed
+        case notInstalled
+        /// Installed for some Accounts, missing for others.
+        case partial
+        /// Another Vigie build's bridge holds the status line (nothing for this build to install or remove).
+        case managedElsewhere
+        /// The settings file cannot be planned (not valid JSON, an unusual `statusLine`): Vigie leaves it alone.
+        case unavailable
+    }
+
     /// What a plan covers: every Account's location (Connect, Install, Disconnect) or one Account's (Account
     /// added or removed, Story 7.11).
     public enum Scope: Equatable, Sendable {
@@ -81,6 +101,14 @@ public final class AgentIntegrationsModel {
         public var scope: Scope = .all
         /// Each Account's location, the default first.
         public var locations: [Location] = []
+        /// What the pending or last plan is for.
+        public var kind: Kind = .hooks
+        /// The adapter can install the status line bridge (``AgentAdapter/supportsStatusLineBridge``).
+        public var supportsBridge = false
+        public var bridge: BridgeStatus = .unknown
+
+        public var canInstallBridge: Bool { supportsBridge && (bridge == .notInstalled || bridge == .partial) }
+        public var canRemoveBridge: Bool { supportsBridge && (bridge == .installed || bridge == .partial) }
 
         public var canConnect: Bool { status == .notConnected || status == .partial }
         public var canDisconnect: Bool { status == .connected || status == .partial }
@@ -119,7 +147,11 @@ public final class AgentIntegrationsModel {
         self.homeDirectory = homeDirectory
         self.log = log
         self.notifier = notifier
-        rows = adapters.adapters.map { Row(id: $0.id, name: String(localized: $0.name)) }
+        rows = adapters.adapters.map {
+            var row = Row(id: $0.id, name: String(localized: $0.name))
+            row.supportsBridge = $0.supportsStatusLineBridge
+            return row
+        }
     }
 
     var inputs: IntegrationInputs {
@@ -142,21 +174,32 @@ public final class AgentIntegrationsModel {
     /// Every Account's location.
     public func disconnect(_ id: AgentID) async { await plan(id, action: .remove, scope: .all, changed: false) }
 
+    /// Install the status line bridge in every Account's `settings.json` (an explicit action, never part of Connect).
+    public func installStatusLine(_ id: AgentID) async {
+        await plan(id, action: .install, scope: .all, changed: false, kind: .statusLine)
+    }
+
+    /// Remove the bridge from every Account's `settings.json`, restoring the status line it wrapped.
+    public func removeStatusLine(_ id: AgentID) async {
+        await plan(id, action: .remove, scope: .all, changed: false, kind: .statusLine)
+    }
+
     /// Applies the diff awaiting confirmation.
     public func confirm(_ id: AgentID) async {
         guard let row = row(id), case .confirming(let preview, _) = row.phase,
             let adapter = adapters.adapter(for: id)
         else { return }
         let scope = row.scope
+        let kind = row.kind
         update(id) { $0.phase = .working }
         do {
             let result = try await installer.apply(preview)
-            if scope == .all { await updateAdapterList(id, enabled: preview.action == .install) }
+            if scope == .all, kind == .hooks { await updateAdapterList(id, enabled: preview.action == .install) }
             update(id) { $0.phase = .applied(preview.action, result) }
             await refreshStatus(adapter)
             await runQueued(id)
         } catch IntegrationError.targetChanged, IntegrationError.stalePreview {
-            await plan(id, action: preview.action, scope: scope, changed: true)
+            await plan(id, action: preview.action, scope: scope, changed: true, kind: kind)
         } catch {
             log.error(
                 "integration \(id.rawValue, privacy: .public) not applied: \(String(describing: error), privacy: .public)"
@@ -245,25 +288,30 @@ public final class AgentIntegrationsModel {
 
     // MARK: - Flow
 
-    private func plan(_ id: AgentID, action: IntegrationAction, scope: Scope, changed: Bool) async {
+    private func plan(
+        _ id: AgentID, action: IntegrationAction, scope: Scope, changed: Bool, kind: Kind = .hooks
+    ) async {
         guard let adapter = adapters.adapter(for: id) else { return }
         update(id) {
             $0.phase = .working
             $0.scope = scope
+            $0.kind = kind
         }
+        // The bridge keeps its own `local.toml` record (`[integrations."<id>-statusline"]`), apart from the hooks'.
+        let recordID = kind == .statusLine ? Self.bridgeRecordID(id) : id.rawValue
         let context = context(for: adapter)
         var changed = changed
         do {
             for _ in 0..<Self.maxReplans {
-                let diffs = try await diffs(adapter, context: context, action: action, scope: scope)
+                let diffs = try await diffs(adapter, context: context, action: action, scope: scope, kind: kind)
                 guard !diffs.isEmpty else {
                     // Already in the requested state: keep `adapters` in step with it.
-                    if scope == .all { await updateAdapterList(id, enabled: action == .install) }
+                    if scope == .all, kind == .hooks { await updateAdapterList(id, enabled: action == .install) }
                     update(id) { $0.phase = .idle }
                     await refreshStatus(adapter)
                     return
                 }
-                let preview = try await installer.preview(diffs, adapterID: id.rawValue, action: action)
+                let preview = try await installer.preview(diffs, adapterID: recordID, action: action)
                 if !preview.stale {
                     update(id) { $0.phase = .confirming(preview, changed: changed) }
                     return
@@ -290,7 +338,8 @@ public final class AgentIntegrationsModel {
     /// The scope's diffs, the default location first. With `.all`, a location whose folder is missing is left out
     /// (``refreshStatus(_:)`` reports it); with one Account, it throws ``MissingAccountLocation``.
     private func diffs(
-        _ adapter: any AgentAdapter, context: any AdapterContext, action: IntegrationAction, scope: Scope
+        _ adapter: any AgentAdapter, context: any AdapterContext, action: IntegrationAction, scope: Scope,
+        kind: Kind = .hooks
     ) async throws -> [ConfigDiff] {
         let targets: [AgentAccount]
         switch scope {
@@ -301,9 +350,15 @@ public final class AgentIntegrationsModel {
         for account in targets {
             do {
                 let plan =
-                    switch action {
-                    case .install: try await adapter.integrationPlan(context: context, inputs: inputs, account: account)
-                    case .remove: try await adapter.removalPlan(context: context, inputs: inputs, account: account)
+                    switch (kind, action) {
+                    case (.hooks, .install):
+                        try await adapter.integrationPlan(context: context, inputs: inputs, account: account)
+                    case (.hooks, .remove):
+                        try await adapter.removalPlan(context: context, inputs: inputs, account: account)
+                    case (.statusLine, .install):
+                        try await adapter.statusLinePlan(context: context, inputs: inputs, account: account)
+                    case (.statusLine, .remove):
+                        try await adapter.statusLineRemovalPlan(context: context, inputs: inputs, account: account)
                     }
                 // Two Accounts never share a location (Settings refuses it); still, never write a file twice.
                 result += plan.filter { diff in !result.contains { $0.path == diff.path } }
@@ -355,7 +410,41 @@ public final class AgentIntegrationsModel {
             $0.locations = locations
         }
         updateLocationAlerts(adapter, missing: locations.filter { $0.state == .folderMissing }.map(\.account))
+        await refreshBridgeStatus(adapter, accounts: accounts, context: context)
     }
+
+    /// The status line bridge's state across the Accounts whose folder exists.
+    private func refreshBridgeStatus(
+        _ adapter: any AgentAdapter, accounts: [AgentAccount], context: any AdapterContext
+    ) async {
+        guard adapter.supportsStatusLineBridge else { return }
+        var installed = 0
+        var missing = 0
+        var other = 0
+        var failed = false
+        for account in accounts {
+            do {
+                let install = try await adapter.statusLinePlan(context: context, inputs: inputs, account: account)
+                let remove = try await adapter.statusLineRemovalPlan(context: context, inputs: inputs, account: account)
+                switch (install.isEmpty, remove.isEmpty) {
+                case (true, false): installed += 1
+                case (false, _): missing += 1
+                case (true, true): other += 1
+                }
+            } catch is MissingAccountLocation {
+                continue
+            } catch {
+                failed = true
+            }
+        }
+        let status: BridgeStatus =
+            if failed { .unavailable } else if installed > 0 && missing > 0 { .partial } else if installed > 0 {
+                .installed
+            } else if missing > 0 { .notInstalled } else if other > 0 { .managedElsewhere } else { .unknown }
+        update(adapter.id) { $0.bridge = status }
+    }
+
+    nonisolated static func bridgeRecordID(_ id: AgentID) -> String { id.rawValue + "-statusline" }
 
     nonisolated static func status(installEmpty: Bool, removeEmpty: Bool) -> Status {
         switch (installEmpty, removeEmpty) {
@@ -492,6 +581,17 @@ enum IntegrationText {
         }
     }
 
+    static func bridge(_ status: AgentIntegrationsModel.BridgeStatus) -> String {
+        switch status {
+        case .unknown: string("agentsSessions.integration.bridge.status.unknown")
+        case .installed: string("agentsSessions.integration.bridge.status.installed")
+        case .notInstalled: string("agentsSessions.integration.bridge.status.notInstalled")
+        case .partial: string("agentsSessions.integration.bridge.status.partial")
+        case .managedElsewhere: string("agentsSessions.integration.bridge.status.elsewhere")
+        case .unavailable: string("agentsSessions.integration.bridge.status.unavailable")
+        }
+    }
+
     static func status(_ status: AgentIntegrationsModel.Status) -> String {
         switch status {
         case .unknown: string("agentsSessions.integration.status.unknown")
@@ -546,10 +646,17 @@ enum IntegrationText {
         return lines
     }
 
-    static func applied(_ action: IntegrationAction, _ result: IntegrationResult) -> String {
-        let done = string(
-            action == .install
-                ? "agentsSessions.integration.applied.install" : "agentsSessions.integration.applied.remove")
+    static func applied(
+        _ action: IntegrationAction, _ result: IntegrationResult, kind: AgentIntegrationsModel.Kind = .hooks
+    ) -> String {
+        let key =
+            switch (kind, action) {
+            case (.hooks, .install): "agentsSessions.integration.applied.install"
+            case (.hooks, .remove): "agentsSessions.integration.applied.remove"
+            case (.statusLine, .install): "agentsSessions.integration.bridge.applied.install"
+            case (.statusLine, .remove): "agentsSessions.integration.bridge.applied.remove"
+            }
+        let done = string(key)
         guard let backup = result.backupPaths.first else { return done }
         let path = (backup.path as NSString).abbreviatingWithTildeInPath
         return done + " " + format("agentsSessions.integration.applied.backup", path)
