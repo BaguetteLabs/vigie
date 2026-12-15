@@ -292,7 +292,9 @@ func eventually(_ condition: @MainActor () -> Bool) async -> Bool {
         for descriptor in CalendarModule.staticManifest.settings {
             #expect(!String(localized: descriptor.label).hasPrefix("calendar."), "\(descriptor.key) label")
         }
-        #expect(String(localized: CalendarModule.staticManifest.name) == "Calendar")
+        var name = CalendarModule.staticManifest.name
+        name.locale = Locale(identifier: "en")  // The test machine's language must not decide the assertion.
+        #expect(String(localized: name) == "Calendar")
         #expect(CalendarModule.todayLabel(count: 3) == "3 EVENTS TODAY")
         #expect(CalendarModule.todayLabel(count: 1) == "1 EVENT TODAY")
     }

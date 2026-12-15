@@ -22,6 +22,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld calendrier avec des événements"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld calendriers avec des événements"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -34,6 +52,12 @@
             "state": "translated",
             "value": "selected"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sélectionné"
+          }
         }
       }
     },
@@ -42,6 +66,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", "
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": ", "
@@ -58,6 +88,12 @@
             "state": "translated",
             "value": "today"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aujourd'hui"
+          }
         }
       }
     },
@@ -69,6 +105,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next month"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois suivant"
           }
         }
       }
@@ -82,6 +124,12 @@
             "state": "translated",
             "value": "Previous month"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois précédent"
+          }
         }
       }
     },
@@ -93,6 +141,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back to today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour à aujourd'hui"
           }
         }
       }
@@ -106,6 +160,12 @@
             "state": "translated",
             "value": "Week %lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine %lld"
+          }
         }
       }
     },
@@ -117,6 +177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendrier"
           }
         }
       }
@@ -130,6 +196,12 @@
             "state": "translated",
             "value": "All day"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute la journée"
+          }
         }
       }
     },
@@ -138,6 +210,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ %2$@"
@@ -154,6 +232,12 @@
             "state": "translated",
             "value": "EEE dd MMM"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EEE dd MMM"
+          }
         }
       }
     },
@@ -165,6 +249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "in %lld d"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dans %lld j"
           }
         }
       }
@@ -178,6 +268,12 @@
             "state": "translated",
             "value": "in %1$lldh%2$02lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dans %1$lldh%2$02lld"
+          }
         }
       }
     },
@@ -189,6 +285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "in %lld min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dans %lld min"
           }
         }
       }
@@ -202,6 +304,12 @@
             "state": "translated",
             "value": "Join call"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoindre l'appel"
+          }
         }
       }
     },
@@ -214,6 +322,12 @@
             "state": "translated",
             "value": "now"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenant"
+          }
         }
       }
     },
@@ -222,6 +336,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · "
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": " · "
@@ -238,6 +358,12 @@
             "state": "translated",
             "value": "Meet"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meet"
+          }
         }
       }
     },
@@ -246,6 +372,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teams"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Teams"
@@ -262,6 +394,12 @@
             "state": "translated",
             "value": "Zoom"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
         }
       }
     },
@@ -270,6 +408,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HH:mm"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "HH:mm"
@@ -286,6 +430,12 @@
             "state": "translated",
             "value": "%1$@–%2$@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@–%2$@"
+          }
         }
       }
     },
@@ -298,6 +448,12 @@
             "state": "translated",
             "value": "Untitled event"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Événement sans titre"
+          }
         }
       }
     },
@@ -306,6 +462,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meet"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Meet"
@@ -322,6 +484,12 @@
             "state": "translated",
             "value": "Teams"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teams"
+          }
         }
       }
     },
@@ -330,6 +498,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Zoom"
@@ -346,6 +520,12 @@
             "state": "translated",
             "value": "Calendars"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendriers"
+          }
         }
       }
     },
@@ -357,6 +537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vigie shows events from the checked calendars."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie affiche les événements des calendriers cochés."
           }
         }
       }
@@ -370,6 +556,12 @@
             "state": "translated",
             "value": "Hide all-day events"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les événements de toute la journée"
+          }
         }
       }
     },
@@ -381,6 +573,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All-day events are not shown and raise no reminder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les événements de toute la journée ne sont pas affichés et ne déclenchent aucun rappel."
           }
         }
       }
@@ -394,6 +592,12 @@
             "state": "translated",
             "value": "Reminders"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappels"
+          }
         }
       }
     },
@@ -406,6 +610,12 @@
             "state": "translated",
             "value": "Peek in the notch at the alarm times set on each event in Calendar."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher un aperçu dans l'encoche aux heures d'alarme définies sur chaque événement dans Calendrier."
+          }
         }
       }
     },
@@ -417,6 +627,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No calendars found."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun calendrier trouvé."
           }
         }
       }
@@ -442,6 +658,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÉVÉNEMENT AUJOURD'HUI"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ÉVÉNEMENTS AUJOURD'HUI"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -454,6 +688,12 @@
             "state": "translated",
             "value": "all day"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "toute la journée"
+          }
         }
       }
     },
@@ -465,6 +705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ calendar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "calendrier %@"
           }
         }
       }
@@ -490,6 +736,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld heure"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld heures"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -501,6 +765,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "in %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dans %@"
           }
         }
       }
@@ -526,6 +796,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dans %lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "dans %lld jours"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -537,6 +825,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Join call available"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appel à rejoindre disponible"
           }
         }
       }
@@ -550,6 +844,12 @@
             "state": "translated",
             "value": "Join call"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoindre l'appel"
+          }
         }
       }
     },
@@ -558,6 +858,24 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld minute"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
           "variations": {
             "plural": {
               "one": {
@@ -586,6 +904,12 @@
             "state": "translated",
             "value": "now"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenant"
+          }
         }
       }
     },
@@ -597,6 +921,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ to %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %1$@ à %2$@"
           }
         }
       }
@@ -610,6 +940,12 @@
             "state": "translated",
             "value": "All day"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute la journée"
+          }
         }
       }
     },
@@ -621,6 +957,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "FROM %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À PARTIR DU %@"
           }
         }
       }
@@ -634,6 +976,12 @@
             "state": "translated",
             "value": "FROM TODAY"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À PARTIR D'AUJOURD'HUI"
+          }
         }
       }
     },
@@ -645,6 +993,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TODAY · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUJOURD'HUI · %@"
           }
         }
       }
@@ -658,6 +1012,12 @@
             "state": "translated",
             "value": "%@ · TOMORROW"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · DEMAIN"
+          }
         }
       }
     },
@@ -669,6 +1029,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "IN %lld D"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DANS %lld J"
           }
         }
       }
@@ -682,6 +1048,12 @@
             "state": "translated",
             "value": "IN %1$lld H %2$02lld"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DANS %1$lld H %2$02lld"
+          }
         }
       }
     },
@@ -693,6 +1065,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "IN %lld MIN"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DANS %lld MIN"
           }
         }
       }
@@ -706,6 +1084,12 @@
             "state": "translated",
             "value": "Join call ↵"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoindre l'appel ↵"
+          }
         }
       }
     },
@@ -718,6 +1102,12 @@
             "state": "translated",
             "value": "NO EVENTS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AUCUN ÉVÉNEMENT"
+          }
         }
       }
     },
@@ -729,6 +1119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "NOW"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAINTENANT"
           }
         }
       }
@@ -754,6 +1150,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "+%lld PLUS TARD CETTE SEMAINE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "+%lld PLUS TARD CETTE SEMAINE"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -762,6 +1176,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@–%2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@–%2$@"
@@ -777,6 +1197,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upcoming"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À venir"
           }
         }
       }
