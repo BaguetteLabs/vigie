@@ -194,7 +194,8 @@ struct TempNotes {
         #expect(!(await module.enterRecoveryKey(RecoveryKey.encode(SyncedKey.random()))))
         #expect(module.recoveryError == .wrongKey)
         #expect(
-            String(localizedEnglish: RecoveryEntryError.wrongKey.message) == "This recovery key does not match your notes.")
+            String(localizedEnglish: RecoveryEntryError.wrongKey.message)
+                == "This recovery key does not match your notes.")
 
         var typo = Array(RecoveryKey.encode(key))
         typo[10] = typo[10] == "7" ? "8" : "7"

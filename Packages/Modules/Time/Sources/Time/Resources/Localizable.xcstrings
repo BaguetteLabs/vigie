@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Time"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Temps"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Opens the Time tab with the quick start focused. No shortcut by default."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre l'onglet Temps avec le démarrage rapide sélectionné. Aucun raccourci par défaut."
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quick-start presets"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préréglages du démarrage rapide"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "Lengths in minutes, from 1 to 1440, shown as buttons on the quick start."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durées en minutes, de 1 à 1440, affichées comme boutons dans le démarrage rapide."
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuteur"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "Countdown"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte à rebours"
+          }
         }
       }
     },
@@ -90,6 +132,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HH:mm"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HH:mm"
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "EEE dd MMM"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEE dd MMM"
+          }
         }
       }
     },
@@ -114,6 +168,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEEE d MMMM"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "EEEE d MMMM"
@@ -130,6 +190,12 @@
             "state" : "translated",
             "value" : "%lld MIN TIMER"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MINUTEUR %lld MIN"
+          }
         }
       }
     },
@@ -141,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "COUNTDOWN · %1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "COMPTE À REBOURS · %1$@ · %2$@"
           }
         }
       }
@@ -154,6 +226,12 @@
             "state" : "translated",
             "value" : "%1$lldD %2$lldH"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldJ %2$lldH"
+          }
         }
       }
     },
@@ -165,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ENDS %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FIN %@"
           }
         }
       }
@@ -178,6 +262,12 @@
             "state" : "translated",
             "value" : "IN %lld H"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DANS %lld H"
+          }
         }
       }
     },
@@ -189,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PAUSED"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EN PAUSE"
           }
         }
       }
@@ -202,6 +298,12 @@
             "state" : "translated",
             "value" : "ENDED %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TERMINÉ %@"
+          }
         }
       }
     },
@@ -213,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld minute timer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minuteur de %lld minutes"
           }
         }
       }
@@ -226,6 +334,12 @@
             "state" : "translated",
             "value" : "countdown to %1$@, %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compte à rebours jusqu'au %1$@, %2$@"
+          }
         }
       }
     },
@@ -237,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restantes"
           }
         }
       }
@@ -250,6 +370,12 @@
             "state" : "translated",
             "value" : "ends %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se termine à %@"
+          }
         }
       }
     },
@@ -261,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "paused"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en pause"
           }
         }
       }
@@ -274,6 +406,12 @@
             "state" : "translated",
             "value" : "ended %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminé à %@"
+          }
         }
       }
     },
@@ -282,6 +420,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -298,6 +442,12 @@
             "state" : "translated",
             "value" : "%1$@ / %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
         }
       }
     },
@@ -306,6 +456,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min"
@@ -322,6 +478,12 @@
             "state" : "translated",
             "value" : "countdown"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compte à rebours"
+          }
         }
       }
     },
@@ -333,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Started %1$@ · ended %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarré à %1$@ · terminé à %2$@"
           }
         }
       }
@@ -346,6 +514,12 @@
             "state" : "translated",
             "value" : "Time for a break"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est l'heure de la pause"
+          }
         }
       }
     },
@@ -357,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min break"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pause de %lld min"
           }
         }
       }
@@ -370,6 +550,12 @@
             "state" : "translated",
             "value" : "Focused %1$@ since %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentré %1$@ depuis %2$@"
+          }
         }
       }
     },
@@ -378,6 +564,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min"
@@ -394,6 +586,12 @@
             "state" : "translated",
             "value" : "%lld h"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
         }
       }
     },
@@ -402,6 +600,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld h %2$lld min"
@@ -418,6 +622,12 @@
             "state" : "translated",
             "value" : "Break"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
         }
       }
     },
@@ -429,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld MIN BREAK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSE DE %lld MIN"
           }
         }
       }
@@ -442,6 +658,12 @@
             "state" : "translated",
             "value" : "BREAK DUE"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSE À FAIRE"
+          }
         }
       }
     },
@@ -453,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Break due, %lld minute break"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause à faire, pause de %lld minutes"
           }
         }
       }
@@ -466,6 +694,12 @@
             "state" : "translated",
             "value" : "Break, %1$@ left, ends %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause, %1$@ restantes, se termine à %2$@"
+          }
         }
       }
     },
@@ -477,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Break reminders"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels de pause"
           }
         }
       }
@@ -490,6 +730,12 @@
             "state" : "translated",
             "value" : "After a stretch of work at the Mac, remind me to take a break. Time away from the Mac counts as a break on its own."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après une période de travail sur le Mac, rappeler de faire une pause. Le temps passé loin du Mac compte comme une pause."
+          }
         }
       }
     },
@@ -501,6 +747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Work before a break"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail avant une pause"
           }
         }
       }
@@ -514,6 +766,12 @@
             "state" : "translated",
             "value" : "Only time at the Mac counts; time away does not."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le temps passé devant le Mac compte, pas le temps d'absence."
+          }
         }
       }
     },
@@ -525,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Break length"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de la pause"
           }
         }
       }
@@ -538,6 +802,12 @@
             "state" : "translated",
             "value" : "Being away for this long counts as a break."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une absence aussi longue compte comme une pause."
+          }
         }
       }
     },
@@ -549,6 +819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Away after"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absent après"
           }
         }
       }
@@ -562,6 +838,12 @@
             "state" : "translated",
             "value" : "No keyboard, mouse or trackpad input for this long, or a locked or sleeping screen, counts as away. Vigie never uses the camera."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune saisie au clavier, à la souris ou au trackpad pendant cette durée, ou un écran verrouillé ou en veille, compte comme une absence. Vigie n'utilise jamais la caméra."
+          }
         }
       }
     },
@@ -573,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Break reminder strength"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensité du rappel de pause"
           }
         }
       }
@@ -586,6 +874,12 @@
             "state" : "translated",
             "value" : "peek shows the break peek; quiet shows only BREAK DUE in the closed notch, with no sound."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peek affiche l'aperçu de pause ; quiet affiche seulement PAUSE À FAIRE dans l'encoche fermée, sans son."
+          }
         }
       }
     },
@@ -594,6 +888,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomodoro"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomodoro"
@@ -610,6 +910,12 @@
             "state" : "translated",
             "value" : "WORK · CYCLE %1$lld/%2$lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAVAIL · CYCLE %1$lld/%2$lld"
+          }
         }
       }
     },
@@ -621,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BREAK · %1$lld/%2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSE · %1$lld/%2$lld"
           }
         }
       }
@@ -634,6 +946,12 @@
             "state" : "translated",
             "value" : "LONG BREAK"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSE LONGUE"
+          }
         }
       }
     },
@@ -645,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AWAY · PAUSED"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABSENT · EN PAUSE"
           }
         }
       }
@@ -658,6 +982,12 @@
             "state" : "translated",
             "value" : "PAUSED %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EN PAUSE %@"
+          }
         }
       }
     },
@@ -669,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Work, cycle %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail, cycle %1$lld sur %2$lld"
           }
         }
       }
@@ -682,6 +1018,12 @@
             "state" : "translated",
             "value" : "Break, cycle %1$lld of %2$lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause, cycle %1$lld sur %2$lld"
+          }
         }
       }
     },
@@ -693,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Long break, cycle %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause longue, cycle %1$lld sur %2$lld"
           }
         }
       }
@@ -706,6 +1054,12 @@
             "state" : "translated",
             "value" : "away, paused since %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "absent, en pause depuis %@"
+          }
         }
       }
     },
@@ -717,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "paused since %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en pause depuis %@"
           }
         }
       }
@@ -730,6 +1090,12 @@
             "state" : "translated",
             "value" : "Pomodoro · break"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomodoro · pause"
+          }
         }
       }
     },
@@ -741,6 +1107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomodoro · long break"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomodoro · pause longue"
           }
         }
       }
@@ -754,6 +1126,12 @@
             "state" : "translated",
             "value" : "Break · ended"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause · terminée"
+          }
         }
       }
     },
@@ -765,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to work"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au travail"
           }
         }
       }
@@ -790,6 +1174,24 @@
               }
             }
           }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cycle terminé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cycles terminés"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -801,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomodoro work"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail Pomodoro"
           }
         }
       }
@@ -814,6 +1222,12 @@
             "state" : "translated",
             "value" : "Length of a Pomodoro work period."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée d'une période de travail Pomodoro."
+          }
         }
       }
     },
@@ -825,6 +1239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomodoro short break"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause courte Pomodoro"
           }
         }
       }
@@ -838,6 +1258,12 @@
             "state" : "translated",
             "value" : "Length of the break after a work period."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de la pause après une période de travail."
+          }
         }
       }
     },
@@ -849,6 +1275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomodoro long break"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause longue Pomodoro"
           }
         }
       }
@@ -862,6 +1294,12 @@
             "state" : "translated",
             "value" : "Length of the break after the last work period of a set."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de la pause après la dernière période de travail d'une série."
+          }
         }
       }
     },
@@ -873,6 +1311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Long break every"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause longue toutes les"
           }
         }
       }
@@ -886,6 +1330,12 @@
             "state" : "translated",
             "value" : "Work periods before a long break."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Périodes de travail avant une pause longue."
+          }
         }
       }
     },
@@ -897,6 +1347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Closed notch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encoche fermée"
           }
         }
       }
@@ -910,6 +1366,12 @@
             "state" : "translated",
             "value" : "Shows the running item nearest its end on the left wing: off, time (remaining time), ring, or both (ring + time). BREAK DUE always shows."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l'élément en cours le plus proche de sa fin sur l'aile gauche : off, time (temps restant), ring ou both (anneau et temps). PAUSE À FAIRE s'affiche toujours."
+          }
         }
       }
     },
@@ -921,6 +1383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Readout priority"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorité de l'affichage"
           }
         }
       }
@@ -934,6 +1402,12 @@
             "state" : "translated",
             "value" : "Position of the Time readout among left-wing items; a lower number shows first."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position de l'affichage Temps parmi les éléments de l'aile gauche ; un nombre plus petit s'affiche en premier."
+          }
         }
       }
     },
@@ -946,6 +1420,12 @@
             "state" : "translated",
             "value" : "WORK · %1$lld/%2$lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAVAIL · %1$lld/%2$lld"
+          }
         }
       }
     },
@@ -957,6 +1437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BREAK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSE"
           }
         }
       }

@@ -69,7 +69,7 @@ import VigieUI
         #expect(byKey["closed_notch"]?.kind == .enumeration(options: ["off", "time", "ring", "both"], default: "off"))
         #expect(byKey["priority"]?.kind == .int(default: 3, min: 1, max: 99))
         for key in ["closed_notch", "priority"] {
-            let label = String(localized: try #require(byKey[key]).label)
+            let label = String(localizedEnglish: try #require(byKey[key]).label)
             #expect(!label.hasPrefix("time."), "\(key) label from the catalog")
         }
     }
