@@ -395,8 +395,8 @@ final class Ticks: @unchecked Sendable {
     // MARK: Copy
 
     @Test func headerMetaAndFooterStrings() throws {
-        #expect(String(localized: NotesPanelText.meta(synced: true)) == "SYNCED · ENCRYPTED · ESC")
-        #expect(String(localized: NotesPanelText.meta(synced: false)) == "ENCRYPTED · ESC")
+        #expect(String(localizedEnglish: NotesPanelText.meta(synced: true)) == "SYNCED · ENCRYPTED · ESC")
+        #expect(String(localizedEnglish: NotesPanelText.meta(synced: false)) == "ENCRYPTED · ESC")
         var calendar = Calendar(identifier: .gregorian)
         let utc = try #require(TimeZone(identifier: "UTC"))
         calendar.timeZone = utc

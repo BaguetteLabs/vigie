@@ -208,7 +208,7 @@ import VigieUI
         let copy = try #require(module.secretCopy)
         #expect(copy.isCopy(of: secret))
         #expect(copy.remaining(at: opened) == 30)
-        #expect(String(localized: NotesText.copiedClears(seconds: 30)).uppercased() == "COPIED · CLEARS IN 30S")
+        #expect(String(localizedEnglish: NotesText.copiedClears(seconds: 30)).uppercased() == "COPIED · CLEARS IN 30S")
         await module.stop()
     }
 

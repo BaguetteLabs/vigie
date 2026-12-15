@@ -207,9 +207,9 @@ import VigieUI
     }
 
     @Test func emptyStatesUseTheStatedCopy() {
-        #expect(String(localized: VigieCopy.noNotes.label) == "NO NOTES")
-        #expect(String(localized: VigieCopy.noMatch.label) == "NO MATCH")
-        #expect(String(localized: VigieCopy.noNotes.sentence ?? "") == "Press ⌥⌘N to write one.")
+        #expect(String(localizedEnglish: VigieCopy.noNotes.label) == "NO NOTES")
+        #expect(String(localizedEnglish: VigieCopy.noMatch.label) == "NO MATCH")
+        #expect(String(localizedEnglish: VigieCopy.noNotes.sentence ?? "") == "Press ⌥⌘N to write one.")
     }
 
     // MARK: Privacy

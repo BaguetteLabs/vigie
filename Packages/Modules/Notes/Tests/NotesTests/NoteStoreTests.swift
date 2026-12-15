@@ -470,11 +470,11 @@ final class FakeConflicts: ConflictVersionsProviding, @unchecked Sendable {
     @Test func conflictTitleComesFromTheCatalog() {
         #expect(NoteStore.conflictTitle("Groceries") == "Groceries (conflict)")
         #expect(NoteStore.conflictTitle("") == "Untitled (conflict)")
-        #expect(String(localized: NotesText.noteCount(1)) == "1 NOTE")
-        #expect(String(localized: NotesText.noteCount(3)) == "3 NOTES")
-        #expect(String(localized: NotesText.lockedCount(2)) == "2 LOCKED")
-        #expect(String(localized: NotesText.downloadingCount(2)) == "2 DOWNLOADING")
-        #expect(String(localized: NotesText.folderCount(1)) == "1 note in this folder.")
-        #expect(String(localized: NotesText.folderCount(4)) == "4 notes in this folder.")
+        #expect(String(localizedEnglish: NotesText.noteCount(1)) == "1 NOTE")
+        #expect(String(localizedEnglish: NotesText.noteCount(3)) == "3 NOTES")
+        #expect(String(localizedEnglish: NotesText.lockedCount(2)) == "2 LOCKED")
+        #expect(String(localizedEnglish: NotesText.downloadingCount(2)) == "2 DOWNLOADING")
+        #expect(String(localizedEnglish: NotesText.folderCount(1)) == "1 note in this folder.")
+        #expect(String(localizedEnglish: NotesText.folderCount(4)) == "4 notes in this folder.")
     }
 }

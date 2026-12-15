@@ -194,14 +194,14 @@ struct TempNotes {
         #expect(!(await module.enterRecoveryKey(RecoveryKey.encode(SyncedKey.random()))))
         #expect(module.recoveryError == .wrongKey)
         #expect(
-            String(localized: RecoveryEntryError.wrongKey.message) == "This recovery key does not match your notes.")
+            String(localizedEnglish: RecoveryEntryError.wrongKey.message) == "This recovery key does not match your notes.")
 
         var typo = Array(RecoveryKey.encode(key))
         typo[10] = typo[10] == "7" ? "8" : "7"
         #expect(!(await module.enterRecoveryKey(String(typo))))
         #expect(module.recoveryError == .invalid)
         #expect(
-            String(localized: RecoveryEntryError.invalid.message)
+            String(localizedEnglish: RecoveryEntryError.invalid.message)
                 == "This recovery key has a typo. Check it and try again.")
         #expect(store.imports.isEmpty)
         #expect(module.keyState == .waiting(keyIDs: [key.keyID]))
@@ -292,15 +292,15 @@ struct TempNotes {
             #expect(NotesText.string(key) != key, "\(key) does not resolve")
         }
         for descriptor in NotesModule.staticManifest.settings {
-            #expect(!String(localized: descriptor.label).hasPrefix("notes."), "\(descriptor.key) label")
+            #expect(!String(localizedEnglish: descriptor.label).hasPrefix("notes."), "\(descriptor.key) label")
         }
-        #expect(String(localized: NotesModule.staticManifest.name) == "Notes")
+        #expect(String(localizedEnglish: NotesModule.staticManifest.name) == "Notes")
         #expect(
             NotesSettingsView.statusLine(.ready(keyID: "66687aadf862bd77"), sessionOnly: false)
                 == "Notes key ready (key id 66687aadf862bd77).")
         #expect(
             NotesSettingsView.statusLine(.waiting(keyIDs: []), sessionOnly: false)
                 == "Waiting for iCloud Keychain, or enter your recovery key.")
-        #expect(String(localized: VigieCopy.notesLocked.label) == "NOTES LOCKED")
+        #expect(String(localizedEnglish: VigieCopy.notesLocked.label) == "NOTES LOCKED")
     }
 }

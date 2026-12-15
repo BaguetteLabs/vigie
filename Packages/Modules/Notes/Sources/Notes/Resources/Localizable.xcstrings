@@ -10,6 +10,12 @@
             "state": "translated",
             "value": "Copy"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter recovery key"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisir la clé de récupération"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state": "translated",
             "value": "I saved it"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je l'ai enregistrée"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set up notes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer les notes"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state": "translated",
             "value": "%@ (conflict)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (conflit)"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld DOWNLOADING"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld EN TÉLÉCHARGEMENT"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state": "translated",
             "value": "%lld LOCKED"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld VERROUILLÉES"
+          }
         }
       }
     },
@@ -90,6 +132,24 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld NOTE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld NOTES"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
           "variations": {
             "plural": {
               "one": {
@@ -118,6 +178,12 @@
             "state": "translated",
             "value": "This build cannot read the release notes key, so it uses its own folder: %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version ne peut pas lire la clé des notes de la version finale, elle utilise donc son propre dossier : %@"
+          }
         }
       }
     },
@@ -130,6 +196,12 @@
             "state": "translated",
             "value": "If iCloud Keychain is off, your recovery key is the only way to read your notes on another Mac."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si le Trousseau iCloud est désactivé, votre clé de récupération est le seul moyen de lire vos notes sur un autre Mac."
+          }
         }
       }
     },
@@ -138,6 +210,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Notes"
@@ -153,6 +231,12 @@
             "state": "translated",
             "value": "EDITED %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MODIFIÉE %@"
+          }
         }
       }
     },
@@ -160,6 +244,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Note"
@@ -175,6 +265,12 @@
             "state": "translated",
             "value": "Notes · %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes · %@"
+          }
         }
       }
     },
@@ -182,6 +278,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTES"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "NOTES"
@@ -197,6 +299,12 @@
             "state": "translated",
             "value": "ENCRYPTED · ESC"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHIFFRÉE · ÉCHAP"
+          }
         }
       }
     },
@@ -207,6 +315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "SYNCED · ENCRYPTED · ESC"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SYNCHRONISÉE · CHIFFRÉE · ÉCHAP"
           }
         }
       }
@@ -220,6 +334,12 @@
             "state": "translated",
             "value": "New note"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle note"
+          }
         }
       }
     },
@@ -227,6 +347,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · "
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": " · "
@@ -243,6 +369,12 @@
             "state": "translated",
             "value": "This recovery key has a typo. Check it and try again."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette clé de récupération contient une faute de frappe. Vérifiez-la et réessayez."
+          }
         }
       }
     },
@@ -254,6 +386,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The key could not be saved in the Keychain. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé n'a pas pu être enregistrée dans le Trousseau. Réessayez."
           }
         }
       }
@@ -267,6 +405,12 @@
             "state": "translated",
             "value": "This recovery key does not match your notes."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette clé de récupération ne correspond pas à vos notes."
+          }
         }
       }
     },
@@ -278,6 +422,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recovery key"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé de récupération"
           }
         }
       }
@@ -291,6 +441,12 @@
             "state": "translated",
             "value": "Save this key somewhere safe, such as a password manager. It is shown only once. It unlocks your notes on a Mac where iCloud Keychain does not bring the key."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservez cette clé en lieu sûr, par exemple dans un gestionnaire de mots de passe. Elle ne s'affiche qu'une fois. Elle déverrouille vos notes sur un Mac où le Trousseau iCloud n'apporte pas la clé."
+          }
         }
       }
     },
@@ -302,6 +458,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "RECOVERY KEY"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLÉ DE RÉCUPÉRATION"
           }
         }
       }
@@ -315,6 +477,12 @@
             "state": "translated",
             "value": "Search notes"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans les notes"
+          }
         }
       }
     },
@@ -327,6 +495,12 @@
             "state": "translated",
             "value": "Secret, hidden. Click to reveal."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret masqué. Cliquer pour le révéler."
+          }
         }
       }
     },
@@ -338,6 +512,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Secret, revealed. Click to hide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret révélé. Cliquer pour le masquer."
           }
         }
       }
@@ -363,6 +543,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "SECRET · %lld LIGNE"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "SECRET · %lld LIGNES"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -374,6 +572,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copied"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copié"
           }
         }
       }
@@ -387,6 +591,12 @@
             "state": "translated",
             "value": "COPIED · CLEARS IN %lldS"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COPIÉ · EFFACÉ DANS %lld S"
+          }
         }
       }
     },
@@ -399,6 +609,12 @@
             "state": "translated",
             "value": "Copy"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier"
+          }
         }
       }
     },
@@ -407,6 +623,24 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SECRET"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld SECRETS"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
           "variations": {
             "plural": {
               "one": {
@@ -435,6 +669,12 @@
             "state": "translated",
             "value": "Hide"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer"
+          }
         }
       }
     },
@@ -447,6 +687,12 @@
             "state": "translated",
             "value": "Reveal"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Révéler"
+          }
         }
       }
     },
@@ -455,6 +701,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
@@ -471,6 +723,12 @@
             "state": "translated",
             "value": "Clear copied secrets after"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les secrets copiés après"
+          }
         }
       }
     },
@@ -482,6 +740,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The clipboard is cleared after this delay if it still holds the copied value."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le presse-papiers est effacé après ce délai s'il contient encore la valeur copiée."
           }
         }
       }
@@ -495,6 +759,12 @@
             "state": "translated",
             "value": "Notes folder"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier des notes"
+          }
         }
       }
     },
@@ -506,6 +776,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Where each encrypted note is saved, one file per note. Local to this Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'emplacement où chaque note chiffrée est enregistrée, un fichier par note. Local à ce Mac."
           }
         }
       }
@@ -519,6 +795,12 @@
             "state": "translated",
             "value": "Open notes"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les notes"
+          }
         }
       }
     },
@@ -530,6 +812,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens the floating notes panel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre le panneau flottant des notes."
           }
         }
       }
@@ -543,6 +831,12 @@
             "state": "translated",
             "value": "Show secrets under the editor"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les secrets sous l'éditeur"
+          }
         }
       }
     },
@@ -554,6 +848,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "While you type in the panel, the secrets of the note are listed under the editor, masked."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendant la saisie dans le panneau, les secrets de la note sont listés sous l'éditeur, masqués."
           }
         }
       }
@@ -567,6 +867,12 @@
             "state": "translated",
             "value": "Open the panel on"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le panneau sur"
+          }
         }
       }
     },
@@ -578,6 +884,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The screen the mouse pointer is on, or the screen of the front window."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'écran où se trouve le pointeur de la souris, ou l'écran de la fenêtre au premier plan."
           }
         }
       }
@@ -603,6 +915,24 @@
               }
             }
           }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld note dans ce dossier."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld notes dans ce dossier."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -614,6 +944,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes key"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé des notes"
           }
         }
       }
@@ -627,6 +963,12 @@
             "state": "translated",
             "value": "The notes key could not be created. Try again."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé des notes n'a pas pu être créée. Réessayez."
+          }
         }
       }
     },
@@ -638,6 +980,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vigie creates one key that encrypts your notes and syncs it through iCloud Keychain. You save a recovery key."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie crée une clé qui chiffre vos notes et la synchronise via le Trousseau iCloud. Vous enregistrez une clé de récupération."
           }
         }
       }
@@ -651,6 +999,12 @@
             "state": "translated",
             "value": "Set up encrypted notes"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer les notes chiffrées"
+          }
         }
       }
     },
@@ -659,6 +1013,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOTES"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "NOTES"
@@ -675,6 +1035,12 @@
             "state": "translated",
             "value": "Checking the notes key…"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de la clé des notes…"
+          }
         }
       }
     },
@@ -686,6 +1052,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your notes use a key this Mac does not hold. Enter your recovery key."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos notes utilisent une clé que ce Mac ne possède pas. Saisissez votre clé de récupération."
           }
         }
       }
@@ -699,6 +1071,12 @@
             "state": "translated",
             "value": "Notes are not set up on this Mac."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notes ne sont pas configurées sur ce Mac."
+          }
         }
       }
     },
@@ -710,6 +1088,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes key ready (key id %@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé des notes prête (identifiant de clé %@)."
           }
         }
       }
@@ -723,6 +1107,12 @@
             "state": "translated",
             "value": "Notes key held until Vigie quits (key id %@)."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé des notes conservée jusqu'à la fermeture de Vigie (identifiant de clé %@)."
+          }
         }
       }
     },
@@ -734,6 +1124,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keychain unavailable in this build."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trousseau indisponible dans cette version."
           }
         }
       }
@@ -747,6 +1143,12 @@
             "state": "translated",
             "value": "Waiting for iCloud Keychain, or enter your recovery key."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente du Trousseau iCloud, ou saisissez votre clé de récupération."
+          }
         }
       }
     },
@@ -758,6 +1160,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
           }
         }
       }
@@ -771,6 +1179,12 @@
             "state": "translated",
             "value": "Edit"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
         }
       }
     },
@@ -782,6 +1196,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "KEYCHAIN UNAVAILABLE IN THIS BUILD"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TROUSSEAU INDISPONIBLE DANS CETTE VERSION"
           }
         }
       }
@@ -795,6 +1215,12 @@
             "state": "translated",
             "value": "This build cannot keep the notes key. Enter your recovery key to unlock notes until Vigie quits."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version ne peut pas conserver la clé des notes. Saisissez votre clé de récupération pour déverrouiller les notes jusqu'à la fermeture de Vigie."
+          }
         }
       }
     },
@@ -806,6 +1232,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Untitled"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans titre"
           }
         }
       }
