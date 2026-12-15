@@ -1,6 +1,6 @@
 # CodexAdapter
 
-Codex CLI agent adapter (SPEC §8.3, FR83, AD-23, Story 8.1). Depends on AgentKit only.
+Codex CLI agent adapter (SPEC §8.3, FR83, AD-23, Stories 8.1 and 8.2). Depends on AgentKit only.
 
 ## Version gate
 
@@ -29,3 +29,30 @@ file it does not understand is never rewritten.
 `notify` has one event, `agent-turn-complete` → `turn.end`. There is no start, prompt, tool, blocked or error event
 in it. See `Tests/Fixtures/0.167.0/NOTES.md` for what is documented and what is live-verified. Codex also has native
 hooks (stable since this version) that cover more; they are not used yet.
+
+## Transcript path (Story 8.2)
+
+Codex writes one rollout file per session: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`
+(`CodexAdapter.sessionsURL(home:)`; `CODEX_HOME` is not honored yet). Each line is JSON with `ordinal`, `payload`,
+`timestamp`, `type`.
+
+- `CodexRolloutDecoder` (pure value) maps one file's lines to events, and the `SessionStore` decides the status
+  (AD-5): `session_meta` -> `session.start` (session id, `cwd`; a repeated `session_meta` with the same id, as in a
+  resumed file, is not a new session), `event_msg` `task_started` -> `prompt.submit`, `task_complete` -> `turn.end`,
+  `turn_context` updates `cwd` and `model` only. Unknown records are ignored and counted. A line that is not JSON
+  or is over 1 MiB is skipped and counted. It never throws and never keeps text.
+- `CodexRolloutTailer` (actor, off the main actor) follows the files through the `RolloutFileSystem` seam
+  (`DiskRolloutFileSystem` on disk): regular files modified in the last 24 hours, newest 8 read, symbolic links
+  ignored. A file that existed before the first poll is not replayed (only its first line is read, to learn the
+  session); a file that appears later is read from its first byte. An incomplete last line waits for its newline; a
+  file that gets smaller is read again from byte 0; deleted files are forgotten. `nextPollDelay` is 2 s while a turn
+  is open, 10 s otherwise; `events()` is the polling loop. `rollouts` gives each file's session id and `cwd` (the
+  module turns it into the project name with `ProjectFolder`).
+- **What a rollout cannot show:** a pending approval and an error. No `needs.input` and no `session.error` is
+  produced, so a Codex session is never blocked or failed. `CodexAdapter.limitations` says so, and Settings >
+  Agents shows it (`AgentAdapter.limitations`). Native `PermissionRequest` hooks could show blocked; they are not
+  used yet.
+- Tool calls (`custom_tool_call`) are not mapped: their keys are not verified.
+- **Not wired yet:** the tailer is not started by `agents.sessions`, and `transcriptWatcher` is still nil.
+- **Fixtures:** `Tests/Fixtures/rollout-sample/` is synthetic, labeled `0.173.0-alpha.4.1 (schema sample, synthetic)`.
+  The `0.167.0` rollout shape is unverified (the files that gave the key names were written by `0.173.0-alpha.4.1`).
