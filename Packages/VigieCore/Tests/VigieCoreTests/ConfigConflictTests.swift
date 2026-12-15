@@ -13,9 +13,11 @@ final class FakeConflictVersions: ConfigConflictVersionProviding {
         var data: Data?  // nil: reading fails
     }
 
-    private let state = Mutex<(items: [Item], resolved: [String], failResolve: Bool)>(([], [], false))
+    private let state = Mutex<(items: [Item], resolved: [String], failResolve: Bool, failAfter: Int?)>(([], [], false, nil))
 
     func set(_ items: [Item]) { state.withLock { $0.items = items } }
+    /// The remove of version number `count + 1` throws (earlier ones succeed).
+    func setFailAfter(_ count: Int?) { state.withLock { $0.failAfter = count } }
     func setFailResolve(_ fail: Bool) { state.withLock { $0.failResolve = fail } }
     var resolved: [String] { state.withLock { $0.resolved } }
     var unresolvedCount: Int { state.withLock { $0.items.count } }
@@ -34,6 +36,7 @@ final class FakeConflictVersions: ConfigConflictVersionProviding {
     func markResolved(_ versions: [ConfigConflictVersion], of url: URL) throws {
         try state.withLock { state in
             if state.failResolve { throw CocoaError(.fileWriteUnknown) }
+            if let limit = state.failAfter, state.resolved.count >= limit { throw CocoaError(.fileWriteUnknown) }
             let ids = Set(versions.map(\.id))
             state.resolved += versions.map(\.id)
             state.items.removeAll { ids.contains($0.id) }
@@ -160,6 +163,30 @@ final class FakeConflictVersions: ConfigConflictVersionProviding {
         #expect(versions.unresolvedCount == 1)
         #expect(try copies().isEmpty)
         #expect(store.problems.contains { $0.kind == .conflictCopyFailed })
+    }
+
+    @Test func aSecondRemoveThatFailsKeepsEveryCopyAndTheNextRunDoesNotDuplicate() async throws {
+        let (store, watcher) = try await makeStore()
+        defer { store.stop() }
+        versions.setFailAfter(1)
+        versions.set([
+            .init(id: "a", date: Self.first, data: Data("a".utf8)),
+            .init(id: "b", date: Self.second, data: Data("b".utf8)),
+        ])
+
+        await store.fireAndSettle(watcher)
+
+        #expect(versions.resolved == ["a"] && versions.unresolvedCount == 1)
+        let kept = try copies()
+        #expect(kept.count == 2)  // "a" is gone from iCloud: its copy must stay; "b" keeps its copy too
+        #expect(store.problems.contains { $0.kind == .conflictCopyFailed })
+
+        versions.setFailAfter(nil)
+        await store.fireAndSettle(watcher)
+
+        #expect(try copies() == kept)  // reused, not duplicated
+        #expect(versions.unresolvedCount == 0)
+        #expect(!store.problems.contains { $0.kind == .conflictCopyFailed })
     }
 
     @Test func anInvalidCurrentConfigKeepsTheLastValidValuesWhileConflictsAreSaved() async throws {

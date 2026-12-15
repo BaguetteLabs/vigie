@@ -97,7 +97,8 @@ enum ConfigConflictResolver {
     }
 
     /// Runs the whole check. Data is never lost: the versions are settled only after every copy was written and
-    /// read back equal; on any failure the copies of this attempt are removed and the versions stay.
+    /// read back equal. A failure before the first version is settled removes the copies this attempt created; once a version
+    /// is gone, every copy stays and the next run reuses them.
     static func resolve(
         configURL: URL, provider: any ConfigConflictVersionProviding, now: Date
     ) -> ConfigConflictOutcome {
@@ -105,9 +106,11 @@ enum ConfigConflictResolver {
         guard !versions.isEmpty else { return .none }
         let folder = configURL.deletingLastPathComponent()
         let fm = FileManager.default
-        var written: [URL] = []
-        func fail(_ reason: String) -> ConfigConflictOutcome {
-            for url in written { try? fm.removeItem(at: url) }
+        // Every copy of this attempt, and the ones this attempt created (only those may be deleted again).
+        var copies: [URL] = []
+        var created: [URL] = []
+        func failBeforeSettling(_ reason: String) -> ConfigConflictOutcome {
+            for url in created { try? fm.removeItem(at: url) }
             return .failed(reason: reason)
         }
         let ordered = versions.sorted {
@@ -119,24 +122,42 @@ enum ConfigConflictResolver {
                 let date = version.modificationDate ?? now
                 var attempt = 1
                 var url = folder.appendingPathComponent(copyName(for: date))
+                var reused = false
+                // A copy left by an earlier attempt that stopped half way is reused when it holds these bytes.
                 while fm.fileExists(atPath: url.path) {
+                    if !copies.contains(url), (try? Data(contentsOf: url)) == data {
+                        reused = true
+                        break
+                    }
                     attempt += 1
                     url = folder.appendingPathComponent(copyName(for: date, attempt: attempt))
                 }
-                try data.write(to: url, options: .withoutOverwriting)
-                written.append(url)
-                guard try Data(contentsOf: url) == data else {
-                    return fail("the saved copy differs from the conflict version")
+                if !reused {
+                    try data.write(to: url, options: .withoutOverwriting)
+                    created.append(url)
+                    guard try Data(contentsOf: url) == data else {
+                        return failBeforeSettling("the saved copy differs from the conflict version")
+                    }
                 }
+                copies.append(url)
             } catch {
-                return fail(error.localizedDescription)
+                return failBeforeSettling(error.localizedDescription)
             }
         }
-        do {
-            try provider.markResolved(ordered, of: configURL)
-        } catch {
-            return fail(error.localizedDescription)
+        // One version at a time: a version that was removed is gone for good, so from then on every copy stays.
+        var settled = 0
+        for version in ordered {
+            do {
+                try provider.markResolved([version], of: configURL)
+                settled += 1
+            } catch {
+                if settled == 0 { return failBeforeSettling(error.localizedDescription) }
+                return .failed(
+                    reason:
+                        "\(settled) of \(ordered.count) versions were settled and every copy was kept: \(error.localizedDescription)"
+                )
+            }
         }
-        return .saved(copies: written)
+        return .saved(copies: copies)
     }
 }
