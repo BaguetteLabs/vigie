@@ -144,6 +144,12 @@ public struct AppEnvironment: Sendable {
         iCloudSyncRootURL.appendingPathComponent("Notes", isDirectory: true)
     }
 
+    /// `<Application Support>/config-backups`: dated copies of this Mac's config files, made before sync moves,
+    /// adopts or replaces them (Story 16.4). Machine-local: never inside a synced or git-tracked folder.
+    public var configBackupsFolderURL: URL {
+        applicationSupportURL.appendingPathComponent("config-backups", isDirectory: true)
+    }
+
     /// The notes folder iCloud sync moves back to when turned off: `~/Notes/Vigie`, or `~/Notes/Vigie Dev` for the
     /// dev build so it never takes the release build's notes (the Notes module's own default stays `~/Notes/Vigie`).
     public var localNotesFolderURL: URL {

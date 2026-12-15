@@ -14,6 +14,11 @@ public struct SyncPlan: Sendable, Equatable {
     public let notes: UserFolderRelocationPlan?
     /// `[modules.notes] folder` in `local.toml` before the change (restored by a rollback).
     public let previousNotesRecord: String?
+    /// Where this Mac's config files are backed up before they move, are adopted or replaced (Story 16.4).
+    public let backupsFolder: URL
+
+    /// This Mac's config files are backed up when the config folder changes.
+    public var backsUpConfig: Bool { config != nil }
 
     /// The target already holds a config (another Mac turned sync on first, Story 16.3).
     public var adoptsConfig: Bool { config?.adopts ?? false }
@@ -31,6 +36,8 @@ public enum SyncError: Error, Sendable, Equatable, LocalizedError {
     case downloadsPending(Int)
     /// `[sync] icloud` could not be written; the folders were moved back.
     case recordFailed(String)
+    /// The backup of this Mac's config files failed; nothing was changed (Story 16.4).
+    case backupFailed(String)
 
     public var errorDescription: String? {
         switch self {
@@ -39,6 +46,7 @@ public enum SyncError: Error, Sendable, Equatable, LocalizedError {
         case .notes(let error): SettingsText.format("settings.sync.error.notes", error.errorDescription ?? "")
         case .downloadsPending(let count): SettingsText.format("settings.userFolder.error.downloadsPending", count)
         case .recordFailed(let reason): SettingsText.format("settings.sync.error.record", reason)
+        case .backupFailed(let reason): SettingsText.format("settings.sync.error.backup", reason)
         }
     }
 }
@@ -69,6 +77,11 @@ public final class SyncController {
 
     @ObservationIgnored public let configStore: ConfigStore
     @ObservationIgnored private let logger: Logger
+    /// The clock that names backup folders. Tests replace it.
+    @ObservationIgnored var now: @Sendable () -> Date = { Date() }
+
+    /// The backup folder made by the last successful ``apply(_:)`` (nil when it had nothing to back up).
+    public private(set) var lastBackupFolder: URL?
 
     public init(configStore: ConfigStore) {
         self.configStore = configStore
@@ -149,7 +162,9 @@ public final class SyncController {
         } else {
             logger.notice("The Notes module is not registered; sync moves the config folder only")
         }
-        return SyncPlan(turnsOn: turnsOn, config: config, notes: notes, previousNotesRecord: previous)
+        return SyncPlan(
+            turnsOn: turnsOn, config: config, notes: notes, previousNotesRecord: previous,
+            backupsFolder: environment.configBackupsFolderURL)
     }
 
     // MARK: - Turning on and off
@@ -175,7 +190,8 @@ public final class SyncController {
         if plan.turnsOn, !isAvailable { throw .iCloudDriveUnavailable }
         // Out of iCloud: every file must be local before anything moves (their downloads are started).
         if !plan.turnsOn {
-            if let config = plan.config, !config.adopts {
+            // Adopting too: the iCloud files are copied to the backup first, so they must be local.
+            if let config = plan.config {
                 let pending = await configStore.pendingDownloads(in: config.current)
                 if pending > 0 { throw .downloadsPending(pending) }
             }
@@ -183,6 +199,12 @@ public final class SyncController {
                 let pending = await configStore.pendingDownloads(in: notes.current)
                 if pending > 0 { throw .notes(.downloadsPending(pending)) }
             }
+        }
+        // The safety net comes first: if this Mac's files cannot be copied, nothing changes.
+        lastBackupFolder = nil
+        var backup: URL?
+        if let config = plan.config {
+            backup = try await backUp(config.current, in: plan.backupsFolder)
         }
         if let config = plan.config {
             do throws(ConfigRelocationError) {
@@ -206,7 +228,31 @@ public final class SyncController {
             await rollBackConfig(plan)
             throw .recordFailed(String(describing: error))
         }
-        logger.info("iCloud sync is \(plan.turnsOn ? "on" : "off", privacy: .public)")
+        lastBackupFolder = backup
+        logger.info(
+            "iCloud sync is \(plan.turnsOn ? "on" : "off", privacy: .public); config backup \(backup == nil ? "skipped" : "made", privacy: .public)"
+        )
+    }
+
+    /// Copies the config files of `folder` into a new dated folder under `root` (off the main actor).
+    private func backUp(_ folder: URL, in root: URL) async throws(SyncError) -> URL? {
+        let fileSystem = configStore.relocationFileSystem
+        let date = now()
+        let result: Result<URL?, SyncError> = await Task.detached {
+            do throws(SyncError) {
+                return .success(
+                    try ConfigBackup.create(
+                        thisMac: folder, iCloudFolder: nil, root: root, date: date, fileSystem: fileSystem))
+            } catch {
+                return .failure(error)
+            }
+        }.value
+        switch result {
+        case .success(let url): return url
+        case .failure(let error):
+            logger.error("Config backup failed: \(String(describing: error), privacy: .public)")
+            throw error
+        }
     }
 
     private func rollBackConfig(_ plan: SyncPlan) async {

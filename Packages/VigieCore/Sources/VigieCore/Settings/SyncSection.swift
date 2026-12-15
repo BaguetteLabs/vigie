@@ -20,6 +20,8 @@ public final class SyncPaneModel {
     /// The checked change waiting for confirmation.
     public private(set) var pending: SyncPlan?
     public private(set) var error: String?
+    /// What the last change did for the user to know: where this Mac's settings were backed up (Story 16.4).
+    public private(set) var result: String?
     public private(set) var isWorking = false
     /// iCloud Drive availability, re-checked by ``refresh()`` and before each change.
     public private(set) var isAvailable: Bool
@@ -59,6 +61,7 @@ public final class SyncPaneModel {
         do throws(SyncError) {
             pending = try on ? controller.planTurnOn() : controller.planTurnOff()
             error = nil
+            result = nil
         } catch {
             pending = nil
             self.error = error.errorDescription
@@ -68,10 +71,15 @@ public final class SyncPaneModel {
     /// The confirmation sentence of ``pending``.
     public var confirmationText: String? {
         guard let pending else { return nil }
-        guard pending.turnsOn else { return SettingsText.string("settings.sync.confirm.off") }
-        let text = SettingsText.string("settings.sync.confirm.on")
-        guard pending.adoptsConfig || pending.adoptsNotes else { return text }
-        return text + " " + SettingsText.string("settings.sync.confirm.adopt")
+        var text = SettingsText.string(pending.turnsOn ? "settings.sync.confirm.on" : "settings.sync.confirm.off")
+        if pending.turnsOn, pending.adoptsConfig || pending.adoptsNotes {
+            text += " " + SettingsText.string("settings.sync.confirm.adopt")
+        }
+        if pending.backsUpConfig {
+            let folder = controller.environment.abbreviatingHome(pending.backupsFolder)
+            text += " " + SettingsText.format("settings.sync.confirm.backup", folder)
+        }
+        return text
     }
 
     public func confirm() async {
@@ -81,6 +89,9 @@ public final class SyncPaneModel {
         do throws(SyncError) {
             try await controller.apply(plan)
             error = nil
+            result = controller.lastBackupFolder.map {
+                SettingsText.format("settings.sync.result.backup", controller.environment.abbreviatingHome($0))
+            }
         } catch {
             self.error = error.errorDescription
         }
@@ -145,6 +156,12 @@ struct SyncSection: View {
                     }
                     .disabled(model.isWorking)
                 }
+            }
+            if let result = model.result {
+                Text(verbatim: result)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
             if let error = model.error {
                 Text(verbatim: error).foregroundStyle(.red)

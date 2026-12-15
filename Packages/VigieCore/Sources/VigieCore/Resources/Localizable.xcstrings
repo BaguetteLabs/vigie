@@ -236,7 +236,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iCloud Drive › Vigie already has a config or notes from another Mac: this Mac will use them and leave its own where they are."
+            "value": "iCloud Drive › Vigie already has a config or notes from another Mac: this Mac will use them."
           }
         }
       }
@@ -357,6 +357,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't save the sync setting (%@). Nothing changed."
+          }
+        }
+      }
+    },
+    "settings.sync.confirm.backup": {
+      "comment": "Added to the sync confirmation: where this Mac's config files are backed up. %@ is the backups folder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac's settings are copied to %@ first."
+          }
+        }
+      }
+    },
+    "settings.sync.result.backup": {
+      "comment": "Shown after a sync change: the dated backup folder. %@ is its path.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings backed up to %@."
+          }
+        }
+      }
+    },
+    "settings.sync.error.backup": {
+      "comment": "Sync error when the backup copy failed. %@ is the reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie could not back up this Mac's settings, so nothing changed: %@"
           }
         }
       }

@@ -243,6 +243,159 @@ let notesFolderManifest = ModuleManifest(
         #expect(h.sync.isOn)
     }
 
+    // MARK: - Backup before changing files (Story 16.4)
+
+    private func backups(_ h: Harness) throws -> [String] {
+        guard fm.fileExists(atPath: h.environment.configBackupsFolderURL.path) else { return [] }
+        return try fm.contentsOfDirectory(atPath: h.environment.configBackupsFolderURL.path).sorted()
+    }
+
+    /// A clock that moves one second per call.
+    private func tickingClock() -> @Sendable () -> Date {
+        let ticks = Mutex(0)
+        return {
+            let tick = ticks.withLock { value -> Int in
+                value += 1
+                return value
+            }
+            return Date(timeIntervalSince1970: 1_800_000_000 + Double(tick))
+        }
+    }
+
+    @Test func movingToICloudBacksUpThisMacFirst() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        h.sync.now = { Date(timeIntervalSince1970: 1_800_000_000) }
+        let plan = try h.sync.planTurnOn()
+        #expect(plan.backsUpConfig)
+        #expect(plan.backupsFolder == h.environment.configBackupsFolderURL)
+
+        try await h.sync.apply(plan)
+
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(folder.deletingLastPathComponent().path == h.environment.configBackupsFolderURL.path)
+        #expect(folder.lastPathComponent.hasPrefix("pre-sync-"))
+        #expect(try read(folder.appendingPathComponent("config.toml")) == "[closed]\nslots = 2\n")
+        #expect(try read(folder.appendingPathComponent("themes/mine.toml")) == "x")
+        // The model reports where, and the backup is not inside the synced or the local config folder.
+        let model = SyncPaneModel(controller: h.sync)
+        #expect(model.result == nil)
+        #expect(!folder.path.hasPrefix(h.root.path + "/"))
+        #expect(!folder.path.hasPrefix(h.localConfig.path + "/"))
+    }
+
+    @Test func adoptingBacksUpTheFilesItLeavesUnused() async throws {
+        let h = try await harness { environment in
+            try self.write(
+                "[closed]\nslots = 4\n", to: environment.iCloudConfigFolderURL.appendingPathComponent("config.toml"))
+        }
+        defer { h.store.stop() }
+
+        let plan = try await h.sync.turnOn()
+
+        #expect(plan.adoptsConfig)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == "[closed]\nslots = 2\n")
+        #expect(try read(folder.appendingPathComponent("themes/mine.toml")) == "x")
+        #expect(try read(h.localConfig.appendingPathComponent("config.toml")) == "[closed]\nslots = 2\n")
+    }
+
+    @Test func turningOffBacksUpTheICloudFilesFirst() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        h.sync.now = tickingClock()
+        try await h.sync.turnOn()
+        try await h.sync.turnOff()
+
+        let names = try backups(h)
+        #expect(names.count == 2)
+        let folder = try #require(h.sync.lastBackupFolder)
+        #expect(folder.lastPathComponent == names.last)
+        #expect(try read(folder.appendingPathComponent("config.toml")) == "[closed]\nslots = 2\n")
+    }
+
+    @Test func aFailedBackupChangesNothing() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        let backupsPath = h.environment.configBackupsFolderURL.path
+        h.store.relocationFileSystem = ConfigRelocationFileSystem(
+            copy: { from, to in
+                if to.path.hasPrefix(backupsPath) { throw CocoaError(.fileWriteOutOfSpace) }
+                try FileManager.default.copyItem(at: from, to: to)
+            },
+            remove: { try FileManager.default.removeItem(at: $0) })
+
+        await #expect {
+            try await h.sync.turnOn()
+        } throws: { error in
+            guard case SyncError.backupFailed = error else { return false }
+            return true
+        }
+
+        #expect(try read(h.localConfig.appendingPathComponent("config.toml")) == "[closed]\nslots = 2\n")
+        #expect(try read(h.localNotes.appendingPathComponent("a.vnote")) == "A")
+        #expect(!fm.fileExists(atPath: h.iCloudConfig.appendingPathComponent("config.toml").path))
+        #expect(h.store.isUsingDefaultFolder)
+        #expect(!h.sync.isOn)
+        #expect(AppEnvironment.configFolderRecord(inLocalTOML: try localText(h)) == nil)
+        #expect(try backups(h).isEmpty)
+        #expect(h.sync.lastBackupFolder == nil)
+        let model = SyncPaneModel(controller: h.sync)
+        model.request(true)
+        await model.confirm()
+        #expect(model.error?.contains("nothing changed") == true)
+    }
+
+    @Test func onlyTheFiveNewestBackupsAreKept() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        h.sync.now = tickingClock()
+        for _ in 0..<4 {
+            try await h.sync.turnOn()
+            try await h.sync.turnOff()
+        }
+
+        let names = try backups(h)
+        #expect(names.count == 5)
+        // The five newest of eight, by their one-second steps.
+        let newest = try #require(h.sync.lastBackupFolder).lastPathComponent
+        #expect(names.last == newest)
+        #expect(Set(names).count == 5)
+    }
+
+    @Test func twoBackupsInTheSameSecondDoNotCollide() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        h.sync.now = { Date(timeIntervalSince1970: 1_800_000_000) }
+        try await h.sync.turnOn()
+        try await h.sync.turnOff()
+        #expect(try backups(h).count == 2)
+    }
+
+    @Test func backupsNeverReachTheICloudFolder() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        try await h.sync.turnOn()
+        #expect(try backups(h).count == 1)
+        let walker = try #require(fm.enumerator(at: h.root, includingPropertiesForKeys: nil))
+        while let url = walker.nextObject() as? URL {
+            #expect(!url.path.contains("pre-sync-") && !url.path.contains("config-backups"))
+        }
+        #expect(!AppEnvironment.configFolderItemNames.contains("config-backups"))
+    }
+
+    @Test func theConfirmationNamesTheBackupsFolder() async throws {
+        let h = try await harness()
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+        model.request(true)
+        let folder = h.environment.abbreviatingHome(h.environment.configBackupsFolderURL)
+        #expect(model.confirmationText?.contains(folder) == true)
+        await model.confirm()
+        let backup = try #require(h.sync.lastBackupFolder)
+        #expect(model.result == "Settings backed up to " + h.environment.abbreviatingHome(backup) + ".")
+    }
+
     // MARK: - No secrets, no local settings
 
     @Test func syncedFilesHoldNoLocalSettingsAndNoSecrets() async throws {
@@ -375,7 +528,7 @@ let notesFolderManifest = ModuleManifest(
 
         model.request(true)
         #expect(model.pending?.turnsOn == true)
-        #expect(model.confirmationText == SettingsText.string("settings.sync.confirm.on"))
+        #expect(model.confirmationText?.hasPrefix(SettingsText.string("settings.sync.confirm.on")) == true)
         #expect(model.confirmationText?.contains("iCloud Drive › Vigie") == true)
         #expect(!h.sync.isOn)
         model.cancel()
@@ -392,7 +545,7 @@ let notesFolderManifest = ModuleManifest(
         #expect(revealed.map(\.path) == [h.root.path])
 
         model.request(false)
-        #expect(model.confirmationText == SettingsText.string("settings.sync.confirm.off"))
+        #expect(model.confirmationText?.hasPrefix(SettingsText.string("settings.sync.confirm.off")) == true)
         #expect(model.confirmationText?.contains("back to this Mac") == true)
         await model.confirm()
         #expect(!h.sync.isOn)
@@ -407,7 +560,7 @@ let notesFolderManifest = ModuleManifest(
         defer { h.store.stop() }
         let model = SyncPaneModel(controller: h.sync)
         model.request(true)
-        #expect(model.confirmationText?.hasSuffix(SettingsText.string("settings.sync.confirm.adopt")) == true)
+        #expect(model.confirmationText?.contains(SettingsText.string("settings.sync.confirm.adopt")) == true)
         // iCloud Drive turned off meanwhile: the confirmation fails inline, nothing moves.
         try fm.removeItem(at: h.environment.iCloudDriveFolderURL)
         await model.confirm()
@@ -450,6 +603,7 @@ let notesFolderManifest = ModuleManifest(
             "settings.sync.confirm.onButton", "settings.sync.confirm.offButton", "settings.sync.cancel",
             "settings.sync.reveal", "settings.sync.note", "settings.sync.error.unavailable",
             "settings.sync.error.config", "settings.sync.error.notes", "settings.sync.error.record",
+            "settings.sync.confirm.backup", "settings.sync.result.backup", "settings.sync.error.backup",
             "settings.userFolder.error.sameFolder", "settings.userFolder.error.insideCurrent",
             "settings.userFolder.error.containsCurrent", "settings.userFolder.error.notAFolder",
             "settings.userFolder.error.notWritable", "settings.userFolder.error.downloadsPending",

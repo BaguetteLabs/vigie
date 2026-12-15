@@ -1,0 +1,79 @@
+import Foundation
+import Wire
+
+/// Dated copies of this Mac's config files, taken before sync moves, adopts or replaces them (Story 16.4).
+///
+/// One folder per operation, `pre-sync-YYYYMMDD-HHMMSS`, under ``AppEnvironment/configBackupsFolderURL``. It
+/// holds this Mac's `config.toml`, `themes/` and `modules/` (those that exist) and, when the iCloud copy is about
+/// to be replaced, that copy in `icloud/`. The 5 newest folders are kept.
+enum ConfigBackup {
+    static let folderPrefix = "pre-sync-"
+    static let keepCount = 5
+    static let iCloudSubfolder = "icloud"
+
+    static func folderName(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return folderPrefix + formatter.string(from: date)
+    }
+
+    /// Copies what exists of `thisMac`'s config items (and the iCloud `config.toml` when `iCloudFolder` is given)
+    /// into a new dated folder under `root`, verifies the copies, then prunes old folders.
+    ///
+    /// - Returns: The new folder, or nil when there was nothing to copy (no folder is created).
+    /// - Throws: ``SyncError/backupFailed(_:)``; the partial folder is removed.
+    static func create(
+        thisMac: URL, iCloudFolder: URL?, root: URL, date: Date, fileSystem: ConfigRelocationFileSystem
+    ) throws(SyncError) -> URL? {
+        let names = AppEnvironment.configFolderItemNames.filter {
+            ConfigStore.itemExists(thisMac.appendingPathComponent($0))
+        }
+        let iCloudConfig = iCloudFolder?.appendingPathComponent(AppEnvironment.configFileName)
+        let copiesICloud = iCloudConfig.map(ConfigStore.itemExists) ?? false
+        guard !names.isEmpty || copiesICloud else { return nil }
+
+        let fm = FileManager.default
+        var folder = root.appendingPathComponent(folderName(for: date), isDirectory: true)
+        var suffix = 2
+        while ConfigStore.itemExists(folder) {
+            folder = root.appendingPathComponent("\(folderName(for: date))-\(suffix)", isDirectory: true)
+            suffix += 1
+        }
+        do {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            for name in names {
+                try copy(thisMac.appendingPathComponent(name), to: folder.appendingPathComponent(name), fileSystem)
+            }
+            if copiesICloud, let iCloudConfig {
+                let destination = folder.appendingPathComponent(iCloudSubfolder, isDirectory: true)
+                try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+                try copy(
+                    iCloudConfig, to: destination.appendingPathComponent(iCloudConfig.lastPathComponent), fileSystem)
+            }
+        } catch {
+            try? fm.removeItem(at: folder)
+            throw .backupFailed(error.localizedDescription)
+        }
+        prune(root: root)
+        return folder
+    }
+
+    private static func copy(_ source: URL, to destination: URL, _ fileSystem: ConfigRelocationFileSystem) throws {
+        try fileSystem.copy(source, destination)
+        guard ConfigStore.sameContent(source, destination) else {
+            throw CocoaError(
+                .fileWriteUnknown, userInfo: [NSLocalizedDescriptionKey: "the copy differs from the original"])
+        }
+    }
+
+    /// Removes all but the ``keepCount`` newest backup folders (names sort by date).
+    static func prune(root: URL) {
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: root.path) else { return }
+        let backups = names.filter { $0.hasPrefix(folderPrefix) }.sorted(by: >)
+        for name in backups.dropFirst(keepCount) {
+            try? fm.removeItem(at: root.appendingPathComponent(name))
+        }
+    }
+}
