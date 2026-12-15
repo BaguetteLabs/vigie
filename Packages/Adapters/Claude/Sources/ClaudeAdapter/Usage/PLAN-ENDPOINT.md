@@ -74,9 +74,20 @@ unavailable" (dedupe `plan:claude`), and resolves it on the next success.
 The pasted token is read from SecretStore at each fetch. Claude Code's login is read once per launch: the
 provider keeps its `accessToken` and `expiresAt` (not the refresh token) in process memory
 (`ExternalCredentialCache`, one per `ClaudeAdapter`) and reads the Keychain again only when the held token has
-expired, or on the fetch after the endpoint answered 401/403. So macOS's Keychain prompt appears at most once per
-launch (SPEC §7.2, AD-9 amended 2026-11-12). Nothing is logged, written to disk or renewed; revoking consent
-drops the held token at the next fetch.
+expired, or after the endpoint answered 401/403 for a token it had accepted before (Claude Code may have rotated
+it). Nothing is logged, written to disk or renewed; revoking consent drops the held token at the next fetch.
+
+Re-read rules (2026-12-15, refines the read-once rule of AD-9 amended 2026-11-12):
+
+- A token fresh from the Keychain that gets 401/403 is a failed credential: `failureBackoff` (3600 s) starts,
+  fetches throw `.unauthorized` (the usual needs-attention state) and the Keychain is not read until it ends,
+  consent changes (`resetExternalCredential`) or the app relaunches. One log line:
+  `claude login read: reason=after 401 outcome=rejected backoff=3600s`.
+- A token the endpoint accepted at least once, then rejected, is dropped; the next fetch reads the Keychain once.
+  If that token is rejected too, the back-off above applies.
+- Concurrent fetches for one Account share one Keychain read (`ExternalCredentialCache.singleFlight`).
+- The expanded view and the 5 minute refresh both call `fetch`: both follow these rules, neither forces a read.
+- Worst case: 1 read per hour (before: about 12, one per 5 minute refresh, while the endpoint answers 401).
 
 ## Verified
 
