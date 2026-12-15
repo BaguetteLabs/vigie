@@ -457,11 +457,11 @@ extension AgentEvent {
     }
 
     @Test func stringsResolveFromCatalog() {
-        #expect(String(localized: ClaudeAdapter().name) == "Claude Code")
+        #expect(String(localizedEnglish: ClaudeAdapter().name) == "Claude Code")
         for descriptor in ClaudeAdapter().settings {
-            let label = String(localized: descriptor.label)
+            let label = String(localizedEnglish: descriptor.label)
             #expect(!label.isEmpty && !label.hasPrefix("claude."))
-            let help = descriptor.help.map { String(localized: $0) } ?? ""
+            let help = descriptor.help.map { String(localizedEnglish: $0) } ?? ""
             #expect(!help.isEmpty && !help.hasPrefix("claude."))
         }
     }

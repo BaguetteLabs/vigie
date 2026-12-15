@@ -86,7 +86,7 @@ import Testing
     @Test func theSetupAlertTextNamesTheAdapterAndVersion() {
         // The alert text itself is Story 4.6's `agentsSessions.support.unsupported.title`
         // ("%1$@ adapter: CLI version %2$@ unsupported"); this adapter supplies the name.
-        #expect(String(localized: CodexAdapter().name) == "Codex")
+        #expect(String(localizedEnglish: CodexAdapter().name) == "Codex")
     }
 
     @Test func capabilitiesAreHonest() {

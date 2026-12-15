@@ -63,7 +63,7 @@ let locator = TerminalLocator(terminalID: "iterm", fields: ["session_id": uuid, 
         #expect(adapter.id == "iterm")
         #expect(adapter.bundleIDs == ["com.googlecode.iterm2"])
         #expect(adapter.requiredPermissions == [.automation(bundleID: "com.googlecode.iterm2")])
-        #expect(String(localized: adapter.name) == "iTerm2")
+        #expect(String(localizedEnglish: adapter.name) == "iTerm2")
     }
 
     @Test func matchesSessionIDOrTermProgram() {

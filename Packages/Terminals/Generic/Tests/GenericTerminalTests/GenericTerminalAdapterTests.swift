@@ -47,7 +47,7 @@ let context = AdapterContextBox(
     @Test func identity() {
         let adapter = GenericTerminalAdapter(workspace: FakeWorkspace())
         #expect(adapter.id == "generic")
-        #expect(String(localized: adapter.name) == "Terminal app")
+        #expect(String(localizedEnglish: adapter.name) == "Terminal app")
         #expect(adapter.bundleIDs.contains("com.apple.Terminal"))
         #expect(adapter.requiredPermissions.isEmpty)
     }

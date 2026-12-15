@@ -257,7 +257,7 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
         let descriptor = ClaudeCodeCredential.descriptor
         #expect(descriptor.id == "claude.claude_code_login")
         #expect(descriptor.displayName == "Claude Code" && descriptor.accountHint == nil)
-        let text = String(localized: descriptor.explanation)
+        let text = String(localizedEnglish: descriptor.explanation)
         #expect(!text.hasPrefix("claude.") && text.contains("Claude Code"))
     }
 }
@@ -520,7 +520,7 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
 @Suite struct PlanProviderIdentityTests {
     @Test func nameAndCredential() {
         let provider = ClaudePlanUsageProvider()
-        #expect(String(localized: provider.name) == "Claude")
+        #expect(String(localizedEnglish: provider.name) == "Claude")
         #expect(provider.externalCredential == ClaudeCodeCredential.descriptor)
     }
 }

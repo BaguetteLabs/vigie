@@ -43,8 +43,8 @@ import UniformTypeIdentifiers
             Issue.record("not a confirmation")
             return
         }
-        #expect(String(localized: readout.text) == "COPIED · 3 LINES")
-        #expect(readout.announcement.map { String(localized: $0) } == "Copied 3 lines")
+        #expect(String(localizedEnglish: readout.text) == "COPIED · 3 LINES")
+        #expect(readout.announcement.map { String(localizedEnglish: $0) } == "Copied 3 lines")
         #expect(readout.drains)
     }
 

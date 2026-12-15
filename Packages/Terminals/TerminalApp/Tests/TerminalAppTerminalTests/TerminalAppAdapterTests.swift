@@ -62,7 +62,7 @@ let locator = TerminalLocator(terminalID: "terminal", fields: ["tty": "/dev/ttys
         #expect(adapter.id == "terminal")
         #expect(adapter.bundleIDs == ["com.apple.Terminal"])
         #expect(adapter.requiredPermissions == [.automation(bundleID: "com.apple.Terminal")])
-        #expect(String(localized: adapter.name) == "Terminal")
+        #expect(String(localizedEnglish: adapter.name) == "Terminal")
     }
 
     @Test func matchesOnlyAppleTerminal() {

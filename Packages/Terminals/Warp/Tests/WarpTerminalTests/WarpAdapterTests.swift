@@ -110,7 +110,7 @@ func locator(_ fields: [String: String]) -> TerminalLocator {
         #expect(adapter.id == "warp")
         #expect(adapter.bundleIDs == ["dev.warp.Warp-Stable", "dev.warp.Warp", "dev.warp.Warp-Preview"])
         #expect(adapter.requiredPermissions.isEmpty)
-        #expect(String(localized: adapter.name) == "Warp")
+        #expect(String(localizedEnglish: adapter.name) == "Warp")
     }
 }
 
@@ -277,15 +277,16 @@ func locator(_ fields: [String: String]) -> TerminalLocator {
     @Test func shippedDecision() {
         #expect(WarpAdapter.decision == .tabViaURL)
         #expect(!WarpAdapter.decisionConfirmed)
-        #expect(String(localized: WarpAdapter.focusLevelStatement) == "Warp: tab focus via session URL (unverified)")
+        #expect(
+            String(localizedEnglish: WarpAdapter.focusLevelStatement) == "Warp: tab focus via session URL (unverified)")
     }
 
     @Test func statements() {
         #expect(
-            String(localized: WarpAdapter.statement(decision: .tabViaURL, confirmed: true))
+            String(localizedEnglish: WarpAdapter.statement(decision: .tabViaURL, confirmed: true))
                 == "Warp: tab focus via session URL")
         #expect(
-            String(localized: WarpAdapter.statement(decision: .appLevelOnly, confirmed: false))
+            String(localizedEnglish: WarpAdapter.statement(decision: .appLevelOnly, confirmed: false))
                 == "Warp: app-level focus only")
     }
 
