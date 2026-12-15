@@ -3,7 +3,7 @@ import Foundation
 
 /// The external logins `ClaudePlanUsageProvider` holds in process memory for the session (SPEC §7.2, AD-9 amended
 /// 2026-11-12), keyed by `ExternalCredentialDescriptor.id`: the Keychain is read once per launch (so macOS shows
-/// its prompt at most once), then again only when the held token has expired or the endpoint rejected it.
+/// its prompt at most once), then again only when the held token has expired or the endpoint rejected a token it had accepted.
 ///
 /// It also remembers a refused prompt, a failed read or an expired login until a time, so the provider does not ask
 /// again at each refresh (each ask can show a Keychain prompt).
@@ -19,6 +19,8 @@ public actor ExternalCredentialCache {
     private var logins: [String: Login] = [:]
     /// Descriptor id → why and until when the Keychain is not asked again.
     private var backoffs: [String: Backoff] = [:]
+    /// Descriptor ids whose held token the endpoint has accepted.
+    private var validated: Set<String> = []
     /// Descriptor ids whose Keychain item this process has already tried to read.
     private var attempted: Set<String> = []
     /// Descriptor id → why the next read happens, when it is not a plain refresh.
@@ -35,11 +37,22 @@ public actor ExternalCredentialCache {
 
     func login(for id: String) -> Login? { logins[id] }
 
-    func hold(_ login: Login, for id: String) { logins[id] = login }
+    /// Holds a login just read from the Keychain. It is not validated until the endpoint accepts it.
+    func hold(_ login: Login, for id: String) {
+        logins[id] = login
+        validated.remove(id)
+    }
+
+    /// The endpoint accepted the held token: a later 401 may be a token Claude Code rotated.
+    func markValidated(_ id: String) { if logins[id] != nil { validated.insert(id) } }
+
+    /// Whether the held token was accepted by the endpoint at least once.
+    func isValidated(_ id: String) -> Bool { validated.contains(id) }
 
     /// Forgets the held login: the next fetch reads the Keychain again. `reason` is logged with that read.
     func drop(_ id: String, reason: ClaudeLoginRead.Reason? = nil) {
         logins[id] = nil
+        validated.remove(id)
         if let reason { pendingReasons[id] = reason }
     }
 
@@ -47,6 +60,7 @@ public actor ExternalCredentialCache {
 
     func backOff(_ id: String, until: Date, error: PlanUsageError) {
         logins[id] = nil
+        validated.remove(id)
         backoffs[id] = Backoff(until: until, error: error)
     }
 
@@ -62,6 +76,7 @@ public actor ExternalCredentialCache {
     /// Forgets the held login and the back-off (consent granted or revoked in Settings).
     func reset(_ id: String) {
         logins[id] = nil
+        validated.remove(id)
         backoffs[id] = nil
         pendingReasons[id] = .consentGranted
     }

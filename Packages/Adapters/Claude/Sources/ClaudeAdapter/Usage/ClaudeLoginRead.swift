@@ -43,6 +43,12 @@ enum ClaudeLoginRead {
         }
     }
 
+    /// The endpoint rejected (401/403) a token that was just read from the Keychain: the item is not read again
+    /// for `seconds`.
+    static func rejectedLine(reason: Reason, seconds: Int) -> String {
+        "claude login read: reason=\(reason.rawValue) outcome=rejected backoff=\(seconds)s"
+    }
+
     static func line(reason: Reason, outcome: Outcome, backoff: Bool) -> String {
         "claude login read: reason=\(reason.rawValue) outcome=\(outcome.text) backoff=\(backoff ? "set" : "none")"
     }

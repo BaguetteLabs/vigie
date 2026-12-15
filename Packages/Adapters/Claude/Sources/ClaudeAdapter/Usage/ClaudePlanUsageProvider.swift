@@ -10,7 +10,9 @@ import os
 /// The credential comes from `plan_auth` (local): `token` reads the pasted `plan_token` from the adapter's
 /// SecretStore at each fetch; `claude_code` reads Claude Code's login through `readExternal` (consent required)
 /// once and holds its access token in ``ExternalCredentialCache`` for the session (SPEC §7.2): the Keychain is
-/// read again only when the held token has expired, or on the fetch after the endpoint rejected it (401/403).
+/// read again only when the held token has expired, or, once, on the fetch after the endpoint rejected a token it
+/// had accepted before (401/403, Claude Code may have rotated it). A token fresh from the Keychain that the
+/// endpoint rejects starts a ``failureBackoff`` instead: the Keychain is not read again until it ends.
 /// A refused Keychain prompt throws `.credentialDenied` and the Keychain is not asked again for
 /// ``denialBackoff`` (or until consent is granted again, or the next launch). A read that fails otherwise, or
 /// returns an expired or unusable login, backs off for ``failureBackoff`` the same way, so a Claude Code that
@@ -68,13 +70,29 @@ public struct ClaudePlanUsageProvider: UsageProvider {
     public func fetch(context: any AdapterContext, account: AgentAccount) async throws -> UsageSnapshot {
         let (token, held) = try await credential(context: context, account: account)
         do {
-            return try await ClaudePlanUsageClient(http: context.http).fetch(token: token, now: now())
+            let snapshot = try await ClaudePlanUsageClient(http: context.http).fetch(token: token, now: now())
+            if let held { await credentials.markValidated(held.id) }
+            return snapshot
         } catch PlanUsageError.unauthorized {
-            // The held login was rejected: forget it, the next fetch reads the Keychain again (not this one, so
-            // a refresh reads it at most once).
-            if let held { await credentials.drop(held.id, reason: .afterRejection) }
+            if let held { await reject(held, context: context) }
             throw PlanUsageError.unauthorized
         }
+    }
+
+    /// The endpoint rejected the held login. One the endpoint had accepted before may have been rotated by Claude
+    /// Code: it is dropped, and the next fetch reads the Keychain once (not this one). One it never accepted just
+    /// came from the Keychain: reading again would give the same token (and a possible prompt), so the provider
+    /// backs off for ``failureBackoff`` instead. A re-read token that is rejected falls in that second case.
+    private func reject(_ held: ExternalCredentialDescriptor, context: any AdapterContext) async {
+        if await credentials.isValidated(held.id) {
+            await credentials.drop(held.id, reason: .afterRejection)
+            return
+        }
+        let seconds = Int(Self.failureBackoff.components.seconds)
+        await credentials.backOff(
+            held.id, until: now().addingTimeInterval(Double(seconds)), error: .unauthorized)
+        context.log.notice(
+            "\(ClaudeLoginRead.rejectedLine(reason: .afterRejection, seconds: seconds), privacy: .public)")
     }
 
     func credential(context: any AdapterContext) async throws(PlanUsageError) -> String {
