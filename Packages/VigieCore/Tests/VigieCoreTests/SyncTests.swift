@@ -729,7 +729,7 @@ let notesFolderManifest = ModuleManifest(
     @Test func paneShowsAdoptAndErrorsInline() async throws {
         let h = try await harness { environment in
             try self.write(
-                "[closed]\nslots = 4\n", to: environment.iCloudConfigFolderURL.appendingPathComponent("config.toml"))
+                "[closed]\nslots = 2\n", to: environment.iCloudConfigFolderURL.appendingPathComponent("config.toml"))
         }
         defer { h.store.stop() }
         let model = SyncPaneModel(controller: h.sync)
@@ -741,6 +741,98 @@ let notesFolderManifest = ModuleManifest(
         #expect(model.error == SyncError.iCloudDriveUnavailable.errorDescription)
         #expect(model.status == .unavailable)
         #expect(!h.sync.isOn)
+    }
+
+    @Test func paneAsksForAChoiceWhenTheSettingsDiffer() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+
+        await model.request(true)
+
+        #expect(model.pending?.needsChoice == true)
+        #expect(model.confirmationText?.contains("3 differences") == true)
+        #expect(model.confirmationText?.contains("copied to") == true)
+        #expect(!model.isReviewing)
+        // Confirming without a choice is refused and changes nothing.
+        await model.confirm()
+        #expect(model.error == SyncError.choiceRequired.errorDescription)
+        #expect(!h.sync.isOn)
+    }
+
+    @Test func paneUseICloudAdoptsAndReportsTheBackup() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+        await model.request(true)
+
+        await model.resolve(.useICloud)
+
+        #expect(model.error == nil && model.pending == nil)
+        #expect(h.sync.isOn && h.store.value("closed.slots", as: Int.self) == 4)
+        #expect(model.result?.hasPrefix("Settings backed up to ") == true)
+    }
+
+    @Test func paneUploadReplacesICloud() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+        await model.request(true)
+
+        await model.resolve(.uploadThisMac)
+
+        #expect(try iCloudText(h) == SyncTests.thisMacConfig)
+        #expect(h.sync.isOn)
+    }
+
+    @Test func paneReviewListsKeysAndMergesTheChosenOnes() async throws {
+        let h = try await twoMacHarness(
+            local: SyncTests.thisMacConfig + "[modules.notes]\nclipboard_clear = \"10s\"\n",
+            iCloud: SyncTests.iCloudConfig + "[modules.github]\napi_token = \"their-secret\"\n")
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+        await model.request(true)
+        model.startReview()
+        #expect(model.isReviewing)
+
+        let rows = Dictionary(uniqueKeysWithValues: model.reviewRows.map { ($0.path.description, $0) })
+        #expect(rows["closed.slots"]?.thisMac == "2" && rows["closed.slots"]?.iCloud == "4")
+        #expect(rows["modules.notes.clipboard_clear"]?.iCloud == "Not set")
+        // A sensitive value is never shown, and cannot be chosen.
+        let secret = try #require(rows["modules.github.api_token"])
+        #expect(secret.iCloud == "Hidden" && secret.thisMac == "Hidden" && !secret.canChoose)
+        #expect(!String(describing: model.reviewRows).contains("their-secret"))
+        // Default is iCloud; a choice sticks; an unchoosable key ignores it.
+        #expect(model.side(for: "closed.slots") == .iCloud)
+        model.choose(.thisMac, for: "closed.slots")
+        model.choose(.thisMac, for: "modules.github.api_token")
+        #expect(model.side(for: "closed.slots") == .thisMac)
+        #expect(model.side(for: "modules.github.api_token") == .iCloud)
+
+        await model.applyReview()
+
+        #expect(model.error == nil && h.sync.isOn)
+        let merged = try ConfigDocument.parse(iCloudText(h))
+        #expect(merged.value(at: "closed.slots") == .int(2))
+        #expect(merged.value(at: "general.open_on_hover") == nil)
+        #expect(merged.value(at: "modules.github.api_token") == .string("their-secret"))
+        #expect(!model.isReviewing && model.selections.isEmpty)
+    }
+
+    @Test func paneCancelDuringReviewChangesNothing() async throws {
+        let h = try await twoMacHarness()
+        defer { h.store.stop() }
+        let model = SyncPaneModel(controller: h.sync)
+        await model.request(true)
+        model.startReview()
+        model.choose(.thisMac, for: "closed.slots")
+
+        model.cancel()
+
+        #expect(model.pending == nil && !model.isReviewing && model.selections.isEmpty)
+        #expect(!h.sync.isOn && h.store.isUsingDefaultFolder)
+        #expect(try iCloudText(h) == SyncTests.iCloudConfig)
+        #expect(try backups(h).isEmpty)
     }
 
     @Test func paneRendersInAllThreeStates() async throws {
@@ -778,6 +870,11 @@ let notesFolderManifest = ModuleManifest(
             "settings.sync.reveal", "settings.sync.note", "settings.sync.error.unavailable",
             "settings.sync.error.config", "settings.sync.error.notes", "settings.sync.error.record",
             "settings.sync.confirm.backup", "settings.sync.result.backup", "settings.sync.error.backup",
+            "settings.sync.error.choiceRequired", "settings.sync.error.merge", "settings.sync.error.unreadable",
+            "settings.sync.choice.text", "settings.sync.choice.useICloud", "settings.sync.choice.upload",
+            "settings.sync.choice.review", "settings.sync.review.thisMac", "settings.sync.review.iCloud",
+            "settings.sync.review.hidden", "settings.sync.review.notSet", "settings.sync.review.pick",
+            "settings.sync.review.back", "settings.sync.review.apply",
             "settings.userFolder.error.sameFolder", "settings.userFolder.error.insideCurrent",
             "settings.userFolder.error.containsCurrent", "settings.userFolder.error.notAFolder",
             "settings.userFolder.error.notWritable", "settings.userFolder.error.downloadsPending",

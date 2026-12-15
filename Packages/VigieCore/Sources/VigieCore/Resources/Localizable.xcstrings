@@ -433,6 +433,138 @@
         }
       }
     },
+    "settings.sync.choice.text": {
+      "comment": "Sync choice shown when turning sync on and both this Mac and iCloud hold a config that differs. %lld is the number of differing settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac and iCloud Drive › Vigie have different settings (%lld differences). Choose which to keep."
+          }
+        }
+      }
+    },
+    "settings.sync.choice.useICloud": {
+      "comment": "Button: adopt the iCloud settings; this Mac's are kept in the backup.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use iCloud settings"
+          }
+        }
+      }
+    },
+    "settings.sync.choice.upload": {
+      "comment": "Button: replace the iCloud settings with this Mac's; the iCloud copy is backed up first.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload this Mac's settings"
+          }
+        }
+      }
+    },
+    "settings.sync.choice.review": {
+      "comment": "Button: list the differing settings and choose one by one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review differences"
+          }
+        }
+      }
+    },
+    "settings.sync.review.thisMac": {
+      "comment": "Review column and choice: the value on this Mac.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac"
+          }
+        }
+      }
+    },
+    "settings.sync.review.iCloud": {
+      "comment": "Review column and choice: the value in iCloud.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud"
+          }
+        }
+      }
+    },
+    "settings.sync.review.hidden": {
+      "comment": "Review: shown instead of the value of a secret or sensitive setting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        }
+      }
+    },
+    "settings.sync.review.notSet": {
+      "comment": "Review: this side has no value for the setting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        }
+      }
+    },
+    "settings.sync.review.pick": {
+      "comment": "Accessibility label of the per-setting choice. %@ is the setting key.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value to keep for %@"
+          }
+        }
+      }
+    },
+    "settings.sync.review.back": {
+      "comment": "Button: leave the review and return to the three choices.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "settings.sync.review.apply": {
+      "comment": "Button: write the chosen values and turn sync on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply choices"
+          }
+        }
+      }
+    },
     "settings.userFolder.error.sameFolder": {
       "comment": "Folder move refused: it is the folder in use.",
       "extractionState": "manual",

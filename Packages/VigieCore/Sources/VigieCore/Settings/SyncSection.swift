@@ -23,6 +23,10 @@ public final class SyncPaneModel {
     /// What the last change did for the user to know: where this Mac's settings were backed up (Story 16.4).
     public private(set) var result: String?
     public private(set) var isWorking = false
+    /// The review of differing keys is open (Story 16.4).
+    public private(set) var isReviewing = false
+    /// Per key, whose value the merge takes; a key not listed takes iCloud's.
+    public private(set) var selections: [ConfigKeyPath: ConfigDifference.Side] = [:]
     /// iCloud Drive availability, re-checked by ``refresh()`` and before each change.
     public private(set) var isAvailable: Bool
 
@@ -62,6 +66,8 @@ public final class SyncPaneModel {
             pending = try await on ? controller.planTurnOn() : controller.planTurnOff()
             error = nil
             result = nil
+            isReviewing = false
+            selections = [:]
         } catch {
             pending = nil
             self.error = error.errorDescription
@@ -75,6 +81,9 @@ public final class SyncPaneModel {
         if pending.turnsOn, pending.adoptsConfig || pending.adoptsNotes {
             text += " " + SettingsText.string("settings.sync.confirm.adopt")
         }
+        if let difference = pending.difference {
+            text = SettingsText.format("settings.sync.choice.text", difference.entries.count)
+        }
         if pending.backsUpConfig {
             let folder = controller.environment.abbreviatingHome(pending.backupsFolder)
             text += " " + SettingsText.format("settings.sync.confirm.backup", folder)
@@ -82,12 +91,65 @@ public final class SyncPaneModel {
         return text
     }
 
+    /// One row of the review: a differing key with display texts (a sensitive value is never shown).
+    public struct ReviewRow: Identifiable, Equatable, Sendable {
+        public let id: String
+        public let path: ConfigKeyPath
+        public let thisMac: String
+        public let iCloud: String
+        public let canChoose: Bool
+    }
+
+    /// The differing keys of ``pending``, with texts ready to show.
+    public var reviewRows: [ReviewRow] {
+        (pending?.difference?.entries ?? []).map { entry in
+            func text(_ value: String?) -> String {
+                if entry.isSensitive { return SettingsText.string("settings.sync.review.hidden") }
+                return value ?? SettingsText.string("settings.sync.review.notSet")
+            }
+            return ReviewRow(
+                id: entry.id, path: entry.path, thisMac: text(entry.thisMacText), iCloud: text(entry.iCloudText),
+                canChoose: entry.canChoose)
+        }
+    }
+
+    public func side(for path: ConfigKeyPath) -> ConfigDifference.Side { selections[path] ?? .iCloud }
+
+    /// Sets whose value a key takes in the merge. Ignored for a key that cannot be chosen.
+    public func choose(_ side: ConfigDifference.Side, for path: ConfigKeyPath) {
+        guard pending?.difference?.entries.first(where: { $0.path == path })?.canChoose == true else { return }
+        selections[path] = side
+    }
+
+    public func startReview() {
+        guard pending?.needsChoice == true else { return }
+        isReviewing = true
+    }
+
+    public func endReview() {
+        isReviewing = false
+    }
+
+    /// Applies the pending plan with the user's choice: use iCloud's settings, or upload this Mac's.
+    public func resolve(_ resolution: SyncResolution) async {
+        await run(resolution)
+    }
+
+    /// Applies the per-key choices of the review.
+    public func applyReview() async {
+        await run(.merge(selections))
+    }
+
     public func confirm() async {
+        await run(nil)
+    }
+
+    private func run(_ resolution: SyncResolution?) async {
         guard let plan = pending, !isWorking else { return }
         isWorking = true
         defer { isWorking = false }
         do throws(SyncError) {
-            try await controller.apply(plan)
+            try await controller.apply(plan, resolution: resolution)
             error = nil
             result = controller.lastBackupFolder.map {
                 SettingsText.format("settings.sync.result.backup", controller.environment.abbreviatingHome($0))
@@ -96,11 +158,15 @@ public final class SyncPaneModel {
             self.error = error.errorDescription
         }
         pending = nil
+        isReviewing = false
+        selections = [:]
         refresh()
     }
 
     public func cancel() {
         pending = nil
+        isReviewing = false
+        selections = [:]
     }
 
     public func revealInFinder() {
@@ -137,24 +203,28 @@ struct SyncSection: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack {
-                        Spacer()
-                        Button {
-                            model.cancel()
-                        } label: {
-                            Text(SettingsText.resource("settings.sync.cancel"))
+                    if model.pending?.needsChoice == true {
+                        SyncChoiceView(model: model)
+                    } else {
+                        HStack {
+                            Spacer()
+                            Button {
+                                model.cancel()
+                            } label: {
+                                Text(SettingsText.resource("settings.sync.cancel"))
+                            }
+                            Button {
+                                Task { await model.confirm() }
+                            } label: {
+                                Text(
+                                    SettingsText.resource(
+                                        model.pending?.turnsOn == true
+                                            ? "settings.sync.confirm.onButton" : "settings.sync.confirm.offButton"))
+                            }
+                            .keyboardShortcut(.defaultAction)
                         }
-                        Button {
-                            Task { await model.confirm() }
-                        } label: {
-                            Text(
-                                SettingsText.resource(
-                                    model.pending?.turnsOn == true
-                                        ? "settings.sync.confirm.onButton" : "settings.sync.confirm.offButton"))
-                        }
-                        .keyboardShortcut(.defaultAction)
+                        .disabled(model.isWorking)
                     }
-                    .disabled(model.isWorking)
                 }
             }
             if let result = model.result {
@@ -171,5 +241,112 @@ struct SyncSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// The choice shown when this Mac's settings and iCloud's differ (Story 16.4): three actions, or the per-key
+/// review that merges them.
+struct SyncChoiceView: View {
+    let model: SyncPaneModel
+
+    var body: some View {
+        if model.isReviewing {
+            review
+        } else {
+            actions
+        }
+    }
+
+    private var actions: some View {
+        HStack {
+            Button {
+                model.cancel()
+            } label: {
+                Text(SettingsText.resource("settings.sync.cancel"))
+            }
+            Spacer()
+            Button {
+                model.startReview()
+            } label: {
+                Text(SettingsText.resource("settings.sync.choice.review"))
+            }
+            Button {
+                Task { await model.resolve(.uploadThisMac) }
+            } label: {
+                Text(SettingsText.resource("settings.sync.choice.upload"))
+            }
+            Button {
+                Task { await model.resolve(.useICloud) }
+            } label: {
+                Text(SettingsText.resource("settings.sync.choice.useICloud"))
+            }
+            .keyboardShortcut(.defaultAction)
+        }
+        .disabled(model.isWorking)
+    }
+
+    private var review: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(model.reviewRows) { row in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: row.path.description)
+                                .font(.system(.caption, design: .monospaced))
+                            HStack(alignment: .firstTextBaseline) {
+                                valueColumn("settings.sync.review.thisMac", row.thisMac)
+                                valueColumn("settings.sync.review.iCloud", row.iCloud)
+                                Picker(
+                                    selection: Binding(
+                                        get: { model.side(for: row.path) },
+                                        set: { model.choose($0, for: row.path) })
+                                ) {
+                                    Text(SettingsText.resource("settings.sync.review.thisMac")).tag(
+                                        ConfigDifference.Side.thisMac)
+                                    Text(SettingsText.resource("settings.sync.review.iCloud")).tag(
+                                        ConfigDifference.Side.iCloud)
+                                } label: {
+                                    Text(
+                                        verbatim: SettingsText.format(
+                                            "settings.sync.review.pick", row.path.description))
+                                }
+                                .pickerStyle(.radioGroup)
+                                .labelsHidden()
+                                .disabled(!row.canChoose)
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(maxHeight: 260)
+            HStack {
+                Button {
+                    model.endReview()
+                } label: {
+                    Text(SettingsText.resource("settings.sync.review.back"))
+                }
+                Spacer()
+                Button {
+                    Task { await model.applyReview() }
+                } label: {
+                    Text(SettingsText.resource("settings.sync.review.apply"))
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .disabled(model.isWorking)
+        }
+    }
+
+    private func valueColumn(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(SettingsText.resource(title))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(verbatim: value)
+                .font(.system(.caption, design: .monospaced))
+                .lineLimit(2)
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
