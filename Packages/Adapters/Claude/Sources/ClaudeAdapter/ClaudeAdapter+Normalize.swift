@@ -32,9 +32,9 @@ extension ClaudeAdapter {
         let context = AgentEventContext(
             sessionKey: SessionKey(agentID: id, sessionID: sessionID),
             cwd: Self.nonEmpty(raw["cwd"]).map { URL(fileURLWithPath: $0, isDirectory: true) },
-            projectDir: hook.env["CLAUDE_PROJECT_DIR"].flatMap {
-                $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true)
-            },
+            // Only an absolute path to an existing directory counts; anything else falls back to the cwd rule.
+            projectDir: ProjectFolder.existingProjectDirectory(
+                hook.env["CLAUDE_PROJECT_DIR"], fileSystem: projectFileSystem),
             tty: hook.tty,
             terminal: TerminalHint(env: hook.env),
             agentProcess: agentProcess(in: hook.ancestors, environment: hook.env),

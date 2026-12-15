@@ -473,21 +473,41 @@ extension AgentEvent {
     }
 }
 
+/// Answers `isDirectory` from a fixed table (never the disk).
+struct TableFileSystem: ProjectFileSystem {
+    var directories: Set<String> = []
+    var files: Set<String> = []
+    func isDirectory(_ path: String) -> Bool? {
+        if directories.contains(path) { return true }
+        return files.contains(path) ? false : nil
+    }
+    func readTextFile(_ path: String) -> String? { nil }
+}
+
 @Suite struct ClaudeProjectDirTests {
-    @Test func claudeProjectDirBecomesTheEventProjectDir() throws {
+    static let fileSystem = TableFileSystem(directories: ["/Users/me/www/vigie"], files: ["/Users/me/notes.txt"])
+
+    func projectDir(_ value: String?) throws -> URL? {
         let raw = try FixtureCatalog.fixture("SessionStart").raw()
-        let env = ["CLAUDE_PROJECT_DIR": "/Users/me/www/vigie", "TERM_PROGRAM": "WarpTerminal"]
-        let event = try #require(
-            ClaudeAdapter().normalize(NormalizeTests.hook(raw, env: env), sentAt: Date()).first)
-        #expect(event.context.projectDir?.path == "/Users/me/www/vigie")
+        var env = ["TERM_PROGRAM": "WarpTerminal"]
+        if let value { env["CLAUDE_PROJECT_DIR"] = value }
+        let adapter = ClaudeAdapter(projectFileSystem: Self.fileSystem)
+        return adapter.normalize(NormalizeTests.hook(raw, env: env), sentAt: Date()).first?.context.projectDir
+    }
+
+    @Test func anAbsoluteExistingDirectoryBecomesTheEventProjectDir() throws {
+        #expect(try projectDir("/Users/me/www/vigie")?.path == "/Users/me/www/vigie")
+    }
+
+    @Test func aRelativeMissingOrFilePathIsIgnored() throws {
+        #expect(try projectDir("www/vigie") == nil)
+        #expect(try projectDir("./vigie") == nil)
+        #expect(try projectDir("/Users/me/gone") == nil)
+        #expect(try projectDir("/Users/me/notes.txt") == nil)
     }
 
     @Test func withoutTheVariableThereIsNoProjectDir() throws {
-        let raw = try FixtureCatalog.fixture("SessionStart").raw()
-        let events = ClaudeAdapter().normalize(NormalizeTests.hook(raw, env: [:]), sentAt: Date())
-        #expect(events.first?.context.projectDir == nil)
-        let empty = ClaudeAdapter().normalize(
-            NormalizeTests.hook(raw, env: ["CLAUDE_PROJECT_DIR": ""]), sentAt: Date())
-        #expect(empty.first?.context.projectDir == nil)
+        #expect(try projectDir(nil) == nil)
+        #expect(try projectDir("") == nil)
     }
 }

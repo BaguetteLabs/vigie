@@ -59,13 +59,17 @@ public struct ClaudeAdapter: AgentAdapter {
     /// Claude Code's login, held in memory across `usageProvider` calls for the life of the adapter (one per
     /// process), so the Keychain is read once per launch (SPEC §7.2).
     private let credentialCache: ExternalCredentialCache
+    /// Checks that `CLAUDE_PROJECT_DIR` names an existing directory (a test seam).
+    let projectFileSystem: any ProjectFileSystem
 
     public init(
         runner: any ProcessRunner = SystemProcessRunner(),
         fileReader: any ConfigFileReader = FileSystemConfigFileReader(),
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
-        credentialCache: ExternalCredentialCache = ExternalCredentialCache()
+        credentialCache: ExternalCredentialCache = ExternalCredentialCache(),
+        projectFileSystem: any ProjectFileSystem = DiskProjectFileSystem()
     ) {
+        self.projectFileSystem = projectFileSystem
         self.runner = runner
         self.fileReader = fileReader
         self.homeDirectory = homeDirectory
