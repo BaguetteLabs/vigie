@@ -17,8 +17,10 @@ extension AgentsUsageModule {
     /// lands here through `host.openOwnTab`.
     public func expandedView() -> AnyView? {
         var settingsAction: (@MainActor () -> Void)?
+        var agentsSettingsAction: (@MainActor () -> Void)?
         if let open = openSettings {
             settingsAction = { open(Self.settingsPane) }
+            agentsSettingsAction = { open(Self.agentsSettingsPane) }
         }
         return AnyView(
             UsageTabView(
@@ -32,7 +34,7 @@ extension AgentsUsageModule {
                     guard let self, let key = planAccounts.first(where: { $0.description == cardID }) else { return }
                     Task { await self.refreshPlanNow(key) }
                 },
-                onOpenAgentsSettings: openSettings.map { open in { open(Self.agentsSettingsPane) } }
+                onOpenAgentsSettings: agentsSettingsAction
             )
             .task { [weak self] in
                 await self?.refreshOverview()
