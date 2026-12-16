@@ -1,6 +1,6 @@
 # Plan usage from Claude Code's status line
 
-Date: 2026-12-15. Status: **PROPOSED, awaiting Romain's approval.** Nothing here is accepted behavior yet. The SPEC and the spine are not changed; the amendment text below is a proposal.
+Date: 2026-12-15, updated 2026-12-16. Status: **APPROVED (2026-12-16, Romain), as a hybrid with the Keychain path.** The SPEC §7.2 is updated. The spine is not edited by agents: Romain pastes the AD-9 amendment (see PROGRESS 2026-12-16) and the AD-23 text below.
 
 Related: SPEC §7.2, AD-9, AD-16, AD-17, AD-22, AD-23, `Packages/Adapters/Claude/Sources/ClaudeAdapter/Usage/PLAN-ENDPOINT.md`.
 
@@ -63,7 +63,19 @@ An explicit Settings action on Settings › Agents, `Install status line bridge`
 
 Why the original lives in the wrapper and not only in `local.toml`: the record is per adapter (it names the first target), while the bridge is installed per Account. The settings file is the one place that is always next to the thing it describes, and it survives a `local.toml` reset.
 
-## Proposed amendments (not applied)
+## Hybrid with `claude_code` (approved 2026-12-16)
+
+Romain: combine the current strategy with the status line source as much as possible. For people with sessions active, no Keychain read is needed. If the data is stale, users can force a refresh, which may prompt for Keychain access. The prompt never appears unannounced.
+
+Source order for `plan_auth = claude_code`:
+
+1. The status line capture, when the bridge is installed and the capture is 15 minutes old or less (same Account): used as is. No Keychain read, no network call, no consent needed.
+2. Else a token already held in memory, not expired, consent granted: call the usage endpoint. No Keychain read.
+3. Else (nothing held, expired, after a 401, after a relaunch): no background read. The last values stay, stale with their age (the capture time, or the last endpoint fetch), and a Refresh control shows.
+
+The Keychain is read only on user action: Refresh (Usage tab plan card, Settings › Usage next to the plan toggle) and the consent flow. A short note, "May ask for Keychain access", shows next to Refresh before the read. A manual Refresh always tries, also during a back-off; single-flight keeps concurrent presses to one read. When stale and the bridge has never delivered a capture, the card adds: "Install the status line bridge in Settings › Agents to avoid Keychain prompts". No new `plan_auth` value, no new alert kind. A stale capture never replaces newer endpoint values. Implementation: `UsageFetchTrigger` (`background` / `user`) in AgentKit; `ClaudePlanUsageProvider`; the Refresh in `agents.usage` and the Usage tab card.
+
+## Amendments (approved with the hybrid; spine text pasted by Romain)
 
 ### AD-23, Usage identity (add)
 

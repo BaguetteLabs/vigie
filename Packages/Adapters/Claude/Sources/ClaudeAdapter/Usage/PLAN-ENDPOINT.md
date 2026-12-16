@@ -15,7 +15,7 @@ Accept: application/json
 ```
 
 Sent through `AdapterContext.http` only (AD-16). Timeout 15 s. Refreshed every 5 minutes and when the expanded
-view opens, only while `[modules."agents.sessions".adapter.claude] usage_providers` contains `"plan"`.
+view opens (with a token already held in memory only, see Credential), only while `[modules."agents.sessions".adapter.claude] usage_providers` contains `"plan"`.
 
 ## Response (200)
 
@@ -59,7 +59,7 @@ unavailable" (dedupe `plan:claude`), and resolves it on the next success.
 - `token`: the user pastes a token; stored by SecretStore as `adapter.claude/plan_token` (data-protection
   keychain, never synced). Missing → `.credentialMissing`.
 - `claude_code`: Claude Code's stored login, read with `SecretStore.readExternal(ClaudeCodeCredential.descriptor)`
-  only after the user clicked Allow (consent in `local.toml` `[consents."claude.claude_code_login"] granted_at`).
+  only after the user clicked Allow, and then only on a user action (consent in `local.toml` `[consents."claude.claude_code_login"] granted_at`).
   - Login keychain, generic password, service `Claude Code-credentials`, account = macOS user name (no account
     hint: the first item of the service is read).
   - Value: JSON `{"claudeAiOauth": {"accessToken", "refreshToken", "expiresAt" (ms since 1970), "scopes",
@@ -68,26 +68,44 @@ unavailable" (dedupe `plan:claude`), and resolves it on the next success.
     or renews the item: the user signs in to Claude Code again (Claude Code renews it itself when it runs).
   - No consent → `.consentRequired`; item missing or unreadable → `.credentialMissing`; Keychain prompt refused
     (`errSecUserCanceled`, `errSecAuthFailed`, `errSecInteractionNotAllowed`) → `.credentialDenied`, and the
-    Keychain is not asked again for `ClaudePlanUsageProvider.denialBackoff` (1 hour): fetches throw
-    `.credentialDenied` without reading it. Granting or revoking consent in Settings, or relaunching, clears it.
+    background fetches throw `.credentialDenied` without reading for `ClaudePlanUsageProvider.denialBackoff`
+    (1 hour); a manual Refresh still tries. Granting or revoking consent in Settings, or relaunching, clears it.
 
-The pasted token is read from SecretStore at each fetch. Claude Code's login is read once per launch: the
-provider keeps its `accessToken` and `expiresAt` (not the refresh token) in process memory
-(`ExternalCredentialCache`, one per `ClaudeAdapter`) and reads the Keychain again only when the held token has
-expired, or after the endpoint answered 401/403 for a token it had accepted before (Claude Code may have rotated
-it). Nothing is logged, written to disk or renewed; revoking consent drops the held token at the next fetch.
+The pasted token is read from SecretStore at each fetch.
 
-Re-read rules (2026-12-15, refines the read-once rule of AD-9 amended 2026-11-12):
+### Claude Code's login: the Keychain is read only on user action (2026-12-16, accepted by Romain)
 
-- A token fresh from the Keychain that gets 401/403 is a failed credential: `failureBackoff` (3600 s) starts,
-  fetches throw `.unauthorized` (the usual needs-attention state) and the Keychain is not read until it ends,
-  consent changes (`resetExternalCredential`) or the app relaunches. One log line:
-  `claude login read: reason=after 401 outcome=rejected backoff=3600s`.
-- A token the endpoint accepted at least once, then rejected, is dropped; the next fetch reads the Keychain once.
-  If that token is rejected too, the back-off above applies.
-- Concurrent fetches for one Account share one Keychain read (`ExternalCredentialCache.singleFlight`).
-- The expanded view and the 5 minute refresh both call `fetch`: both follow these rules, neither forces a read.
-- Worst case: 1 read per hour (before: about 12, one per 5 minute refresh, while the endpoint answers 401).
+`plan_auth = claude_code` combines two sources. Source order at each refresh:
+
+1. **Status line capture** (`<statusline dir>/<account>.json`, written by `vigie statusline`): fresh (15 minutes
+   or less, same Account) -> use it. No Keychain read, no network call, no consent needed.
+2. **Held token**: a login already held in memory, consent still granted and not expired -> call the endpoint
+   with it. No Keychain read.
+3. **Nothing usable**: nothing is read in the background. The provider returns the last capture marked stale
+   (its capture time is the age), or throws `.manualRefreshNeeded` (no alert; Settings says "Press Refresh to
+   update"). `agents.usage` keeps its last values, stale with their age. A 401/403 in the background drops the
+   held token and lands here.
+
+The Keychain is read ONLY when the user acts: the Refresh control (Usage tab plan card, Settings › Usage) or the
+Allow flow (`UsageFetchTrigger.user`). Never at launch, token expiry, view open, scheduled refresh or after a 401.
+A user fetch follows 1 and 2 first, then reads once (concurrent ones share the read through
+`ExternalCredentialCache.singleFlight`), holds `accessToken` and `expiresAt` (not the refresh token) in process
+memory and calls the endpoint. It ignores any back-off: pressing Refresh is the user's decision.
+
+Back-offs only change what background refreshes report (they never read anyway):
+
+- A refused prompt (`errSecUserCanceled`, `errSecAuthFailed`, `errSecInteractionNotAllowed`) -> `.credentialDenied`
+  for `denialBackoff` (1 hour); a failed read, malformed or expired login -> `failureBackoff` (1 hour) with its
+  error; a token fresh from the Keychain that gets 401/403 -> `.unauthorized` for `failureBackoff`. Consent
+  changes (`resetExternalCredential`) and relaunch clear them.
+- A relaunch holds nothing: stage 3 until the user presses Refresh (or a capture arrives).
+- Log line per read attempt, never a value: `claude login read: reason=<manual refresh|after 401|consent granted>
+  outcome=<held|expired|denied(n)|missing|error|malformed> backoff=<set|none>`. Reads appear only right after a
+  Refresh press or an Allow: `log show` with predicate `eventMessage CONTAINS "claude login read"`.
+- Worst case reads: one per user press (before: up to one per 5 minute refresh).
+
+`agents.usage` also polls `freshLocalSnapshot` every 30 s for `claude_code` (a fresh capture, free), so a running
+Claude Code session updates the windows within 30 s without any request.
 
 ## Verified
 
