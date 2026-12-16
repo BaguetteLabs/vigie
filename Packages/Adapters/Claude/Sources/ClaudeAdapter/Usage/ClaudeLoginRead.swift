@@ -6,13 +6,12 @@ import Foundation
 /// `log stream --level info --predicate 'subsystem BEGINSWITH "fr.baguettelabs.vigie" AND eventMessage CONTAINS "claude login"'`.
 enum ClaudeLoginRead {
     enum Reason: String, Sendable {
-        /// First read since the process started.
-        case launch
-        /// A later read: the held token expired, or none is held, at a refresh or when a view opened.
-        case refresh
-        /// The first fetch after the endpoint rejected the token (401/403).
+        /// The user pressed Refresh (the only read that is not the next two): never a scheduled refresh or a view
+        /// opening.
+        case manual = "manual refresh"
+        /// The user's next read after the endpoint rejected the held token (401/403).
         case afterRejection = "after 401"
-        /// The first read after consent was granted or revoked in Settings.
+        /// The read right after consent was granted or revoked in Settings.
         case consentGranted = "consent granted"
     }
 

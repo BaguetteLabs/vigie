@@ -8,17 +8,21 @@ import os
 /// adapter's `usage_providers` contains `plan`, and merges the windows with the local log data.
 ///
 /// The credential comes from `plan_auth` (local): `token` reads the pasted `plan_token` from the adapter's
-/// SecretStore at each fetch; `claude_code` reads Claude Code's login through `readExternal` (consent required)
-/// once and holds its access token in ``ExternalCredentialCache`` for the session (SPEC §7.2): the Keychain is
-/// read again only when the held token has expired, or, once, on the fetch after the endpoint rejected a token it
-/// had accepted before (401/403, Claude Code may have rotated it). A token fresh from the Keychain that the
-/// endpoint rejects starts a ``failureBackoff`` instead: the Keychain is not read again until it ends.
-/// `statusline` reads no credential: ``ClaudeStatusLineSource`` reads the file `vigie statusline` keeps.
-/// A refused Keychain prompt throws `.credentialDenied` and the Keychain is not asked again for
-/// ``denialBackoff`` (or until consent is granted again, or the next launch). A read that fails otherwise, or
-/// returns an expired or unusable login, backs off for ``failureBackoff`` the same way, so a Claude Code that
-/// rewrites its item (which can drop Vigie's trust and prompt again) is not read at each refresh. Each read
-/// attempt logs one line from ``ClaudeLoginRead`` (never a value). Nothing is written to disk or renewed.
+/// SecretStore at each fetch; `statusline` reads no credential (``ClaudeStatusLineSource`` reads the file
+/// `vigie statusline` keeps).
+///
+/// `claude_code` is hybrid (2026-12-16, SPEC §7.2): the Keychain is read ONLY on the user's action.
+///  a. A fresh status line capture (15 minutes or less, same Account) wins: no Keychain read, no network call.
+///  b. Else a login already held in memory (and consent, and not expired) calls the endpoint: no Keychain read.
+///  c. Else nothing is read in the background: the last capture (stale) or `.manualRefreshNeeded` is returned,
+///     and `agents.usage` keeps its last values stale with their age and offers Refresh.
+/// A `.user` fetch (the Refresh control, or consent just granted) follows a. and b., then reads the Keychain once
+/// (concurrent ones share the read), holds the access token for the session and calls the endpoint. It ignores a
+/// back-off: pressing Refresh is the user's decision. A refused prompt, a failed read, an expired login or a token
+/// the endpoint rejects start a back-off (``denialBackoff``, ``failureBackoff``): background fetches then throw
+/// the same error and never read; the next `.user` fetch tries again. A 401/403 in the background drops the held
+/// token and falls to c. Each read attempt logs one line from ``ClaudeLoginRead`` (never a value). Only the
+/// access token and its expiry are held, in process memory; nothing is written to disk or renewed.
 public struct ClaudePlanUsageProvider: UsageProvider {
     public static let refreshInterval: Duration = .seconds(300)
     /// How long a refused Keychain prompt keeps the provider from asking again.
@@ -71,21 +75,24 @@ public struct ClaudePlanUsageProvider: UsageProvider {
         try await fetch(context: context, account: AgentAccount(id: .default, label: "", location: nil))
     }
 
-    /// One Account: its `plan_auth` (`account.<id>.plan_auth` past the default), its pasted token
-    /// (`plan_token.<id>`) or its Claude Code login.
+    /// One Account for a background refresh: its `plan_auth` (`account.<id>.plan_auth` past the default), its
+    /// pasted token (`plan_token.<id>`) or its Claude Code login. Never reads the Keychain.
     public func fetch(context: any AdapterContext, account: AgentAccount) async throws -> UsageSnapshot {
-        // `statusline` reads a local file: no Keychain, no token, no network, no consent.
-        if planAuth(context: context, account: account) == .statusLine {
+        try await fetch(context: context, account: account, trigger: .background)
+    }
+
+    public func fetch(context: any AdapterContext, account: AgentAccount, trigger: UsageFetchTrigger) async throws
+        -> UsageSnapshot
+    {
+        switch planAuth(context: context, account: account) {
+        case .statusLine:
+            // A local file: no Keychain, no token, no network, no consent.
             return try statusLine.snapshot(account: account, now: now())
-        }
-        let (token, held) = try await credential(context: context, account: account)
-        do {
-            let snapshot = try await ClaudePlanUsageClient(http: context.http).fetch(token: token, now: now())
-            if let held { await credentials.markValidated(held.id) }
-            return snapshot
-        } catch PlanUsageError.unauthorized {
-            if let held { await reject(held, context: context) }
-            throw PlanUsageError.unauthorized
+        case .token:
+            let token = try await pastedToken(context: context, account: account)
+            return try await ClaudePlanUsageClient(http: context.http).fetch(token: token, now: now())
+        case .claudeCode:
+            return try await fetchLogin(context: context, account: account, trigger: trigger)
         }
     }
 
@@ -93,59 +100,124 @@ public struct ClaudePlanUsageProvider: UsageProvider {
         planAuth(context: context, account: account) == .statusLine
     }
 
+    /// `claude_code` is the one source that needs the user to ask for a fresh value.
+    public func supportsManualRefresh(context: any AdapterContext, account: AgentAccount) -> Bool {
+        planAuth(context: context, account: account) == .claudeCode
+    }
+
+    /// A fresh capture of the status line bridge for an Account on `claude_code`: free, polled every 30 s.
+    public func freshLocalSnapshot(context: any AdapterContext, account: AgentAccount) async -> UsageSnapshot? {
+        guard planAuth(context: context, account: account) == .claudeCode else { return nil }
+        return freshCapture(account: account)
+    }
+
+    /// No capture file for the Account: the bridge is not installed (or has never run).
+    public func localSourceMissing(context: any AdapterContext, account: AgentAccount) -> Bool {
+        guard planAuth(context: context, account: account) == .claudeCode, let url = statusLine.fileURL(for: account)
+        else { return false }
+        return ((try? statusLine.reader.read(url)) ?? nil) == nil
+    }
+
     func planAuth(context: any AdapterContext, account: AgentAccount) -> ClaudeAdapter.PlanAuth {
         let raw = context.settings.value(account.settingKey(ClaudeAdapter.SettingKey.planAuth), as: String.self)
         return ClaudeAdapter.PlanAuth(rawValue: raw ?? "") ?? .token
     }
 
-    /// The endpoint rejected the held login. One the endpoint had accepted before may have been rotated by Claude
-    /// Code: it is dropped, and the next fetch reads the Keychain once (not this one). One it never accepted just
-    /// came from the Keychain: reading again would give the same token (and a possible prompt), so the provider
-    /// backs off for ``failureBackoff`` instead. A re-read token that is rejected falls in that second case.
-    private func reject(_ held: ExternalCredentialDescriptor, context: any AdapterContext) async {
-        if await credentials.isValidated(held.id) {
-            await credentials.drop(held.id, reason: .afterRejection)
-            return
+    private func pastedToken(context: any AdapterContext, account: AgentAccount) async throws(PlanUsageError)
+        -> String
+    {
+        let token: String?
+        do {
+            token = try await context.secrets.read(account.secretKey(ClaudeAdapter.SettingKey.planToken))
+        } catch {
+            throw .credentialMissing
         }
+        guard let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty else {
+            throw .credentialMissing
+        }
+        return token
+    }
+
+    // MARK: Claude Code login (hybrid)
+
+    /// The capture of `account` when it is fresh and carries a window; nil otherwise.
+    private func freshCapture(account: AgentAccount) -> UsageSnapshot? {
+        guard let capture = try? statusLine.snapshot(account: account, now: now()), !capture.isStale else {
+            return nil
+        }
+        return capture
+    }
+
+    private func fetchLogin(context: any AdapterContext, account: AgentAccount, trigger: UsageFetchTrigger)
+        async throws -> UsageSnapshot
+    {
+        guard let descriptor = externalCredential(for: account) else { throw PlanUsageError.credentialMissing }
+        // a. A fresh capture: no Keychain, no network.
+        if let capture = freshCapture(account: account) { return capture }
+        // b. A login held in memory: the endpoint, no Keychain.
+        if let held = await heldToken(context: context, descriptor: descriptor) {
+            do {
+                return try await callEndpoint(token: held, context: context)
+            } catch PlanUsageError.unauthorized {
+                // Claude Code may have rotated it: forget it. The next step depends on who asked.
+                await credentials.drop(descriptor.id, reason: .afterRejection)
+            }
+        }
+        guard trigger == .user else {
+            // c. Nothing usable and nobody asked: never the Keychain.
+            return try await stateWithoutLogin(context: context, account: account, descriptor: descriptor)
+        }
+        // The user asked: one read (concurrent asks share it), then the endpoint.
+        let fresh = try await externalToken(context: context, descriptor: descriptor)
+        do {
+            return try await callEndpoint(token: fresh, context: context)
+        } catch PlanUsageError.unauthorized {
+            await rejectFresh(descriptor, context: context)
+            throw PlanUsageError.unauthorized
+        }
+    }
+
+    private func callEndpoint(token: String, context: any AdapterContext) async throws -> UsageSnapshot {
+        try await ClaudePlanUsageClient(http: context.http).fetch(token: token, now: now())
+    }
+
+    /// c: the last capture (stale, with its age) when there is one, else what keeps the user informed: the error
+    /// of a refused or failed manual attempt while its back-off lasts, no consent, or `.manualRefreshNeeded`.
+    private func stateWithoutLogin(
+        context: any AdapterContext, account: AgentAccount, descriptor: ExternalCredentialDescriptor
+    ) async throws -> UsageSnapshot {
+        if let backoff = await credentials.backoff(for: descriptor.id), now() < backoff.until { throw backoff.error }
+        if let capture = try? statusLine.snapshot(account: account, now: now()) { return capture }
+        guard await context.secrets.hasConsent(for: descriptor) else { throw PlanUsageError.consentRequired }
+        throw PlanUsageError.manualRefreshNeeded
+    }
+
+    /// The held login's token while consent still stands and it has not expired; else nil (and the login is
+    /// dropped). Never reads the Keychain.
+    private func heldToken(context: any AdapterContext, descriptor: ExternalCredentialDescriptor) async -> String? {
+        guard let login = await credentials.login(for: descriptor.id) else { return nil }
+        if await context.secrets.hasConsent(for: descriptor),
+            let token = try? ClaudeCodeCredential.accessToken(of: login, now: now())
+        {
+            return token
+        }
+        // Expired, or consent revoked: never reuse it.
+        await credentials.drop(descriptor.id)
+        return nil
+    }
+
+    /// A token fresh from the Keychain that the endpoint rejects is a failed credential: ``failureBackoff``
+    /// starts (background fetches throw `.unauthorized`, a manual refresh still reads once).
+    private func rejectFresh(_ held: ExternalCredentialDescriptor, context: any AdapterContext) async {
         let seconds = Int(Self.failureBackoff.components.seconds)
         await credentials.backOff(
             held.id, until: now().addingTimeInterval(Double(seconds)), error: .unauthorized)
         context.log.notice(
-            "\(ClaudeLoginRead.rejectedLine(reason: .afterRejection, seconds: seconds), privacy: .public)")
+            "\(ClaudeLoginRead.rejectedLine(reason: .manual, seconds: seconds), privacy: .public)")
     }
 
-    func credential(context: any AdapterContext) async throws(PlanUsageError) -> String {
-        try await credential(context: context, account: AgentAccount(id: .default, label: "", location: nil)).token
-    }
-
-    /// The token, and the external descriptor it came from (nil for a pasted token).
-    func credential(context: any AdapterContext, account: AgentAccount) async throws(PlanUsageError) -> (
-        token: String, held: ExternalCredentialDescriptor?
-    ) {
-        switch planAuth(context: context, account: account) {
-        case .statusLine:
-            // Never reaches here (``fetch(context:account:)`` reads the file); no credential exists for it.
-            throw .credentialMissing
-        case .token:
-            let token: String?
-            do {
-                token = try await context.secrets.read(account.secretKey(ClaudeAdapter.SettingKey.planToken))
-            } catch {
-                throw .credentialMissing
-            }
-            guard let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty else {
-                throw .credentialMissing
-            }
-            return (token, nil)
-        case .claudeCode:
-            guard let descriptor = externalCredential(for: account) else { throw .credentialMissing }
-            return (try await externalToken(context: context, descriptor: descriptor), descriptor)
-        }
-    }
-
-    /// The held login's token while it is valid and consent still stands; else one Keychain read, held when it
-    /// carries a valid token.
-    /// Concurrent calls for one descriptor share one run, so one Keychain read (one possible prompt) serves them.
+    /// One Keychain read for the user's action, held when it carries a valid token. Concurrent calls for one
+    /// descriptor share one run, so one read (one possible prompt) serves them. Ignores a back-off.
     func externalToken(context: any AdapterContext, descriptor: ExternalCredentialDescriptor)
         async throws(PlanUsageError) -> String
     {
@@ -162,20 +234,12 @@ public struct ClaudePlanUsageProvider: UsageProvider {
     private func readExternalToken(context: any AdapterContext, descriptor: ExternalCredentialDescriptor)
         async throws(PlanUsageError) -> String
     {
-        if let login = await credentials.login(for: descriptor.id) {
-            if await context.secrets.hasConsent(for: descriptor),
-                let token = try? ClaudeCodeCredential.accessToken(of: login, now: now())
-            {
-                return token
-            }
-            // Expired, or consent revoked: never reuse it.
-            await credentials.drop(descriptor.id)
-        }
+        // A sibling manual refresh may have held a token while this one waited.
+        if let token = await heldToken(context: context, descriptor: descriptor) { return token }
+        guard await context.secrets.hasConsent(for: descriptor) else { throw .consentRequired }
         let current = now()
-        if let backoff = await credentials.backoff(for: descriptor.id) {
-            guard current >= backoff.until else { throw backoff.error }
-            await credentials.clearBackoff(descriptor.id)
-        }
+        // Pressing Refresh is the user's decision: a back-off from an earlier attempt does not stop it.
+        await credentials.clearBackoff(descriptor.id)
         let reason = await credentials.takeReadReason(descriptor.id)
         let text: String
         do {

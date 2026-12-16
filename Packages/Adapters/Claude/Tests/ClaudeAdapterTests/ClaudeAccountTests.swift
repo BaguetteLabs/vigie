@@ -31,6 +31,7 @@ final class KeyedSecrets: SecretStore, @unchecked Sendable {
         guard let value = external[descriptor.service] else { throw SecretStoreError.notFound }
         return value
     }
+    func hasConsent(for descriptor: ExternalCredentialDescriptor) async -> Bool { true }
 }
 
 @Suite struct ClaudeAccountTests {
@@ -99,9 +100,12 @@ final class KeyedSecrets: SecretStore, @unchecked Sendable {
         let service = ClaudeCodeCredential.service(configDirectory: "/Users/me/.claude-work")
         let secrets = KeyedSecrets(external: [service: credentialJSON(token: "tok-cc", expiresAt: planNow + 3600)])
         let http = CannedHTTP(fixture: "ok")
-        let provider = ClaudePlanUsageProvider(homeDirectory: home, now: { planNow })
+        let provider = ClaudePlanUsageProvider(
+            homeDirectory: home, statusLineReader: MemoryFiles(files: [:]), now: { planNow })
         let values: [String: any SettingValue] = ["account.work.plan_auth": "claude_code"]
-        _ = try await provider.fetch(context: context(values, secrets: secrets, http: http), account: work)
+        // The Keychain is read only for the user's action (2026-12-16): a manual refresh.
+        _ = try await provider.fetch(
+            context: context(values, secrets: secrets, http: http), account: work, trigger: .user)
         let read = try #require(secrets.externalReads.first)
         #expect(read.id == "claude.claude_code_login.work")
         #expect(read.service == service)

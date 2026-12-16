@@ -102,12 +102,23 @@ enum PlanFixtures {
 
 let planNow = Date(timeIntervalSince1970: 1_793_000_000)
 
+/// No capture files: a provider under test never reads the real status line folder.
+let noCaptures = MemoryFiles(files: [:])
+
+extension ClaudePlanUsageProvider {
+    /// The default Account, as if the user pressed Refresh (the only fetch that may read the Keychain).
+    func fetchNow(context: any AdapterContext) async throws -> UsageSnapshot {
+        try await fetch(
+            context: context, account: AgentAccount(id: .default, label: "", location: nil), trigger: .user)
+    }
+}
+
 func planContext(
-    auth: String? = nil, secrets: PlanSecrets, http: any HTTPClient
+    auth: String? = nil, secrets: PlanSecrets, http: any HTTPClient, settings: [String: any SettingValue] = [:]
 ) -> AdapterContextBox {
     AdapterContextBox(
         settings: StaticSettings(
-            values: auth.map { ["plan_auth": $0] } ?? [:],
+            values: auth.map { ["plan_auth": $0] } ?? settings,
             defaults: DefaultsReadOnlySettings(descriptors: ClaudeAdapter().settings)),
         secrets: secrets, executables: StubResolver(paths: [:]), http: http,
         log: Logger(subsystem: "fr.baguettelabs.vigie.tests", category: "claude"))
@@ -191,7 +202,7 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
 // MARK: - Provider
 
 @Suite struct PlanProviderTests {
-    let provider = ClaudePlanUsageProvider(now: { planNow })
+    let provider = ClaudePlanUsageProvider(statusLineReader: noCaptures, now: { planNow })
 
     @Test func tokenPathUsesThePastedToken() async throws {
         let http = CannedHTTP(fixture: "ok")
@@ -223,7 +234,8 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
         let token = "sk-ant-oat-\(UUID().uuidString)"
         let http = CannedHTTP(fixture: "ok")
         let secrets = PlanSecrets(external: credentialJSON(token: token, expiresAt: planNow + 3600), consent: true)
-        let snapshot = try await provider.fetch(context: planContext(auth: "claude_code", secrets: secrets, http: http))
+        let snapshot = try await provider.fetchNow(
+            context: planContext(auth: "claude_code", secrets: secrets, http: http))
         #expect(snapshot.windows.count == 2)
         #expect(secrets.externalReads == [ClaudeCodeCredential.descriptor])
         #expect(secrets.externalReads.first?.service == "Claude Code-credentials")
@@ -237,7 +249,7 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
         let http = CannedHTTP(fixture: "ok")
         let secrets = PlanSecrets(external: credentialJSON(token: "old", expiresAt: planNow - 1), consent: true)
         await #expect(throws: PlanUsageError.credentialExpired) {
-            try await provider.fetch(context: planContext(auth: "claude_code", secrets: secrets, http: http))
+            try await provider.fetchNow(context: planContext(auth: "claude_code", secrets: secrets, http: http))
         }
         #expect(http.requests.isEmpty && secrets.writes == 0)
     }
@@ -247,7 +259,7 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
             let http = CannedHTTP(fixture: "ok")
             let secrets = PlanSecrets(external: external, consent: true)
             await #expect(throws: PlanUsageError.credentialMissing) {
-                try await provider.fetch(context: planContext(auth: "claude_code", secrets: secrets, http: http))
+                try await provider.fetchNow(context: planContext(auth: "claude_code", secrets: secrets, http: http))
             }
             #expect(http.requests.isEmpty)
         }
@@ -262,24 +274,30 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     }
 }
 
-// MARK: - Held login (keychain prompt loop fix)
+// MARK: - Held login (the Keychain is read only on the user's action, 2026-12-16)
 
 @Suite struct PlanHeldLoginTests {
     let clock = PlanClock()
     var provider: ClaudePlanUsageProvider {
         let clock = clock
-        return ClaudePlanUsageProvider(credentialCache: cache, now: { clock.now })
+        return ClaudePlanUsageProvider(credentialCache: cache, statusLineReader: noCaptures, now: { clock.now })
     }
     let cache = ExternalCredentialCache()
 
+    /// A scheduled refresh or a view opening: never the Keychain.
     func fetch(_ secrets: PlanSecrets, _ http: any HTTPClient) async throws -> UsageSnapshot {
         try await provider.fetch(context: planContext(auth: "claude_code", secrets: secrets, http: http))
     }
 
-    @Test func secondFetchReusesTheHeldLoginWithoutTheKeychain() async throws {
+    /// The user pressed Refresh.
+    func fetchNow(_ secrets: PlanSecrets, _ http: any HTTPClient) async throws -> UsageSnapshot {
+        try await provider.fetchNow(context: planContext(auth: "claude_code", secrets: secrets, http: http))
+    }
+
+    @Test func backgroundFetchesReuseTheHeldLoginWithoutTheKeychain() async throws {
         let http = ScriptedHTTP([200])
         let secrets = PlanSecrets(external: credentialJSON(token: "held", expiresAt: planNow + 3600), consent: true)
-        _ = try await fetch(secrets, http)
+        _ = try await fetchNow(secrets, http)
         clock.advance(300)
         _ = try await fetch(secrets, http)
         clock.advance(300)
@@ -290,26 +308,34 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     }
 
     @Test func theAdapterKeepsTheLoginAcrossUsageProviderCalls() async throws {
-        let adapter = ClaudeAdapter()
+        let adapter = ClaudeAdapter(fileReader: noCaptures)
         let http = ScriptedHTTP([200])
         let secrets = PlanSecrets(external: credentialJSON(token: "t", expiresAt: Date() + 3600), consent: true)
         let context = planContext(auth: "claude_code", secrets: secrets, http: http)
-        _ = try await #require(adapter.usageProvider).fetch(context: context)
+        let account = AgentAccount(id: .default, label: "", location: nil)
+        _ = try await #require(adapter.usageProvider).fetch(context: context, account: account, trigger: .user)
         _ = try await #require(adapter.usageProvider).fetch(context: context)
         #expect(secrets.externalReads.count == 1 && http.authorizations.count == 2)
-        // Another adapter (another launch) reads again.
-        _ = try await #require(ClaudeAdapter().usageProvider).fetch(context: context)
+        // Another adapter (another launch) holds nothing: a background fetch does not read, Refresh does.
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) {
+            _ = try await #require(ClaudeAdapter(fileReader: noCaptures).usageProvider).fetch(context: context)
+        }
+        #expect(secrets.externalReads.count == 1)
+        _ = try await #require(ClaudeAdapter(fileReader: noCaptures).usageProvider).fetch(
+            context: context, account: account, trigger: .user)
         #expect(secrets.externalReads.count == 2)
     }
 
-    @Test func anExpiredHeldTokenIsReadAgain() async throws {
+    @Test func anExpiredHeldTokenIsReadAgainOnlyOnRefresh() async throws {
         let http = ScriptedHTTP([200])
         let secrets = PlanSecrets(external: credentialJSON(token: "old", expiresAt: planNow + 100), consent: true)
-        _ = try await fetch(secrets, http)
-        // Claude Code renewed its login meanwhile.
+        _ = try await fetchNow(secrets, http)
+        // Claude Code renewed its login meanwhile; Vigie does not look until the user asks.
         secrets.external = credentialJSON(token: "new", expiresAt: planNow + 7200)
         clock.advance(200)
-        _ = try await fetch(secrets, http)
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        #expect(secrets.externalReads.count == 1)
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2)
         #expect(http.authorizations == ["Bearer old", "Bearer new"])
         clock.advance(300)
@@ -317,49 +343,48 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
         #expect(secrets.externalReads.count == 2)
     }
 
-    @Test func anExpiredReadIsNotHeldAndBacksOffWithoutTheKeychain() async throws {
+    @Test func anExpiredReadIsNotHeldAndBackgroundFetchesKeepReportingItWithoutTheKeychain() async throws {
         let http = ScriptedHTTP([200])
         let secrets = PlanSecrets(external: credentialJSON(token: "old", expiresAt: planNow - 1), consent: true)
-        await #expect(throws: PlanUsageError.credentialExpired) { try await fetch(secrets, http) }
-        // Several refresh cycles: still expired, the Keychain is read exactly once.
+        await #expect(throws: PlanUsageError.credentialExpired) { try await fetchNow(secrets, http) }
+        // Several refresh cycles: still expired, the Keychain is not read again.
         for _ in 0..<11 {
             clock.advance(300)
             await #expect(throws: PlanUsageError.credentialExpired) { try await fetch(secrets, http) }
         }
         #expect(secrets.externalReads.count == 1 && http.authorizations.isEmpty)
         #expect(await cache.login(for: ClaudeCodeCredential.descriptor.id) == nil)
-        // An hour later: one more read, Claude Code has renewed its login.
+        // The user presses Refresh during the back-off: one read, Claude Code has renewed its login.
         secrets.external = credentialJSON(token: "new", expiresAt: planNow + 86400)
-        clock.advance(300)
-        _ = try await fetch(secrets, http)
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2 && http.authorizations == ["Bearer new"])
     }
 
     @Test(arguments: [-25300, -25299, 0] as [Int32])
-    func anotherReadFailureBacksOff(_ status: Int32) async throws {
+    func anotherReadFailureBacksOffForBackgroundFetches(_ status: Int32) async throws {
         let secrets = PlanSecrets(external: credentialJSON(token: "t", expiresAt: planNow + 86400), consent: true)
         secrets.failure = status == 0 ? nil : status
         if status == 0 { secrets.external = nil }
         let http = ScriptedHTTP([200])
-        await #expect(throws: PlanUsageError.credentialMissing) { try await fetch(secrets, http) }
+        await #expect(throws: PlanUsageError.credentialMissing) { try await fetchNow(secrets, http) }
         for _ in 0..<11 {
             clock.advance(300)
             await #expect(throws: PlanUsageError.credentialMissing) { try await fetch(secrets, http) }
         }
         #expect(secrets.externalReads.count == 1)
-        clock.advance(300)
         secrets.failure = nil
         secrets.external = credentialJSON(token: "t", expiresAt: planNow + 86400)
-        _ = try await fetch(secrets, http)
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2)
     }
 
-    @Test func aMalformedItemBacksOff() async {
+    @Test func aMalformedItemBacksOffForBackgroundFetches() async {
         let secrets = PlanSecrets(external: "not json", consent: true)
         let http = ScriptedHTTP([200])
+        await #expect(throws: PlanUsageError.credentialMissing) { try await fetchNow(secrets, http) }
         for _ in 0..<3 {
-            await #expect(throws: PlanUsageError.credentialMissing) { try await fetch(secrets, http) }
             clock.advance(300)
+            await #expect(throws: PlanUsageError.credentialMissing) { try await fetch(secrets, http) }
         }
         #expect(secrets.externalReads.count == 1)
     }
@@ -367,10 +392,13 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     @Test func aRejectedTokenThenAnExpiredReadBacksOff() async throws {
         let http = ScriptedHTTP([200, 401])
         let secrets = PlanSecrets(external: credentialJSON(token: "a", expiresAt: planNow + 7200), consent: true)
-        _ = try await fetch(secrets, http)
-        await #expect(throws: PlanUsageError.unauthorized) { try await fetch(secrets, http) }
+        _ = try await fetchNow(secrets, http)
+        // The background refresh meets the 401: the token is dropped, nothing is read.
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        #expect(secrets.externalReads.count == 1)
         // Claude Code rewrote its item, with a token that is already expired.
         secrets.external = credentialJSON(token: "b", expiresAt: planNow - 1)
+        await #expect(throws: PlanUsageError.credentialExpired) { try await fetchNow(secrets, http) }
         for _ in 0..<6 {
             clock.advance(300)
             await #expect(throws: PlanUsageError.credentialExpired) { try await fetch(secrets, http) }
@@ -381,22 +409,27 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     @Test func grantingConsentClearsTheExpiredBackOff() async throws {
         let http = ScriptedHTTP([200])
         let secrets = PlanSecrets(external: credentialJSON(token: "old", expiresAt: planNow - 1), consent: true)
-        await #expect(throws: PlanUsageError.credentialExpired) { try await fetch(secrets, http) }
+        await #expect(throws: PlanUsageError.credentialExpired) { try await fetchNow(secrets, http) }
         secrets.external = credentialJSON(token: "new", expiresAt: planNow + 3600)
         await provider.resetExternalCredential(for: AgentAccount(id: .default, label: "", location: nil))
-        _ = try await fetch(secrets, http)
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2 && http.authorizations == ["Bearer new"])
     }
 
-    @Test func aRejectedTokenIsDroppedAndReadAgainOnTheNextFetch() async throws {
+    @Test func aRejectedTokenIsDroppedAndOnlyARefreshReadsAgain() async throws {
         let http = ScriptedHTTP([200, 401, 200])
         let secrets = PlanSecrets(external: credentialJSON(token: "a", expiresAt: planNow + 7200), consent: true)
-        _ = try await fetch(secrets, http)
-        await #expect(throws: PlanUsageError.unauthorized) { try await fetch(secrets, http) }
-        // Not re-read within the failing refresh.
-        #expect(secrets.externalReads.count == 1)
+        _ = try await fetchNow(secrets, http)
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        // Not re-read at the next refreshes either, and no request without a token.
         secrets.external = credentialJSON(token: "b", expiresAt: planNow + 7200)
-        _ = try await fetch(secrets, http)
+        for _ in 0..<3 {
+            clock.advance(300)
+            await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        }
+        #expect(secrets.externalReads.count == 1 && http.authorizations.count == 2)
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2)
         #expect(http.authorizations == ["Bearer a", "Bearer a", "Bearer b"])
     }
@@ -404,14 +437,17 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     @Test func aRevokedConsentIsNeverBypassedByTheHeldLogin() async throws {
         let http = ScriptedHTTP([200])
         let secrets = PlanSecrets(external: credentialJSON(token: "t", expiresAt: planNow + 3600), consent: true)
-        _ = try await fetch(secrets, http)
+        _ = try await fetchNow(secrets, http)
         secrets.consent = false
         await #expect(throws: PlanUsageError.consentRequired) { try await fetch(secrets, http) }
+        await #expect(throws: PlanUsageError.consentRequired) { try await fetchNow(secrets, http) }
         #expect(http.authorizations.count == 1)
-        // Allowed again: read again (the held login was dropped).
+        // Allowed again: the held login was dropped, so a background fetch holds nothing and does not read.
         secrets.consent = true
-        _ = try await fetch(secrets, http)
-        #expect(secrets.externalReads.count == 3)
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        #expect(secrets.externalReads.count == 1)
+        _ = try await fetchNow(secrets, http)
+        #expect(secrets.externalReads.count == 2)
     }
 
     @Test func thePastedTokenIsReadAtEachFetchAndNeverHeld() async throws {
@@ -427,18 +463,22 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     }
 }
 
-// MARK: - Refused Keychain prompt (keychain prompt loop fix)
+// MARK: - Refused Keychain prompt
 
 @Suite struct PlanDenialTests {
     let clock = PlanClock()
     let cache = ExternalCredentialCache()
     var provider: ClaudePlanUsageProvider {
         let clock = clock
-        return ClaudePlanUsageProvider(credentialCache: cache, now: { clock.now })
+        return ClaudePlanUsageProvider(credentialCache: cache, statusLineReader: noCaptures, now: { clock.now })
     }
 
     func fetch(_ secrets: PlanSecrets, _ http: any HTTPClient) async throws -> UsageSnapshot {
         try await provider.fetch(context: planContext(auth: "claude_code", secrets: secrets, http: http))
+    }
+
+    func fetchNow(_ secrets: PlanSecrets, _ http: any HTTPClient) async throws -> UsageSnapshot {
+        try await provider.fetchNow(context: planContext(auth: "claude_code", secrets: secrets, http: http))
     }
 
     func denied(_ status: Int32) -> PlanSecrets {
@@ -450,19 +490,21 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     @Test(arguments: [-128, -25293, -25308] as [Int32])
     func refusedPromptsAreDenied(_ status: Int32) async {
         let http = ScriptedHTTP([200])
-        await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(denied(status), http) }
+        await #expect(throws: PlanUsageError.credentialDenied) { try await fetchNow(denied(status), http) }
         #expect(http.authorizations.isEmpty)
         #expect(PlanUsageError.credentialDenied.needsSignIn)
     }
 
     @Test func otherKeychainFailuresStayMissing() async {
-        await #expect(throws: PlanUsageError.credentialMissing) { try await fetch(denied(-25300), ScriptedHTTP([200])) }
+        await #expect(throws: PlanUsageError.credentialMissing) {
+            try await fetchNow(denied(-25300), ScriptedHTTP([200]))
+        }
     }
 
-    @Test func aDenialBacksOffForAnHourWithoutTheKeychain() async throws {
+    @Test func aDenialBacksOffBackgroundFetchesWithoutTheKeychain() async throws {
         let http = ScriptedHTTP([200])
         let secrets = denied(-128)
-        await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(secrets, http) }
+        await #expect(throws: PlanUsageError.credentialDenied) { try await fetchNow(secrets, http) }
         #expect(secrets.externalReads.count == 1)
         // Every refresh within the hour: denied, Keychain untouched.
         for _ in 0..<11 {
@@ -470,19 +512,22 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
             await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(secrets, http) }
         }
         #expect(secrets.externalReads.count == 1)
-        // An hour after the denial: one more read, which the user now allows.
+        // An hour after the denial the back-off is over, and still nothing reads in the background.
         clock.advance(300)
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        #expect(secrets.externalReads.count == 1)
+        // The user presses Refresh and now allows the prompt.
         secrets.failure = nil
-        _ = try await fetch(secrets, http)
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2 && http.authorizations == ["Bearer t"])
     }
 
-    @Test func aSecondRefusalAfterTheHourBacksOffAgain() async {
+    @Test func aManualRefreshDuringTheBackOffReadsOnceMore() async {
         let secrets = denied(-128)
-        await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(secrets, ScriptedHTTP([200])) }
-        clock.advance(3600)
-        await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(secrets, ScriptedHTTP([200])) }
+        await #expect(throws: PlanUsageError.credentialDenied) { try await fetchNow(secrets, ScriptedHTTP([200])) }
         clock.advance(60)
+        await #expect(throws: PlanUsageError.credentialDenied) { try await fetchNow(secrets, ScriptedHTTP([200])) }
+        #expect(secrets.externalReads.count == 2)
         await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(secrets, ScriptedHTTP([200])) }
         #expect(secrets.externalReads.count == 2)
     }
@@ -490,14 +535,15 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     @Test func grantingConsentAgainClearsTheBackOff() async throws {
         let secrets = denied(-25293)
         let http = ScriptedHTTP([200])
-        await #expect(throws: PlanUsageError.credentialDenied) { try await fetch(secrets, http) }
+        await #expect(throws: PlanUsageError.credentialDenied) { try await fetchNow(secrets, http) }
         secrets.failure = nil
         await provider.resetExternalCredential(for: AgentAccount(id: .default, label: "", location: nil))
-        _ = try await fetch(secrets, http)
+        await #expect(throws: PlanUsageError.manualRefreshNeeded) { try await fetch(secrets, http) }
+        _ = try await fetchNow(secrets, http)
         #expect(secrets.externalReads.count == 2)
         // Through the adapter (the module calls it on a fresh provider): the shared cache is reset.
         #expect(await cache.login(for: ClaudeCodeCredential.descriptor.id) != nil)
-        let adapter = ClaudeAdapter(credentialCache: cache)
+        let adapter = ClaudeAdapter(fileReader: noCaptures, credentialCache: cache)
         let fresh = try #require(adapter.usageProvider)
         await fresh.resetExternalCredential(for: AgentAccount(id: .default, label: "", location: nil))
         #expect(await cache.login(for: ClaudeCodeCredential.descriptor.id) == nil)
@@ -506,11 +552,12 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
     @Test func theDenialIsPerAccount() async throws {
         let home = URL(fileURLWithPath: "/Users/me", isDirectory: true)
         let clock = clock
-        let provider = ClaudePlanUsageProvider(homeDirectory: home, credentialCache: cache, now: { clock.now })
+        let provider = ClaudePlanUsageProvider(
+            homeDirectory: home, credentialCache: cache, statusLineReader: noCaptures, now: { clock.now })
         let work = AgentAccount(id: "work", label: "Work", location: .configDirectory("~/.claude-work"))
         let secrets = denied(-128)
         let context = planContext(auth: "claude_code", secrets: secrets, http: ScriptedHTTP([200]))
-        await #expect(throws: PlanUsageError.credentialDenied) { try await provider.fetch(context: context) }
+        await #expect(throws: PlanUsageError.credentialDenied) { try await provider.fetchNow(context: context) }
         #expect(await cache.backoff(for: ClaudeCodeCredential.descriptor.id)?.until == planNow + 3600)
         let workID = try #require(provider.externalCredential(for: work)?.id)
         #expect(await cache.backoff(for: workID) == nil)
@@ -519,7 +566,7 @@ func credentialJSON(token: String, expiresAt: Date) -> String {
 
 @Suite struct PlanProviderIdentityTests {
     @Test func nameAndCredential() {
-        let provider = ClaudePlanUsageProvider()
+        let provider = ClaudePlanUsageProvider(statusLineReader: noCaptures)
         #expect(String(localizedEnglish: provider.name) == "Claude")
         #expect(provider.externalCredential == ClaudeCodeCredential.descriptor)
     }

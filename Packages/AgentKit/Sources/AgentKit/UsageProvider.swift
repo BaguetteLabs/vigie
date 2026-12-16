@@ -42,6 +42,16 @@ public struct UsageSnapshot: Hashable, Sendable, Codable {
     }
 }
 
+/// Who asked for a plan fetch. A provider that reads a credential another app owns (Claude Code's Keychain item)
+/// reads it only for `.user`: the scheduler, the expanded view and every other background refresh pass
+/// `.background`, so macOS never shows a Keychain prompt the user did not ask for (AD-9, SPEC §7.2).
+public enum UsageFetchTrigger: Sendable, Hashable {
+    /// A scheduled refresh, an expanded-view open, a settings change: never reads another app's credential.
+    case background
+    /// The user pressed Refresh, or granted consent, in Vigie: the one case that may read it.
+    case user
+}
+
 /// An adapter's usage source for `agents.usage` (SPEC §7.2, AD-23). `id` equals the adapter id. One provider
 /// serves every Account of the adapter (Story 7.10): `agents.usage` calls ``fetch(context:account:)`` once per
 /// Account with plan limits on.
@@ -71,6 +81,22 @@ public protocol UsageProvider: Sendable {
     /// the credential again. Default: nothing.
     func resetExternalCredential(for account: AgentAccount) async
 
+    /// One Account's plan windows for `trigger`. Default: ``fetch(context:account:)`` whatever the trigger.
+    func fetch(context: any AdapterContext, account: AgentAccount, trigger: UsageFetchTrigger) async throws
+        -> UsageSnapshot
+
+    /// True when the Account has a source that needs the user to ask for a fresh value (Claude Code's login in
+    /// the Keychain): `agents.usage` then shows a Refresh control when the values are stale. Default: false.
+    func supportsManualRefresh(context: any AdapterContext, account: AgentAccount) -> Bool
+
+    /// A fresh value from a local source that costs nothing (no network, no credential), or nil. `agents.usage`
+    /// polls it every 30 seconds for Accounts that do not use a local source as their only one. Default: nil.
+    func freshLocalSnapshot(context: any AdapterContext, account: AgentAccount) async -> UsageSnapshot?
+
+    /// True when the Account's usual local source (Claude Code's status line bridge) has never delivered a
+    /// value on this Mac, so a stale value deserves the hint to install it. Default: false.
+    func localSourceMissing(context: any AdapterContext, account: AgentAccount) -> Bool
+
     /// True when the Account's current source is a local file (no network, no credential, e.g. Claude Code's
     /// status line bridge): `agents.usage` then also refreshes it every 30 seconds. Default:
     /// false.
@@ -95,6 +121,18 @@ extension UsageProvider {
 
     public func resetExternalCredential(for account: AgentAccount) async {}
 
+    public func fetch(context: any AdapterContext, account: AgentAccount, trigger: UsageFetchTrigger) async throws
+        -> UsageSnapshot
+    {
+        try await fetch(context: context, account: account)
+    }
+
+    public func supportsManualRefresh(context: any AdapterContext, account: AgentAccount) -> Bool { false }
+
+    public func freshLocalSnapshot(context: any AdapterContext, account: AgentAccount) async -> UsageSnapshot? { nil }
+
+    public func localSourceMissing(context: any AdapterContext, account: AgentAccount) -> Bool { false }
+
     public func usesLocalSource(context: any AdapterContext, account: AgentAccount) -> Bool { false }
 
     public var localSourceNote: LocalizedStringResource? { nil }
@@ -118,6 +156,9 @@ public enum PlanUsageError: Error, Hashable, Sendable {
     /// The user refused the Keychain prompt for the other app's login (or macOS could not show it). The provider
     /// waits before asking again; signing in or pasting a token is the fix.
     case credentialDenied
+    /// Nothing is held for this Account and the Keychain is read only when the user asks: the values, if any, are
+    /// stale. Not an error to alert on: the Refresh control is the way forward.
+    case manualRefreshNeeded
     /// A local source has nothing yet: the file does not exist, or holds nothing usable (Claude Code's status line
     /// bridge before the first answer of a session). Not an error to alert on: Settings says what is awaited.
     case noData
@@ -128,7 +169,7 @@ extension PlanUsageError {
     public var needsSignIn: Bool {
         switch self {
         case .unauthorized, .credentialExpired, .credentialMissing, .consentRequired, .credentialDenied: true
-        case .unavailable, .formatChanged, .noData: false
+        case .unavailable, .formatChanged, .noData, .manualRefreshNeeded: false
         }
     }
 }

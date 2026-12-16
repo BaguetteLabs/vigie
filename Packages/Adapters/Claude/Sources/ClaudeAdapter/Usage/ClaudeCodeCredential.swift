@@ -5,9 +5,9 @@ import Foundation
 /// Claude Code's stored login (Story 7.3, A57): a generic password in the login keychain, service
 /// `Claude Code-credentials`, account = the macOS user name, value = JSON with `claudeAiOauth.accessToken`,
 /// `refreshToken`, `expiresAt` (ms since 1970), `scopes`, `subscriptionType`. Vigie reads it through
-/// `SecretStore.readExternal` with the user's consent, once per launch, keeps `accessToken` and `expiresAt` in
+/// `SecretStore.readExternal` with the user's consent and only on the user's action (Refresh, consent granted), keeps `accessToken` and `expiresAt` in
 /// process memory for the session (``ExternalCredentialCache``), and never writes it to disk, renews or logs it
-/// (AD-9 amended 2026-11-12).
+/// (AD-9 amended 2026-11-12; the Keychain is read only on user action, 2026-12-16).
 public enum ClaudeCodeCredential {
     /// Keychain service of the item Claude Code writes.
     public static let service = "Claude Code-credentials"
