@@ -1602,6 +1602,60 @@
           }
         }
       }
+    },
+    "agentsUsage.plan.settings.refresh" : {
+      "comment" : "Button next to the plan toggle: read Claude Code's login now and update the plan limits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiser"
+          }
+        }
+      }
+    },
+    "agentsUsage.plan.refresh.note" : {
+      "comment" : "Note next to the Refresh button, shown before the read: macOS may show a Keychain prompt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May ask for Keychain access"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut demander l'accès au trousseau"
+          }
+        }
+      }
+    },
+    "agentsUsage.plan.error.manualRefresh" : {
+      "comment" : "Plan usage status when Vigie holds no login and reads the Keychain only on request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Refresh to update"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur Actualiser pour mettre à jour"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -118,8 +118,10 @@ extension AgentsUsageModule {
     }
 
     /// One refresh of one Account: `plan` off → state and alert dropped, no request; else fetch and merge, or
-    /// keep the last good values stale (on that Account only) and raise one setup problem.
-    public func refreshPlan(_ key: UsageAccountKey) async {
+    /// keep the last good values stale (on that Account only) and raise one setup problem. `trigger` is
+    /// `.background` for every automatic refresh (never reads another app's credential) and `.user` only for
+    /// ``refreshPlanNow(_:)`` and the consent flow.
+    public func refreshPlan(_ key: UsageAccountKey, trigger: UsageFetchTrigger = .background) async {
         let id = key.provider
         guard let adapter = adapters.adapter(for: id), let provider = adapter.usageProvider else { return }
         guard let account = account(key), isPlanEnabled(key) else {
@@ -132,18 +134,19 @@ extension AgentsUsageModule {
             }
             return
         }
-        guard planInFlight.insert(key).inserted else { return }
-        defer { planInFlight.remove(key) }
+        if trigger == .user {
+            guard planManualInFlight.insert(key).inserted else { return }
+        } else {
+            guard planInFlight.insert(key).inserted else { return }
+        }
+        defer {
+            if trigger == .user { planManualInFlight.remove(key) } else { planInFlight.remove(key) }
+        }
         let attempted = now()
         do {
-            let snapshot = try await provider.fetch(context: context, account: account)
+            let snapshot = try await provider.fetch(context: context, account: account, trigger: trigger)
             guard isPlanEnabled(key) else { return dropPlan(key) }
-            // A local source can hand back values older than its freshness limit: kept, shown with their age.
-            planStates[key] = PlanState(
-                windows: snapshot.windows, fetchedAt: snapshot.fetchedAt, isStale: snapshot.isStale, lastError: nil,
-                attemptedAt: attempted)
-            planAlerts.removeValue(forKey: key)?.resolve()
-            log?.info("Plan usage for \(key.description, privacy: .public): \(snapshot.windows.count) windows")
+            apply(snapshot, to: key, attempted: attempted)
         } catch is CancellationError {
             return
         } catch {
@@ -159,6 +162,50 @@ extension AgentsUsageModule {
             )
             raisePlanProblem(adapter, account: account, provider: provider, error: failure)
         }
+    }
+
+    /// A refresh the user asked for (the Refresh control): the one that may read the Keychain, and so may show a
+    /// macOS prompt. Never called by a timer, a view opening or a settings observer.
+    public func refreshPlanNow(_ key: UsageAccountKey) async {
+        await refreshPlan(key, trigger: .user)
+    }
+
+    /// Merges a fetched snapshot into the Account's state. A stale snapshot (an old status line capture) never
+    /// replaces newer windows: those stay, marked stale with their own age.
+    private func apply(_ snapshot: UsageSnapshot, to key: UsageAccountKey, attempted: Date) {
+        planAlerts.removeValue(forKey: key)?.resolve()
+        if snapshot.isStale, let current = planStates[key], let fetched = current.fetchedAt,
+            fetched > snapshot.fetchedAt, !current.windows.isEmpty
+        {
+            planStates[key] = PlanState(
+                windows: current.windows, fetchedAt: fetched, isStale: true, lastError: nil, attemptedAt: attempted)
+            return
+        }
+        // A local source can hand back values older than its freshness limit: kept, shown with their age.
+        planStates[key] = PlanState(
+            windows: snapshot.windows, fetchedAt: snapshot.fetchedAt, isStale: snapshot.isStale, lastError: nil,
+            attemptedAt: attempted)
+        planAlerts.removeValue(forKey: key)?.resolve()
+        log?.info("Plan usage for \(key.description, privacy: .public): \(snapshot.windows.count) windows")
+    }
+
+    /// The Account's source needs the user to ask for fresh values (Claude Code's login): the Usage tab and
+    /// Settings show Refresh while the values are stale.
+    public func supportsManualPlanRefresh(_ key: UsageAccountKey) -> Bool {
+        guard isPlanEnabled(key), let account = account(key), let context = adapterContexts[key.provider],
+            let provider = adapters.adapter(for: key.provider)?.usageProvider
+        else { return false }
+        return provider.supportsManualRefresh(context: context, account: account)
+    }
+
+    /// The Account's values are stale and the status line bridge has never delivered anything: the hint to
+    /// install it.
+    func showsBridgeHint(_ key: UsageAccountKey) -> Bool {
+        guard supportsManualPlanRefresh(key), planStates[key]?.isStale == true, let account = account(key),
+            let context = adapterContexts[key.provider],
+            let provider = adapters.adapter(for: key.provider)?.usageProvider
+        else { return false }
+        return provider.localSourceMissing(context: context, account: account)
     }
 
     /// `plan` turned off or consent revoked: forget the windows and resolve the alert.
@@ -183,7 +230,7 @@ extension AgentsUsageModule {
         _ adapter: any AgentAdapter, account: AgentAccount, provider: any UsageProvider, error: PlanUsageError
     ) {
         // `noData`: a local source still waiting for its first value; Settings says so, no alert.
-        if error == .consentRequired || error == .noData { return }
+        if error == .consentRequired || error == .noData || error == .manualRefreshNeeded { return }
         if error == .credentialMissing, planAuth(adapter, account: account) == PlanSettings.tokenAuth { return }
         let key = UsageAccountKey(provider: adapter.id, account: account.id)
         guard planAlerts[key] == nil, let notifier else { return }
@@ -210,6 +257,7 @@ extension AgentsUsageModule {
         case .unavailable: body = UsageText.string("agentsUsage.plan.problem.network")
         case .credentialDenied: body = UsageText.string("agentsUsage.plan.error.denied")
         case .noData: body = UsageText.string("agentsUsage.plan.error.noData")
+        case .manualRefreshNeeded: body = UsageText.string("agentsUsage.plan.error.manualRefresh")
         case .unauthorized, .credentialExpired, .credentialMissing, .consentRequired:
             body =
                 credential.map {
@@ -264,7 +312,8 @@ extension AgentsUsageModule {
         guard let (context, descriptor) = planCredential(key) else { throw ModuleServiceError.notAvailable }
         try await context.secrets.grantConsent(for: descriptor)
         await resetPlanCredential(key)
-        await refreshPlan(key)
+        // The user just clicked Allow: this refresh may read the Keychain (macOS may prompt now).
+        await refreshPlan(key, trigger: .user)
     }
 
     /// `Stop using …'s login`: revokes the Account's consent at once, drops its in-memory plan state and what
@@ -302,15 +351,22 @@ extension AgentsUsageModule {
         restartPlanObservers()
     }
 
-    /// Reads again every Account whose source is a local file (`plan_auth = statusline`): no network, no
-    /// credential, so it runs far more often than the remote refresh.
+    /// Reads again every Account whose source is a local file (`plan_auth = statusline`), and picks up a fresh
+    /// status line capture for an Account on Claude Code's login: no network, no credential, so it runs far more
+    /// often than the remote refresh.
     func refreshLocalPlans() async {
         for key in planAccounts where isPlanEnabled(key) {
             guard let adapter = adapters.adapter(for: key.provider), let provider = adapter.usageProvider,
-                let account = account(key), let context = adapterContexts[key.provider],
-                provider.usesLocalSource(context: context, account: account)
+                let account = account(key), let context = adapterContexts[key.provider]
             else { continue }
-            await refreshPlan(key)
+            if provider.usesLocalSource(context: context, account: account) {
+                await refreshPlan(key)
+            } else if let snapshot = await provider.freshLocalSnapshot(context: context, account: account),
+                isPlanEnabled(key)
+            {
+                // `claude_code` with a fresh status line capture: free, and no Keychain, no request.
+                apply(snapshot, to: key, attempted: now())
+            }
         }
     }
 

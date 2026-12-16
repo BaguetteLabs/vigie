@@ -3949,6 +3949,24 @@
         }
       }
     },
+    "usage.card.bridgeHint": {
+      "comment": "Usage tab plan card, under the stale state: install the status line bridge to avoid Keychain prompts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install the status line bridge in Settings › Agents to avoid Keychain prompts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez le pont de la ligne d'état dans Réglages › Agents pour éviter les demandes d'accès au trousseau"
+          }
+        }
+      }
+    },
     "usage.card.meta.dailyOnly": {
       "comment": "Usage provider card meta: the plan has a daily quota only.",
       "extractionState": "manual",
@@ -4071,6 +4089,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monter"
+          }
+        }
+      }
+    },
+    "usage.card.refresh": {
+      "comment": "Usage tab plan card: button that reads Claude Code's login now (the only time Vigie reads the Keychain).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
+        }
+      }
+    },
+    "usage.card.refresh.note": {
+      "comment": "Usage tab plan card: note next to Refresh, before the read.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "May ask for Keychain access"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peut demander l'accès au trousseau"
           }
         }
       }

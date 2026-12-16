@@ -149,6 +149,17 @@ public struct UsageCardMeta: Hashable, Sendable {
     }
 }
 
+/// The manual Refresh of a plan card whose values are stale (Claude Code's login: the Keychain is read only when
+/// the user presses it, SPEC §7.2).
+public struct UsageCardRefresh: Hashable, Sendable {
+    /// Also show the hint to install the status line bridge (it has never delivered a value on this Mac).
+    public var showsBridgeHint: Bool
+
+    public init(showsBridgeHint: Bool = false) {
+        self.showsBridgeHint = showsBridgeHint
+    }
+}
+
 /// One provider card on the Usage tab.
 public struct UsageProviderCardModel: Hashable, Sendable, Identifiable {
     public enum Content: Hashable, Sendable {
@@ -166,6 +177,8 @@ public struct UsageProviderCardModel: Hashable, Sendable, Identifiable {
     public var name: String
     public var meta: UsageCardMeta
     public var content: Content
+    /// The Refresh control, when the values are stale and only the user can refresh them; nil otherwise.
+    public var refresh: UsageCardRefresh?
     /// The provider id, the unit of `order` (drag and Move up / down move the provider with all its Accounts).
     public var providerID: String
     /// The Account label (`Work`), set only when the provider has several Accounts (UX-DR99). Sensitive.
@@ -173,8 +186,9 @@ public struct UsageProviderCardModel: Hashable, Sendable, Identifiable {
 
     public init(
         id: String, name: String, meta: UsageCardMeta, content: Content, providerID: String? = nil,
-        account: String? = nil
+        account: String? = nil, refresh: UsageCardRefresh? = nil
     ) {
+        self.refresh = refresh
         self.id = id
         self.name = name
         self.meta = meta

@@ -65,6 +65,9 @@ struct PlanProviderBlock: View {
             }
             .disabled(module.adapterSettingsStores[id] == nil)
             if enabled {
+                if module.supportsManualPlanRefresh(key) {
+                    refreshRow
+                }
                 if authOptions.count > 1 {
                     LabeledContent {
                         Picker(
@@ -108,6 +111,20 @@ struct PlanProviderBlock: View {
             }
         }
         .task { await reload() }
+    }
+
+    /// Refresh: the one place besides the Usage tab where Vigie reads Claude Code's login (SPEC §7.2).
+    @ViewBuilder private var refreshRow: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Button {
+                run { await module.refreshPlanNow(key) }
+            } label: {
+                Text(UsageText.resource("agentsUsage.plan.settings.refresh"))
+            }
+            Text(UsageText.resource("agentsUsage.plan.refresh.note"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 
     @ViewBuilder private var tokenRow: some View {
@@ -217,6 +234,7 @@ enum PlanSettingsText {
         case .consentRequired: UsageText.string("agentsUsage.plan.error.consent")
         case .credentialDenied: UsageText.string("agentsUsage.plan.error.denied")
         case .noData: UsageText.string("agentsUsage.plan.error.noData")
+        case .manualRefreshNeeded: UsageText.string("agentsUsage.plan.error.manualRefresh")
         }
     }
 }

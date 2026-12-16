@@ -15,16 +15,24 @@ public struct UsageTabView: View {
     private let snapshot: @MainActor () -> UsageTabSnapshot
     private let onOpenSettings: (@MainActor () -> Void)?
     private let onReorder: @MainActor ([String]) -> Void
+    private let onRefresh: (@MainActor (String) -> Void)?
+    private let onOpenAgentsSettings: (@MainActor () -> Void)?
 
     /// - Parameters:
     ///   - snapshot: what the tab shows now.
     ///   - onOpenSettings: opens Settings › Usage (`Open settings ⌘,`); nil hides the button.
     ///   - onReorder: the provider ids in their new order after a drag (Story 7.9).
+    ///   - onRefresh: the card id after the user pressed its Refresh (the only action that may read the Keychain).
+    ///   - onOpenAgentsSettings: opens Settings › Agents (the status line bridge hint); nil shows plain text.
     public init(
         snapshot: @escaping @MainActor () -> UsageTabSnapshot,
         onOpenSettings: (@MainActor () -> Void)? = nil,
-        onReorder: @escaping @MainActor ([String]) -> Void = { _ in }
+        onReorder: @escaping @MainActor ([String]) -> Void = { _ in },
+        onRefresh: (@MainActor (String) -> Void)? = nil,
+        onOpenAgentsSettings: (@MainActor () -> Void)? = nil
     ) {
+        self.onRefresh = onRefresh
+        self.onOpenAgentsSettings = onOpenAgentsSettings
         self.snapshot = snapshot
         self.onOpenSettings = onOpenSettings
         self.onReorder = onReorder
@@ -59,6 +67,11 @@ public struct UsageTabView: View {
         .padding(.bottom, theme.spacing(.gridPaddingX))
     }
 
+    private func refreshAction(for cardID: String) -> (@MainActor () -> Void)? {
+        guard let onRefresh else { return nil }
+        return { onRefresh(cardID) }
+    }
+
     @ViewBuilder private func providerList(_ snapshot: UsageTabSnapshot) -> some View {
         // Cards of one provider's Accounts stay grouped; a drag moves the provider (Story 7.10).
         let ids = snapshot.providerOrder
@@ -72,7 +85,9 @@ public struct UsageTabView: View {
                     onDrop: { dragged in
                         let next = UsageProviderOrder.moving(dragged, onto: provider.providerID, in: ids)
                         if next != ids { onReorder(next) }
-                    })
+                    },
+                    onRefresh: refreshAction(for: provider.id),
+                    onOpenAgentsSettings: onOpenAgentsSettings)
             }
         }
         if snapshot.overflows {

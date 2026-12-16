@@ -26,13 +26,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie will read the login Claude Code already stored on this Mac, only to fetch your plan usage. It reads it at each refresh, keeps it in memory only, never copies, renews or changes it, and never syncs this choice."
+            "value" : "Vigie will read the login Claude Code already stored on this Mac, only to fetch your plan usage. It reads it only when you press Refresh, keeps it in memory only, never copies, renews or changes it, and never syncs this choice."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie lira l'identifiant que Claude Code a déjà enregistré sur ce Mac, uniquement pour récupérer l'utilisation de votre forfait. Il le lit à chaque actualisation, le garde en mémoire seulement, ne le copie, ne le renouvelle et ne le modifie jamais, et ne synchronise jamais ce choix."
+            "value" : "Vigie lira l'identifiant que Claude Code a déjà enregistré sur ce Mac, uniquement pour récupérer l'utilisation de votre forfait. Il ne le lit que lorsque vous appuyez sur Actualiser, le garde en mémoire seulement, ne le copie, ne le renouvelle et ne le modifie jamais, et ne synchronise jamais ce choix."
           }
         }
       }

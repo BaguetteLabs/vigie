@@ -11,6 +11,10 @@ struct UsageProviderCard: View {
     var onMove: (@MainActor (Int) -> Void)?
     /// Called with the dragged provider id when it is dropped on this card.
     var onDrop: (@MainActor (String) -> Void)?
+    /// Refresh pressed on this card (the one action that may read the Keychain). Nil: no control.
+    var onRefresh: (@MainActor () -> Void)?
+    /// Opens Settings › Agents (the status line bridge hint). Nil: the hint is plain text.
+    var onOpenAgentsSettings: (@MainActor () -> Void)?
     @State private var isTargeted = false
 
     var body: some View {
@@ -38,22 +42,27 @@ struct UsageProviderCard: View {
 
     private var card: some View {
         WidgetCard(title: Text(verbatim: model.title), meta: meta, leading: grip) {
-            switch model.content {
-            case .readingLogs:
-                placeholder(VigieCopy.readingLogs.label)
-            case .noPlanWindows:
-                placeholder(L10n.resource("usage.card.noPlanWindows"))
-            case .windows(let dial, let bars):
-                HStack(alignment: .center, spacing: UsageTabMetrics.dialGap) {
-                    QuotaDialView(model: dial, size: .tab)
-                    VStack(alignment: .leading, spacing: UsageTabMetrics.windowGap) {
-                        ForEach(bars) { bar in
-                            UsageBarRow(model: bar)
+            VStack(alignment: .leading, spacing: UsageTabMetrics.barSpacing) {
+                switch model.content {
+                case .readingLogs:
+                    placeholder(VigieCopy.readingLogs.label)
+                case .noPlanWindows:
+                    placeholder(L10n.resource("usage.card.noPlanWindows"))
+                case .windows(let dial, let bars):
+                    HStack(alignment: .center, spacing: UsageTabMetrics.dialGap) {
+                        QuotaDialView(model: dial, size: .tab)
+                        VStack(alignment: .leading, spacing: UsageTabMetrics.windowGap) {
+                            ForEach(bars) { bar in
+                                UsageBarRow(model: bar)
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxHeight: .infinity)
                 }
-                .frame(maxHeight: .infinity)
+                if let refresh = model.refresh, let onRefresh {
+                    refreshRow(refresh, action: onRefresh)
+                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -71,6 +80,35 @@ struct UsageProviderCard: View {
             }
         }
         return text
+    }
+
+    /// `Refresh  May ask for Keychain access`, then the bridge hint when the status line never delivered.
+    @ViewBuilder private func refreshRow(_ refresh: UsageCardRefresh, action: @escaping @MainActor () -> Void)
+        -> some View
+    {
+        VStack(alignment: .leading, spacing: UsageTabMetrics.paceLineSpacing) {
+            HStack(spacing: theme.spacing(.actionGap)) {
+                Button(action: action) {
+                    Text(L10n.resource("usage.card.refresh")).foregroundStyle(theme.color(.ink1))
+                }
+                .buttonStyle(.plain)
+                Text(L10n.resource("usage.card.refresh.note")).foregroundStyle(theme.color(.ink3))
+            }
+            if refresh.showsBridgeHint {
+                if let onOpenAgentsSettings {
+                    Button(action: onOpenAgentsSettings) {
+                        Text(L10n.resource("usage.card.bridgeHint")).foregroundStyle(theme.color(.ink2))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Text(L10n.resource("usage.card.bridgeHint")).foregroundStyle(theme.color(.ink3))
+                }
+            }
+        }
+        .font(theme.font(.readoutLabel))
+        .tracking(theme.tracking(.readoutLabel))
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func placeholder(_ label: LocalizedStringResource) -> some View {

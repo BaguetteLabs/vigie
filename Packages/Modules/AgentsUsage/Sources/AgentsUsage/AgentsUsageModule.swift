@@ -70,6 +70,8 @@ public final class AgentsUsageModule: NotchModule {
     @ObservationIgnored var moduleSettings: (any ModuleSettings)?
     @ObservationIgnored var planAlerts: [UsageAccountKey: AlertHandle] = [:]
     @ObservationIgnored var planInFlight: Set<UsageAccountKey> = []
+    /// Accounts with a user-asked refresh running (a second press meanwhile does nothing).
+    @ObservationIgnored var planManualInFlight: Set<UsageAccountKey> = []
     @ObservationIgnored var planMissingContextLogged: Set<AgentID> = []
     @ObservationIgnored var planTask: Task<Void, Never>?
     @ObservationIgnored var planJob: RegistrationToken?

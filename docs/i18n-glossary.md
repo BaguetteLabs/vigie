@@ -46,6 +46,8 @@ Style: infinitive or impersonal form for buttons and labels, `vous` only in sent
 | Snooze | Reporter | |
 | Skip | Passer | |
 | Themes | thèmes | proper theme names kept |
+| Refresh | Actualiser | button that reads Claude Code's login on request |
+| Keychain | trousseau | "accès au trousseau"; the item itself stays "Keychain item" → « élément du trousseau » |
 
 ## Inventory (before any French string)
 

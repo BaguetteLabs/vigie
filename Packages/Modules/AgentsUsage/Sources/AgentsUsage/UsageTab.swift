@@ -8,6 +8,8 @@ import VigieUI
 extension AgentsUsageModule {
     /// Settings pane of the `NO USAGE PROVIDER` button: this module's pane (Settings › Usage).
     nonisolated static let settingsPane = "agents.usage"
+    /// Settings pane of the status line bridge install (Settings › Agents), owned by `agents.sessions`.
+    nonisolated static let agentsSettingsPane = "agents.sessions"
 
     /// The Usage tab bound to the live snapshot: `usageTabSnapshot()` reads observed state (plan windows, ring
     /// settings, the dial clock, the last ingest), so the tab re-renders on each change and clock tick. Opening
@@ -25,7 +27,12 @@ extension AgentsUsageModule {
                 onReorder: { [weak self] ids in
                     guard let self else { return }
                     Task { await self.setProviderOrder(shown: ids) }
-                }
+                },
+                onRefresh: { [weak self] cardID in
+                    guard let self, let key = planAccounts.first(where: { $0.description == cardID }) else { return }
+                    Task { await self.refreshPlanNow(key) }
+                },
+                onOpenAgentsSettings: openSettings.map { open in { open(Self.agentsSettingsPane) } }
             )
             .task { [weak self] in
                 await self?.refreshOverview()
@@ -184,9 +191,13 @@ extension AgentsUsageModule {
             }
             content = .windows(dial: dial, bars: bars)
         }
+        // Stale values whose only fresh source needs the user: Refresh, and the bridge hint when it never ran.
+        let refresh =
+            plan?.isStale == true && supportsManualPlanRefresh(key)
+            ? UsageCardRefresh(showsBridgeHint: showsBridgeHint(key)) : nil
         return UsageProviderCardModel(
             id: key.description, name: name, meta: meta, content: content, providerID: adapter.id.rawValue,
-            account: several ? Self.label(of: account) : nil)
+            account: several ? Self.label(of: account) : nil, refresh: refresh)
     }
 
     /// The plan's windows the tab knows, in `5h`, weekly, daily order. Unlike the closed-notch ring (pace on
