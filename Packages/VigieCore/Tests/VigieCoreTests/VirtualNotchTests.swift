@@ -497,3 +497,54 @@ final class DisplayHostFixture {
         #expect(f.host.anchor(forDisplayUnder: .zero) == nil)
     }
 }
+
+/// The island's lowest pixel never goes below the strip macOS reserves for the menu bar (live test 2026-12-18:
+/// the bottom edge overlapped a maximized window on an HDMI monitor and a cast TV).
+@Suite struct VirtualNotchBottomEdgeTests {
+    static func screen(
+        height: CGFloat = 1080, inset: CGFloat?, scale: CGFloat
+    ) -> ScreenMetrics {
+        ScreenMetrics(
+            frame: CGRect(x: 0, y: 0, width: 1920, height: height), safeAreaTop: 0, auxiliaryTopLeftArea: nil,
+            auxiliaryTopRightArea: nil, topInset: inset, backingScale: scale)
+    }
+
+    static func island(
+        _ screen: ScreenMetrics, bar: CGFloat, placement: VirtualNotchSettings.Placement = .menuBar
+    ) -> NotchGeometry {
+        NotchGeometry.virtual(
+            screen: screen, settings: VirtualNotchSettings(placement: placement),
+            menuBar: MenuBarMetrics(height: bar), maxSideWidth: 120, cornerRadius: 14, isIdle: false)
+    }
+
+    @Test(arguments: [1, 2] as [CGFloat], [24, 25, 37] as [CGFloat])
+    func islandBottomNeverPassesTheReservedStrip(scale: CGFloat, strip: CGFloat) {
+        // The window server's menu bar window is 1 or 2 points taller than the strip macOS reserves.
+        for extra: CGFloat in [0, 1, 2] {
+            let s = Self.screen(inset: strip, scale: scale)
+            let g = Self.island(s, bar: strip + extra)
+            #expect(g.islandFrame.minY >= 1080 - strip)
+            #expect(g.islandFrame.maxY == 1080)
+        }
+    }
+
+    @Test func fractionalHeightsRoundDownToDevicePixels() {
+        #expect(Self.screen(inset: nil, scale: 1).islandBarHeight(menuBarHeight: 24.6) == 24)
+        #expect(Self.screen(inset: nil, scale: 2).islandBarHeight(menuBarHeight: 24.6) == 24.5)
+        #expect(Self.screen(inset: 24.75, scale: 2).islandBarHeight(menuBarHeight: 25) == 24.5)
+        let g = Self.island(Self.screen(inset: 24.4, scale: 1), bar: 24.9)
+        #expect(g.islandFrame.minY >= 1080 - 24.4)
+    }
+
+    @Test func aDockAtTheTopOrAHiddenMenuBarDoesNotChangeTheHeight() {
+        #expect(Self.screen(inset: 24 + 70, scale: 2).islandBarHeight(menuBarHeight: 24) == 24)
+        #expect(Self.screen(inset: 0, scale: 2).islandBarHeight(menuBarHeight: 24) == 24)
+        #expect(Self.screen(inset: nil, scale: 1).islandBarHeight(menuBarHeight: 24) == 24)
+    }
+
+    @Test func belowPlacementHangsFromTheReservedStrip() {
+        let g = Self.island(Self.screen(inset: 24, scale: 1), bar: 26, placement: .below)
+        #expect(g.islandFrame.maxY == CGFloat(1080) - 24)
+        #expect(g.height == 24)
+    }
+}

@@ -9,14 +9,23 @@ public struct ScreenMetrics: Sendable, Equatable {
     public var safeAreaTop: CGFloat
     public var auxiliaryTopLeftArea: CGRect?
     public var auxiliaryTopRightArea: CGRect?
+    /// `frame.maxY - visibleFrame.maxY`: the top strip macOS reserves (menu bar, plus a Dock docked at the top).
+    /// Nil when unknown; 0 or less while an auto-hidden menu bar is hidden. The virtual island never grows past
+    /// it, so its bottom edge stays above the windows' area.
+    public var topInset: CGFloat?
+    /// `backingScaleFactor`: the island height is rounded down to whole device pixels.
+    public var backingScale: CGFloat
 
     public init(
-        frame: CGRect, safeAreaTop: CGFloat, auxiliaryTopLeftArea: CGRect?, auxiliaryTopRightArea: CGRect?
+        frame: CGRect, safeAreaTop: CGFloat, auxiliaryTopLeftArea: CGRect?, auxiliaryTopRightArea: CGRect?,
+        topInset: CGFloat? = nil, backingScale: CGFloat = 1
     ) {
         self.frame = frame
         self.safeAreaTop = safeAreaTop
         self.auxiliaryTopLeftArea = auxiliaryTopLeftArea
         self.auxiliaryTopRightArea = auxiliaryTopRightArea
+        self.topInset = topInset
+        self.backingScale = backingScale
     }
 
     @MainActor
@@ -25,7 +34,19 @@ public struct ScreenMetrics: Sendable, Equatable {
             frame: screen.frame,
             safeAreaTop: screen.safeAreaInsets.top,
             auxiliaryTopLeftArea: screen.auxiliaryTopLeftArea,
-            auxiliaryTopRightArea: screen.auxiliaryTopRightArea)
+            auxiliaryTopRightArea: screen.auxiliaryTopRightArea,
+            topInset: screen.frame.maxY - screen.visibleFrame.maxY, backingScale: screen.backingScaleFactor)
+    }
+
+    /// The height of the menu bar strip the virtual island may fill: the measured `menuBarHeight`, capped by
+    /// `topInset` when macOS reports one (the window server's menu bar window can be a point or two taller than
+    /// the strip it reserves, which let the island's bottom edge overlap a maximized window), then rounded down
+    /// to whole device pixels. A Dock at the top makes `topInset` larger, so it never raises the height.
+    public func islandBarHeight(menuBarHeight: CGFloat) -> CGFloat {
+        var height = max(menuBarHeight, 0)
+        if let topInset, topInset > 0 { height = min(height, topInset) }
+        let scale = max(backingScale, 1)
+        return (height * scale).rounded(.down) / scale
     }
 
     /// True when the screen has a hardware notch (AppKit reports the areas beside it).
@@ -148,8 +169,9 @@ public struct NotchGeometry: Sendable, Equatable {
         let showsWings = !isIdle || settings.idle == .keep
         let side = showsWings ? min(max(maxSideWidth, 0), max((frame.width - notchWidth) / 2, 0)) : 0
         let width = notchWidth + 2 * side
-        let height = max(menuBar.height, 0) + max(overlap, 0)
-        let top = settings.placement == .menuBar ? frame.maxY : frame.maxY - max(menuBar.height, 0)
+        let barHeight = screen.islandBarHeight(menuBarHeight: menuBar.height)
+        let height = barHeight + max(overlap, 0)
+        let top = settings.placement == .menuBar ? frame.maxY : frame.maxY - barHeight
 
         var minX = frame.midX - width / 2
         if settings.position == .right, let statusMinX = menuBar.statusItemsMinX {
