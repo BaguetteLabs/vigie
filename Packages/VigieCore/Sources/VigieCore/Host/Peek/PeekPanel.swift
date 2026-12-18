@@ -2,6 +2,7 @@ import AppKit
 import Observation
 import SwiftUI
 import VigieUI
+import os
 
 /// The borderless, non-activating panel a peek grows in (AD-2, AD-13, NFR2, UX-DR45). It is never a key
 /// surface: the frontmost app keeps keyboard focus while it shows, and it never registers with
@@ -73,6 +74,18 @@ final class PeekHostingView: NSHostingView<AnyView> {
         addTrackingArea(area)
         pointerArea = area
     }
+
+    /// Logs each click that reaches the peek, to tell a click the panel never received from one the button
+    /// dropped (no content text).
+    override func mouseDown(with event: NSEvent) {
+        let local = convert(event.locationInWindow, from: nil)
+        Self.logger.info(
+            "peek panel: mouseDown x=\(Int(local.x)) y=\(Int(local.y)) inPeek=\(self.peekRect.contains(local)) windowVisible=\(self.window?.isVisible ?? false) key=\(self.window?.isKeyWindow ?? false)"
+        )
+        super.mouseDown(with: event)
+    }
+
+    private static let logger = Logger(subsystem: "fr.baguettelabs.vigie", category: "peek")
 
     override func mouseEntered(with event: NSEvent) { onPointer?(true) }
     override func mouseExited(with event: NSEvent) { onPointer?(false) }

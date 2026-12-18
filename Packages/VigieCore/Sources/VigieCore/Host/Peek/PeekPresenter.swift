@@ -245,10 +245,30 @@ public final class PeekPresenter: PeekSink {
         events?.peekPrimary(alert, intent: intent)
     }
 
+    /// A click on Dismiss in the panel shown for `shown`. Logs which alert the click came from and which one is
+    /// visible, to tell a lost click from a stale target in a live `log stream` (no content text).
+    func dismissClicked(from shown: UUID) {
+        let visibleID = visible?.id.uuidString ?? "none"
+        logger.info(
+            "peek dismiss: click alert=\(shown.uuidString, privacy: .public) visible=\(visibleID, privacy: .public) state=\(self.stateSummary, privacy: .public)"
+        )
+        performSecondary()
+    }
+
+    private var stateSummary: String {
+        "hovered=\(isHovered) queued=\(queue.count) dwell=\(dwellState != nil ? "on" : "off")"
+    }
+
     /// `⌥⌘⌫` or a click on Dismiss: retracts the peek and has ``events`` cancel its reminder. The module's state
     /// is untouched.
     public func performSecondary() {
-        guard let alert = visible else { return }
+        guard let alert = visible else {
+            logger.info("peek dismiss: ignored, nothing visible state=\(self.stateSummary, privacy: .public)")
+            return
+        }
+        logger.info(
+            "peek dismiss: state change alert=\(alert.id.uuidString, privacy: .public) state=\(self.stateSummary, privacy: .public)"
+        )
         retractVisible()
         events?.peekDismissed(alert)
     }
@@ -340,7 +360,7 @@ public final class PeekPresenter: PeekSink {
             content, dwell: state, anchor: anchor,
             handlers: PeekHandlers(
                 primary: { [weak self] in self?.performPrimary() },
-                secondary: { [weak self] in self?.performSecondary() },
+                secondary: { [weak self] in self?.dismissClicked(from: alert.id) },
                 hover: { [weak self] in self?.hoverChanged($0) },
                 tertiary: { [weak self] in self?.performTertiary() }))
         var primary: (@MainActor (UserIntent) -> Void)?
