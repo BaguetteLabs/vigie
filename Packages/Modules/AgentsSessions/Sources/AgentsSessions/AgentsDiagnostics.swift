@@ -42,6 +42,7 @@ extension AgentsSessionsModule: DiagnosticsContributing {
             case .some(.notConnected): "not installed"
             case .some(.partial): "partial"
             case .some(.none): "none needed"
+            case .some(.conflict): "held by another program"
             }
         return "adapter \(adapter.rawValue)  version=\(version)  support=\(supportText)  hook=\(hookText)"
     }

@@ -31,6 +31,8 @@ public final class AgentIntegrationsModel {
         case partial
         /// The adapter has no integration to install (both plans empty, nothing managed).
         case none
+        /// Another program holds what the integration needs (``IntegrationConflictError``); nothing was changed.
+        case conflict
     }
 
     public enum Phase: Equatable, Sendable {
@@ -398,6 +400,14 @@ public final class AgentIntegrationsModel {
                     locations.append(Location(account: account, state: .folderMissing))
                 }
             }
+        } catch let conflict as any IntegrationConflictError {
+            // Not a failure to check: the plan says why it cannot install. Keep the explanation, show a real status.
+            update(adapter.id) {
+                $0.status = .conflict
+                if case .confirming = $0.phase { return }
+                $0.phase = .failed(conflict.explanation)
+            }
+            return
         } catch {
             log.error(
                 "integration \(adapter.id.rawValue, privacy: .public) status: \(String(describing: error), privacy: .public)"
@@ -608,6 +618,7 @@ enum IntegrationText {
         case .notConnected: string("agentsSessions.integration.status.notConnected")
         case .partial: string("agentsSessions.integration.status.partial")
         case .none: string("agentsSessions.integration.status.none")
+        case .conflict: string("agentsSessions.integration.status.conflict")
         }
     }
 

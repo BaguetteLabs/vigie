@@ -222,6 +222,22 @@ final class FakeInstaller: IntegrationInstaller, @unchecked Sendable {
         #expect(message.hasPrefix("Couldn't prepare the changes"))
     }
 
+    @Test func aConflictGetsItsOwnStatusAndKeepsItsExplanation() async {
+        struct Taken: IntegrationConflictError { let explanation = "Another program already uses notify." }
+        adapter.planError = Taken()
+        let model = model()
+        await model.refresh()
+        #expect(row(model).status == .conflict)
+        #expect(row(model).phase == .failed("Another program already uses notify."))
+        #expect(IntegrationText.status(.conflict) == "Held by another program")
+        #expect(!row(model).canConnect && !row(model).canDisconnect)
+        // A plain failure still reads as unknown.
+        struct Broken: Error {}
+        adapter.planError = Broken()
+        await model.refresh()
+        #expect(row(model).status == .unknown)
+    }
+
     @Test func statusTable() {
         #expect(AgentIntegrationsModel.status(installEmpty: true, removeEmpty: false) == .connected)
         #expect(AgentIntegrationsModel.status(installEmpty: false, removeEmpty: true) == .notConnected)

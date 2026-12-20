@@ -254,7 +254,7 @@ public struct CodexAdapter: AgentAdapter {
     }
 }
 
-public enum CodexAdapterError: Error, Equatable, Sendable, LocalizedError {
+public enum CodexAdapterError: Error, Equatable, Sendable, LocalizedError, IntegrationConflictError {
     /// `config.toml` is not text this adapter can read safely. Vigie never rewrites a file it cannot read.
     case invalidConfig(path: String)
     /// Another program already holds `notify`. Nothing was changed. `manualLine` is the `notify` line that runs
@@ -264,6 +264,8 @@ public enum CodexAdapterError: Error, Equatable, Sendable, LocalizedError {
     case invalidHooks(path: String)
     /// Hooks are defined in `hooks.json` and in `config.toml`: Codex wants one place. Nothing was changed.
     case hooksInTwoPlaces(first: String, second: String)
+
+    public var explanation: String { errorDescription ?? "" }
 
     public var errorDescription: String? {
         switch self {

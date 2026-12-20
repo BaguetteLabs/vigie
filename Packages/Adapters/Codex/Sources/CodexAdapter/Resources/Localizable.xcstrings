@@ -80,13 +80,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codex already runs %1$@ as its notify program, so Vigie changed nothing. To run both, set \"If notify is taken\" to \"Run both\" in this adapter's settings and connect again. Or set this line in ~/.codex/config.toml yourself: %2$@"
+            "value" : "Codex already runs %1$@ as its notify program, so Vigie changed nothing. To run both, set \"If notify is taken\" to \"Run both\" in this adapter's settings and connect again. Or set this line in ~/.codex/config.toml yourself: %2$@ Codex hooks avoid this conflict: they need no notify program, and Codex asks you to review new hooks with /hooks before they run."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codex exécute déjà %1$@ comme programme notify, donc Vigie n'a rien modifié. Pour exécuter les deux, réglez « Si notify est déjà pris » sur « Exécuter les deux » dans les réglages de cet adaptateur, puis reconnectez-le. Sinon, ajoutez vous-même cette ligne dans ~/.codex/config.toml : %2$@"
+            "value" : "Codex exécute déjà %1$@ comme programme notify, donc Vigie n'a rien modifié. Pour exécuter les deux, réglez « Si notify est déjà pris » sur « Exécuter les deux » dans les réglages de cet adaptateur, puis reconnectez-le. Sinon, ajoutez vous-même cette ligne dans ~/.codex/config.toml : %2$@ Les hooks Codex évitent ce conflit : ils n'ont pas besoin du programme notify, et Codex demande de valider les nouveaux hooks avec /hooks avant de les exécuter."
           }
         }
       }

@@ -256,3 +256,11 @@ public struct LaunchPlan: Hashable, Sendable {
         }
     }
 }
+
+/// An error an adapter throws from its integration plan when another program holds what the integration needs
+/// (Codex: its single `notify` entry). Nothing was changed. The module shows a "held by another program" status with
+/// `explanation` instead of a generic failure.
+public protocol IntegrationConflictError: Error {
+    /// The user-facing explanation, in the user's language.
+    var explanation: String { get }
+}

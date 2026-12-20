@@ -1,6 +1,762 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "agentsSessions.a11y.noEventFor" : {
+      "comment" : "VoiceOver detail for a stale agent session, after 'project, stale': a spoken duration, e.g. 'no event for 18 minutes'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no event for %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun événement depuis %@"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.blocked.category" : {
+      "comment" : "Blocked alert reason shown after BLOCKED in the peek kicker. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEEDS INPUT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉPONSE ATTENDUE"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.blocked.input" : {
+      "comment" : "Blocked alert detail when the pending tool is unknown: agent name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ needs input"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ attend une réponse"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.blocked.question" : {
+      "comment" : "Blocked alert detail when the agent asks the user a question: agent name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ asks a question"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pose une question"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.blocked.tool" : {
+      "comment" : "Blocked alert detail: agent name, then the tool waiting for approval (e.g. Claude Code wants to run Bash).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wants to run %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ veut exécuter %2$@"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.branchDetail" : {
+      "comment" : "Peek secondary line: the git branch, then the usual detail, separated by a middle dot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.done" : {
+      "comment" : "Done alert detail: agent name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Turn ended"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Tour terminé"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.failed" : {
+      "comment" : "Failed alert detail: agent name, then the agent's error message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.failed.category" : {
+      "comment" : "Failed alert reason shown after FAILED in the peek kicker. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ERROR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ERREUR"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.failed.unknown" : {
+      "comment" : "Failed alert reason when the agent gave no message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur de session"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.hostSlept.category" : {
+      "comment" : "Peek kicker category for a session failed because the Mac slept: the kicker reads 'FAILED · HOST SLEPT'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HOST SLEPT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAC EN VEILLE"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.hostSlept.summary" : {
+      "comment" : "Title of the single wake alert when several working sessions were interrupted by sleep. %ld: the number of sessions (2 or more).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions interrupted by sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions interrompues par la mise en veille"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.kind.blocked" : {
+      "comment" : "Alert settings label of the session.blocked kind.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session bloquée"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.kind.done" : {
+      "comment" : "Alert settings label of the session.done kind.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session terminée"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.kind.failed" : {
+      "comment" : "Alert settings label of the session.failed kind.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session en échec"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.action" : {
+      "comment" : "Primary action label of the sleep warning peek: opens the Agents tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Agents"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Agents"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.category" : {
+      "comment" : "Peek kicker category of the sleep warning: the kicker reads 'ALERT · SLEEP'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SLEEP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VEILLE"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.one" : {
+      "comment" : "Title of the sleep warning peek when one working session will be interrupted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session will be interrupted by sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session sera interrompue par la mise en veille"
+          }
+        }
+      }
+    },
+    "agentsSessions.alert.sleepWarning.other" : {
+      "comment" : "Title of the sleep warning peek. %ld: the number of working sessions (2 or more).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions will be interrupted by sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld sessions seront interrompues par la mise en veille"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.a11y" : {
+      "comment" : "VoiceOver label of the Ask AI zone. %1$@: agent name (Claude Code); %2$@: folder (~/dev, the file's folder).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI, %1$@ in %2$@, Option for alternate folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA, %1$@ dans %2$@, Option pour le dossier alternatif"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied" : {
+      "comment" : "Left-wing readout: the terminal could not run the agent; its command is on the clipboard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "COMMAND COPIED"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "COMMANDE COPIÉE"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.body" : {
+      "comment" : "Ask AI peek body. %@: the terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste it in %@ (Cmd+V)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez-la dans %@ (Cmd+V)"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.body.generic" : {
+      "comment" : "Ask AI peek body when no terminal could be chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste it in your terminal (Cmd+V)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez-la dans votre terminal (Cmd+V)"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.kicker" : {
+      "comment" : "Ask AI peek kicker. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASK AI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEMANDER À L'IA"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.commandCopied.title" : {
+      "comment" : "Ask AI peek title: the command is on the clipboard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command copied"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande copiée"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.detail.agent" : {
+      "comment" : "Shelf tab SEND TO card, Ask AI row label: the agent that starts. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AGENT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AGENT"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.detail.altFolder" : {
+      "comment" : "Shelf tab SEND TO card, Ask AI row label: the folder used with Option held. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ DOSSIER"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.detail.folder" : {
+      "comment" : "Shelf tab SEND TO card, Ask AI row label: the default folder. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOSSIER"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.failed.noLaunch" : {
+      "comment" : "Drop failure: the Ask AI agent cannot be started by Vigie.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This agent cannot start from Ask AI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet agent ne peut pas démarrer depuis Demander à l'IA"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.failed.notInstalled" : {
+      "comment" : "Drop failure: the Ask AI agent is not installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent not installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent non installé"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.folder.fileFolder" : {
+      "comment" : "Ask AI meta: the dropped file's folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FILE FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOSSIER DU FICHIER"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.folder.fileFolder.card" : {
+      "comment" : "Shelf tab SEND TO card, FOLDER row value when ask_cwd = file_folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File's folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier du fichier"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.folder.fileFolder.spoken" : {
+      "comment" : "VoiceOver: the dropped file's folder, after 'Claude Code in'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the file's folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le dossier du fichier"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.folder.home" : {
+      "comment" : "Ask AI meta: the home folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HOME"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PERSONNEL"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.folder.home.card" : {
+      "comment" : "Shelf tab SEND TO card, FOLDER row value when ask_cwd = home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier personnel"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.folder.home.spoken" : {
+      "comment" : "VoiceOver: the home folder, after 'Claude Code in'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your home folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votre dossier personnel"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.hint" : {
+      "comment" : "Drop display: Ask AI modifier hint (Option = alternate folder).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ ALT FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ DOSSIER ALT."
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.hintActive" : {
+      "comment" : "Drop display: Ask AI modifier hint while Option is held.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALT FOLDER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOSSIER ALT."
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.label" : {
+      "comment" : "Drop display: Ask AI zone label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASK AI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DEMANDER À L'IA"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.launchFailed.body" : {
+      "comment" : "Setup-problem body. %@: the AppleScript error number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its script failed (AppleScript error %@). The command is copied: paste it in the terminal (Cmd+V)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son script a échoué (erreur AppleScript %@). La commande est copiée : collez-la dans le terminal (Cmd+V)."
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.launchFailed.category" : {
+      "comment" : "Setup-problem kicker category: SETUP · TERMINAL. Uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TERMINAL"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TERMINAL"
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.launchFailed.title" : {
+      "comment" : "Setup-problem title. %@: the terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI: %@ could not start the command"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA : %@ n'a pas pu lancer la commande"
+          }
+        }
+      }
+    },
     "agentsSessions.ask.menu" : {
       "comment" : "Shelf Send to menu and VoiceOver action: send the item to Ask AI.",
       "extractionState" : "manual",
@@ -37,110 +793,326 @@
         }
       }
     },
-    "agentsSessions.ask.detail.agent" : {
-      "comment" : "Shelf tab SEND TO card, Ask AI row label: the agent that starts. Uppercase.",
+    "agentsSessions.ask.meta" : {
+      "comment" : "Drop display: Ask AI meta line. %1$@: agent id uppercased (CLAUDE); %2$@: folder (FILE FOLDER, HOME or a path).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AGENT"
+            "value" : "%1$@ · %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AGENT"
+            "value" : "%1$@ · %2$@"
           }
         }
       }
     },
-    "agentsSessions.ask.detail.folder" : {
-      "comment" : "Shelf tab SEND TO card, Ask AI row label: the default folder. Uppercase.",
+    "agentsSessions.ask.notInstalled.body" : {
+      "comment" : "Setup-problem alert body when the Ask AI agent is missing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FOLDER"
+            "value" : "Install it, or choose another Ask AI agent in Settings › Shelf."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DOSSIER"
+            "value" : "Installez-le, ou choisissez un autre agent pour Demander à l'IA dans Réglages › Étagère."
           }
         }
       }
     },
-    "agentsSessions.ask.detail.altFolder" : {
-      "comment" : "Shelf tab SEND TO card, Ask AI row label: the folder used with Option held. Uppercase.",
+    "agentsSessions.ask.notInstalled.title" : {
+      "comment" : "Setup-problem alert title. %@: the agent name (Claude Code) or id.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌥ FOLDER"
+            "value" : "Ask AI: %@ is not installed"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌥ DOSSIER"
+            "value" : "Demander à l'IA : %@ n'est pas installé"
           }
         }
       }
     },
-    "agentsSessions.ask.folder.home.card" : {
-      "comment" : "Shelf tab SEND TO card, FOLDER row value when ask_cwd = home.",
+    "agentsSessions.ask.pathsCopied" : {
+      "comment" : "Left-wing readout: the agent runs, the file paths are on the clipboard to paste.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Home folder"
+            "value" : "PATHS COPIED"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dossier personnel"
+            "value" : "CHEMINS COPIÉS"
           }
         }
       }
     },
-    "agentsSessions.ask.folder.fileFolder.card" : {
-      "comment" : "Shelf tab SEND TO card, FOLDER row value when ask_cwd = file_folder.",
+    "agentsSessions.ask.release" : {
+      "comment" : "Drop display: Ask AI line while a drag hovers the zone.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File's folder"
+            "value" : "RELEASE TO ASK"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dossier du fichier"
+            "value" : "RELÂCHER ET DEMANDER"
           }
         }
       }
     },
-    "agentsSessions.a11y.noEventFor" : {
-      "comment" : "VoiceOver detail for a stale agent session, after 'project, stale': a spoken duration, e.g. 'no event for 18 minutes'.",
+    "agentsSessions.ask.terminalMissing.body" : {
+      "comment" : "Setup-problem alert body when the chosen Ask AI terminal is missing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no event for %@"
+            "value" : "Ask AI used another terminal. Choose one in Settings › Shelf."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aucun événement depuis %@"
+            "value" : "Demander à l'IA a utilisé un autre terminal. Choisissez-en un dans Réglages › Étagère."
+          }
+        }
+      }
+    },
+    "agentsSessions.ask.terminalMissing.title" : {
+      "comment" : "Setup-problem alert title when the chosen Ask AI terminal is missing. %@: terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI: %@ is not installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA : %@ n'est pas installé"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.auto" : {
+      "comment" : "Settings picker option: Vigie picks the terminal (the one in use, else the first installed).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.help" : {
+      "comment" : "Settings help under the Ask AI terminal pickers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI opens this terminal. Warp cannot run a command: Vigie opens it and copies the command for you to paste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l'IA ouvre ce terminal. Warp ne peut pas exécuter de commande : Vigie l'ouvre et copie la commande à coller."
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.label" : {
+      "comment" : "Settings picker label: the terminal app Ask AI opens.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal for Ask AI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal pour Demander à l'IA"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.notInstalled" : {
+      "comment" : "Settings picker option for a chosen terminal that is not installed. %@: terminal app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (not installed)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (non installé)"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.openIn" : {
+      "comment" : "Settings picker label: whether Ask AI opens a new window or a new tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir dans"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.tab" : {
+      "comment" : "Settings picker option: Ask AI opens a new terminal tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tab"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel onglet"
+          }
+        }
+      }
+    },
+    "agentsSessions.askTerminal.window" : {
+      "comment" : "Settings picker option: Ask AI opens a new terminal window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle fenêtre"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.applied.backup" : {
+      "comment" : "Appended after Connected./Disconnected.: where the backup of the previous file is, e.g. ~/.claude/settings.json.vigie-backup-20261108-101500.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde : %@"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.applied.install" : {
+      "comment" : "Shown after the hooks were installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.applied.remove" : {
+      "comment" : "Shown after the hooks were removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecté."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.apply" : {
+      "comment" : "Button: apply the agent config changes shown above.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer"
           }
         }
       }
@@ -361,618 +1333,6 @@
         }
       }
     },
-    "agentsSessions.module.name" : {
-      "comment" : "Name of the agent sessions module, shown in Settings and as the Agents tab title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agents"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agents"
-          }
-        }
-      }
-    },
-    "agentsSessions.row.lastEvent" : {
-      "comment" : "Last-action line of a stale agent session row: the clock time (24 h) of its last event, e.g. LAST EVENT 14:30.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LAST EVENT %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DERNIER ÉVÉNEMENT %@"
-          }
-        }
-      }
-    },
-    "agentsSessions.row.lastEventAction" : {
-      "comment" : "Last-action line of a stale agent session row: clock time (24 h) of its last event, then the last tool it ran, e.g. LAST EVENT 14:30 · Edit.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LAST EVENT %1$@ · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DERNIER ÉVÉNEMENT %1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.adapters" : {
-      "comment" : "Setting label: the list of enabled agent adapters (Claude Code, Codex, Gemini).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agents"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agents"
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.doneToIdle" : {
-      "comment" : "Setting label: how long a finished agent session stays 'done' before it turns idle.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finished to idle after"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé puis inactif après"
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.doneToIdle.help" : {
-      "comment" : "Help text under the done-to-idle delay setting.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A finished session turns idle after this delay, unless you send a new prompt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une session terminée devient inactive après ce délai, sauf si vous envoyez une nouvelle invite."
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.ignoredPaths" : {
-      "comment" : "Setting label: folders whose agent sessions Vigie never tracks.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignored folders"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dossiers ignorés"
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.ignoredPaths.help" : {
-      "comment" : "Help text under the ignored folders setting.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sessions started in these folders or below them are not tracked. ~ is your home folder."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les sessions lancées dans ces dossiers ou en dessous ne sont pas suivies. ~ est votre dossier personnel."
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.staleAfter" : {
-      "comment" : "Setting label: how long a working agent session may go without any event before it is shown as stale.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stale after"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans signal après"
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.staleAfter.help" : {
-      "comment" : "Help text under the stale-after setting.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A working session with no event for this long shows as stale. It raises no alert."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une session en cours sans événement pendant cette durée apparaît comme sans signal. Elle ne déclenche aucune alerte."
-          }
-        }
-      }
-    },
-    "agentsSessions.setting.terminal" : {
-      "comment" : "Setting label: the terminal app agent sessions are focused in.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal app"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Application de terminal"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.kind.blocked" : {
-      "comment" : "Alert settings label of the session.blocked kind.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocked session"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Session bloquée"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.kind.done" : {
-      "comment" : "Alert settings label of the session.done kind.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finished session"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Session terminée"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.kind.failed" : {
-      "comment" : "Alert settings label of the session.failed kind.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed session"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Session en échec"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.branchDetail" : {
-      "comment" : "Peek secondary line: the git branch, then the usual detail, separated by a middle dot.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.blocked.tool" : {
-      "comment" : "Blocked alert detail: agent name, then the tool waiting for approval (e.g. Claude Code wants to run Bash).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ wants to run %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ veut exécuter %2$@"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.blocked.input" : {
-      "comment" : "Blocked alert detail when the pending tool is unknown: agent name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ needs input"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ attend une réponse"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.blocked.question" : {
-      "comment" : "Blocked alert detail when the agent asks the user a question: agent name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ asks a question"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pose une question"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.blocked.category" : {
-      "comment" : "Blocked alert reason shown after BLOCKED in the peek kicker. Uppercase.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NEEDS INPUT"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RÉPONSE ATTENDUE"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.done" : {
-      "comment" : "Done alert detail: agent name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Turn ended"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Tour terminé"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.failed" : {
-      "comment" : "Failed alert detail: agent name, then the agent's error message.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.failed.unknown" : {
-      "comment" : "Failed alert reason when the agent gave no message.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Session error"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreur de session"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.failed.category" : {
-      "comment" : "Failed alert reason shown after FAILED in the peek kicker. Uppercase.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ERROR"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ERREUR"
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.category" : {
-      "comment" : "Setup-problem kicker category for a missing Focus permission (SETUP · PERMISSION). Uppercase.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PERMISSION"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AUTORISATION"
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.title.automation" : {
-      "comment" : "Setup-problem title: Focus could not select a tab because the Automation permission for the terminal app (argument) is missing.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus needs the Automation permission for %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'activation nécessite l'autorisation Automatisation pour %@"
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.title.accessibility" : {
-      "comment" : "Setup-problem title: Focus could not select a tab because the Accessibility permission is missing; argument is the terminal app.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus needs the Accessibility permission for %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'activation nécessite l'autorisation Accessibilité pour %@"
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.title.other" : {
-      "comment" : "Setup-problem title: Focus could not select a tab because a permission is missing; argument is the terminal app.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus needs a permission for %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'activation nécessite une autorisation pour %@"
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.body.automation" : {
-      "comment" : "Setup-problem body for the missing Automation permission; argument is the terminal app.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie cannot control %1$@ until you allow Automation. Grant it in System Settings > Privacy & Security > Automation > Vigie > %1$@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie ne peut pas contrôler %1$@ tant que vous n'autorisez pas l'automatisation. Accordez-la dans Réglages Système > Confidentialité et sécurité > Automatisation > Vigie > %1$@."
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.body.accessibility" : {
-      "comment" : "Setup-problem body for the missing Accessibility permission; argument is the terminal app.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie brought %@ to the front but cannot select the session's tab until you allow Accessibility."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie a mis %@ au premier plan mais ne peut pas sélectionner l'onglet de la session tant que vous n'autorisez pas l'accessibilité."
-          }
-        }
-      }
-    },
-    "agentsSessions.permission.body.other" : {
-      "comment" : "Setup-problem body for another missing permission; argument is the terminal app.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie brought %@ to the front but cannot select the session's tab without this permission."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie a mis %@ au premier plan mais ne peut pas sélectionner l'onglet de la session sans cette autorisation."
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.applied.backup" : {
-      "comment" : "Appended after Connected./Disconnected.: where the backup of the previous file is, e.g. ~/.claude/settings.json.vigie-backup-20261108-101500.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauvegarde : %@"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.applied.install" : {
-      "comment" : "Shown after the hooks were installed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecté."
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.applied.remove" : {
-      "comment" : "Shown after the hooks were removed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disconnected."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déconnecté."
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.apply" : {
-      "comment" : "Button: apply the agent config changes shown above.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apply"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliquer"
-          }
-        }
-      }
-    },
     "agentsSessions.integration.cancel" : {
       "comment" : "Button: discard the agent config changes shown above; nothing is written.",
       "extractionState" : "manual",
@@ -1095,6 +1455,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le fichier ne cesse de changer. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.install" : {
+      "comment" : "Button: install Vigie's hooks in every Account location that lacks them, after showing the diff.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer…"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.default" : {
+      "comment" : "Label of the default Account when the user never named it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.error" : {
+      "comment" : "Error under an agent row: an Account's config folder does not exist. %@ = folder path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder %@ doesn't exist. Start the agent once with this Account, or fix the location in Settings › Usage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier %@ n'existe pas. Lancez l'agent une fois avec ce compte, ou corrigez l'emplacement dans Réglages › Utilisation."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.folderMissing" : {
+      "comment" : "State of an Account location: the folder does not exist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "folder not found"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dossier introuvable"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.installed" : {
+      "comment" : "State of an Account location: every Vigie hook is in its settings.json.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installé"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.line" : {
+      "comment" : "Settings › Agents status line for one Account's config location. %1$@ = Account label, %2$@ = folder path, %3$@ = state (installed, missing…).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@: %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ : %3$@"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.missing" : {
+      "comment" : "State of an Account location: no Vigie hook in its settings.json.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "absent"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.modified" : {
+      "comment" : "State of an Account location: some Vigie hooks are present, some are missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modified"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifié"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.problem.body" : {
+      "comment" : "Setup-problem alert body. %@ = the missing folder path (hidden in Privacy mode).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie can't install its hooks in %@. Start the agent once with this Account, or fix the location in Settings › Usage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie ne peut pas installer ses hooks dans %@. Lancez l'agent une fois avec ce compte, ou corrigez l'emplacement dans Réglages › Utilisation."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.problem.title" : {
+      "comment" : "Setup-problem alert title: an Account's config folder is missing. %1$@ = agent name, %2$@ = Account label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@: config folder not found"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ : dossier de config introuvable"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.location.unknown" : {
+      "comment" : "State of an Account location before it is checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "checking…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vérification…"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.review" : {
+      "comment" : "Shown above the diff of an agent config file, before the user applies it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie will make exactly these changes. Your other settings and hooks are kept, and a backup of the file is saved next to it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie appliquera exactement ces modifications. Vos autres réglages et hooks restent en place, et le fichier est d'abord sauvegardé à côté."
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.status.conflict" : {
+      "comment" : "Settings › Agents status: another program holds what the integration needs; nothing was changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held by another program"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé par un autre programme"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.status.connected" : {
+      "comment" : "Connection status: Vigie's hooks are installed in the agent's config.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.status.none" : {
+      "comment" : "Connection status of an agent that has nothing to install.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to install"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à installer"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.status.notConnected" : {
+      "comment" : "Connection status: Vigie's hooks are not installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connecté"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.status.partial" : {
+      "comment" : "Connection status: only some of Vigie's hooks are installed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiellement connecté"
+          }
+        }
+      }
+    },
+    "agentsSessions.integration.status.unknown" : {
+      "comment" : "Connection status of an agent while it is being checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
           }
         }
       }
@@ -1243,114 +1927,6 @@
         }
       }
     },
-    "agentsSessions.integration.review" : {
-      "comment" : "Shown above the diff of an agent config file, before the user applies it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie will make exactly these changes. Your other settings and hooks are kept, and a backup of the file is saved next to it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie appliquera exactement ces modifications. Vos autres réglages et hooks restent en place, et le fichier est d'abord sauvegardé à côté."
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.status.connected" : {
-      "comment" : "Connection status: Vigie's hooks are installed in the agent's config.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecté"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.status.none" : {
-      "comment" : "Connection status of an agent that has nothing to install.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing to install"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien à installer"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.status.notConnected" : {
-      "comment" : "Connection status: Vigie's hooks are not installed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not connected"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non connecté"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.status.partial" : {
-      "comment" : "Connection status: only some of Vigie's hooks are installed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partly connected"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partiellement connecté"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.status.unknown" : {
-      "comment" : "Connection status of an agent while it is being checked.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checking…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérification…"
-          }
-        }
-      }
-    },
     "agentsSessions.integration.title" : {
       "comment" : "Heading of the agent connections block in Settings › Agents.",
       "extractionState" : "manual",
@@ -1405,24 +1981,6 @@
         }
       }
     },
-    "agentsSessions.integration.version.unknown" : {
-      "comment" : "Version line: the agent CLI's version could not be read (the command failed or timed out); Vigie keeps trying and still uses its events.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version could not be read yet. Vigie keeps trying."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La version n'a pas encore pu être lue. Vigie continue d'essayer."
-          }
-        }
-      }
-    },
     "agentsSessions.integration.version.notInstalled" : {
       "comment" : "Version line: the agent CLI was not found.",
       "extractionState" : "manual",
@@ -1459,6 +2017,24 @@
         }
       }
     },
+    "agentsSessions.integration.version.unknown" : {
+      "comment" : "Version line: the agent CLI's version could not be read (the command failed or timed out); Vigie keeps trying and still uses its events.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version could not be read yet. Vigie keeps trying."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version n'a pas encore pu être lue. Vigie continue d'essayer."
+          }
+        }
+      }
+    },
     "agentsSessions.integration.version.unsupported" : {
       "comment" : "Version line: the detected CLI version is not supported; no events are used.",
       "extractionState" : "manual",
@@ -1473,240 +2049,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La version %@ n'est pas prise en charge. Vigie ignore les événements de cet agent jusqu'à sa mise à jour."
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.install" : {
-      "comment" : "Button: install Vigie's hooks in every Account location that lacks them, after showing the diff.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Install…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installer…"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.line" : {
-      "comment" : "Settings › Agents status line for one Account's config location. %1$@ = Account label, %2$@ = folder path, %3$@ = state (installed, missing…).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@: %3$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ : %3$@"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.default" : {
-      "comment" : "Label of the default Account when the user never named it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Par défaut"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.installed" : {
-      "comment" : "State of an Account location: every Vigie hook is in its settings.json.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "installed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "installé"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.missing" : {
-      "comment" : "State of an Account location: no Vigie hook in its settings.json.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "missing"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "absent"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.modified" : {
-      "comment" : "State of an Account location: some Vigie hooks are present, some are missing.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modified"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modifié"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.folderMissing" : {
-      "comment" : "State of an Account location: the folder does not exist.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "folder not found"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dossier introuvable"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.unknown" : {
-      "comment" : "State of an Account location before it is checked.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "checking…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "vérification…"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.error" : {
-      "comment" : "Error under an agent row: an Account's config folder does not exist. %@ = folder path.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The folder %@ doesn't exist. Start the agent once with this Account, or fix the location in Settings › Usage."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le dossier %@ n'existe pas. Lancez l'agent une fois avec ce compte, ou corrigez l'emplacement dans Réglages › Utilisation."
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.problem.title" : {
-      "comment" : "Setup-problem alert title: an Account's config folder is missing. %1$@ = agent name, %2$@ = Account label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@: config folder not found"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ : dossier de config introuvable"
-          }
-        }
-      }
-    },
-    "agentsSessions.integration.location.problem.body" : {
-      "comment" : "Setup-problem alert body. %@ = the missing folder path (hidden in Privacy mode).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie can't install its hooks in %@. Start the agent once with this Account, or fix the location in Settings › Usage."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigie ne peut pas installer ses hooks dans %@. Lancez l'agent une fois avec ce compte, ou corrigez l'emplacement dans Réglages › Utilisation."
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.hostSlept.category" : {
-      "comment" : "Peek kicker category for a session failed because the Mac slept: the kicker reads 'FAILED · HOST SLEPT'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HOST SLEPT"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MAC EN VEILLE"
-          }
-        }
-      }
-    },
-    "agentsSessions.alert.hostSlept.summary" : {
-      "comment" : "Title of the single wake alert when several working sessions were interrupted by sleep. %ld: the number of sessions (2 or more).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%ld sessions interrupted by sleep"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%ld sessions interrompues par la mise en veille"
           }
         }
       }
@@ -1729,146 +2071,146 @@
         }
       }
     },
-    "agentsSessions.setting.holdIdleSleep" : {
-      "comment" : "Setting label: keep the Mac awake through idle time while an agent works.",
+    "agentsSessions.module.name" : {
+      "comment" : "Name of the agent sessions module, shown in Settings and as the Agents tab title.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep the Mac awake while an agent works"
+            "value" : "Agents"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empêcher la veille du Mac pendant qu'un agent travaille"
+            "value" : "Agents"
           }
         }
       }
     },
-    "agentsSessions.setting.holdIdleSleep.help" : {
-      "comment" : "Help under the hold-idle-sleep setting. States that only idle sleep is covered.",
+    "agentsSessions.permission.body.accessibility" : {
+      "comment" : "Setup-problem body for the missing Accessibility permission; argument is the terminal app.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "While an agent session is working, Vigie keeps the Mac from going to sleep on its own. This covers idle sleep only: closing the lid, Sleep in the Apple menu and the power button still put the Mac to sleep, and a run interrupted that way is marked failed on wake."
+            "value" : "Vigie brought %@ to the front but cannot select the session's tab until you allow Accessibility."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tant qu'une session d'agent est en cours, Vigie empêche le Mac de se mettre en veille tout seul. Cela ne couvre que la veille par inactivité : fermer l'écran, Mettre en veille dans le menu Pomme et le bouton d'alimentation mettent toujours le Mac en veille, et une exécution interrompue ainsi est marquée en échec au réveil."
+            "value" : "Vigie a mis %@ au premier plan mais ne peut pas sélectionner l'onglet de la session tant que vous n'autorisez pas l'accessibilité."
           }
         }
       }
     },
-    "agentsSessions.setting.warnBeforeSleep" : {
-      "comment" : "Setting label: show a note when a sleep starts while agents work.",
+    "agentsSessions.permission.body.automation" : {
+      "comment" : "Setup-problem body for the missing Automation permission; argument is the terminal app.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warn when a sleep interrupts agents"
+            "value" : "Vigie cannot control %1$@ until you allow Automation. Grant it in System Settings > Privacy & Security > Automation > Vigie > %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prévenir quand une veille interrompt des agents"
+            "value" : "Vigie ne peut pas contrôler %1$@ tant que vous n'autorisez pas l'automatisation. Accordez-la dans Réglages Système > Confidentialité et sécurité > Automatisation > Vigie > %1$@."
           }
         }
       }
     },
-    "agentsSessions.setting.warnBeforeSleep.help" : {
-      "comment" : "Help under the warn-before-sleep setting. Never offers to prevent or cancel the sleep.",
+    "agentsSessions.permission.body.other" : {
+      "comment" : "Setup-problem body for another missing permission; argument is the terminal app.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When the Mac starts to sleep while an agent session is working, Vigie shows a note with the number of sessions the sleep will interrupt. The sleep goes ahead."
+            "value" : "Vigie brought %@ to the front but cannot select the session's tab without this permission."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand le Mac commence à se mettre en veille pendant qu'une session d'agent est en cours, Vigie affiche une note avec le nombre de sessions que la veille va interrompre. La mise en veille se poursuit."
+            "value" : "Vigie a mis %@ au premier plan mais ne peut pas sélectionner l'onglet de la session sans cette autorisation."
           }
         }
       }
     },
-    "agentsSessions.alert.sleepWarning.one" : {
-      "comment" : "Title of the sleep warning peek when one working session will be interrupted.",
+    "agentsSessions.permission.category" : {
+      "comment" : "Setup-problem kicker category for a missing Focus permission (SETUP · PERMISSION). Uppercase.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 session will be interrupted by sleep"
+            "value" : "PERMISSION"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 session sera interrompue par la mise en veille"
+            "value" : "AUTORISATION"
           }
         }
       }
     },
-    "agentsSessions.alert.sleepWarning.other" : {
-      "comment" : "Title of the sleep warning peek. %ld: the number of working sessions (2 or more).",
+    "agentsSessions.permission.title.accessibility" : {
+      "comment" : "Setup-problem title: Focus could not select a tab because the Accessibility permission is missing; argument is the terminal app.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%ld sessions will be interrupted by sleep"
+            "value" : "Focus needs the Accessibility permission for %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%ld sessions seront interrompues par la mise en veille"
+            "value" : "L'activation nécessite l'autorisation Accessibilité pour %@"
           }
         }
       }
     },
-    "agentsSessions.alert.sleepWarning.action" : {
-      "comment" : "Primary action label of the sleep warning peek: opens the Agents tab.",
+    "agentsSessions.permission.title.automation" : {
+      "comment" : "Setup-problem title: Focus could not select a tab because the Automation permission for the terminal app (argument) is missing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Agents"
+            "value" : "Focus needs the Automation permission for %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Agents"
+            "value" : "L'activation nécessite l'autorisation Automatisation pour %@"
           }
         }
       }
     },
-    "agentsSessions.alert.sleepWarning.category" : {
-      "comment" : "Peek kicker category of the sleep warning: the kicker reads 'ALERT · SLEEP'.",
+    "agentsSessions.permission.title.other" : {
+      "comment" : "Setup-problem title: Focus could not select a tab because a permission is missing; argument is the terminal app.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SLEEP"
+            "value" : "Focus needs a permission for %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VEILLE"
+            "value" : "L'activation nécessite une autorisation pour %@"
           }
         }
       }
@@ -1927,344 +2269,56 @@
         }
       }
     },
-    "agentsSessions.support.category" : {
-      "comment" : "Peek kicker category for an agent adapter setup problem: the kicker reads 'SETUP · AGENT'.",
+    "agentsSessions.row.lastEvent" : {
+      "comment" : "Last-action line of a stale agent session row: the clock time (24 h) of its last event, e.g. LAST EVENT 14:30.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AGENT"
+            "value" : "LAST EVENT %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AGENT"
+            "value" : "DERNIER ÉVÉNEMENT %@"
           }
         }
       }
     },
-    "agentsSessions.support.unsupported.title" : {
-      "comment" : "Setup-problem alert title when the installed agent CLI version is not supported. %1$@: adapter name (e.g. 'Claude Code'); %2$@: the version (e.g. '2.2.0').",
+    "agentsSessions.row.lastEventAction" : {
+      "comment" : "Last-action line of a stale agent session row: clock time (24 h) of its last event, then the last tool it ran, e.g. LAST EVENT 14:30 · Edit.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ adapter: CLI version %2$@ unsupported"
+            "value" : "LAST EVENT %1$@ · %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adaptateur %1$@ : version %2$@ de la CLI non prise en charge"
+            "value" : "DERNIER ÉVÉNEMENT %1$@ · %2$@"
           }
         }
       }
     },
-    "agentsSessions.support.unsupported.body" : {
-      "comment" : "Setup-problem alert body for an unsupported agent CLI version.",
+    "agentsSessions.setting.adapters" : {
+      "comment" : "Setting label: the list of enabled agent adapters (Claude Code, Codex, Gemini).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie ignores this agent's events until a supported version is installed."
+            "value" : "Agents"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie ignore les événements de cet agent jusqu'à l'installation d'une version prise en charge."
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.a11y" : {
-      "comment" : "VoiceOver label of the Ask AI zone. %1$@: agent name (Claude Code); %2$@: folder (~/dev, the file's folder).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask AI, %1$@ in %2$@, Option for alternate folder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à l'IA, %1$@ dans %2$@, Option pour le dossier alternatif"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.commandCopied" : {
-      "comment" : "Left-wing readout: the terminal could not run the agent; its command is on the clipboard.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "COMMAND COPIED"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "COMMANDE COPIÉE"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.failed.noLaunch" : {
-      "comment" : "Drop failure: the Ask AI agent cannot be started by Vigie.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This agent cannot start from Ask AI"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet agent ne peut pas démarrer depuis Demander à l'IA"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.failed.notInstalled" : {
-      "comment" : "Drop failure: the Ask AI agent is not installed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agent not installed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agent non installé"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.folder.fileFolder" : {
-      "comment" : "Ask AI meta: the dropped file's folder.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FILE FOLDER"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DOSSIER DU FICHIER"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.folder.fileFolder.spoken" : {
-      "comment" : "VoiceOver: the dropped file's folder, after 'Claude Code in'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the file's folder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "le dossier du fichier"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.folder.home" : {
-      "comment" : "Ask AI meta: the home folder.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HOME"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PERSONNEL"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.folder.home.spoken" : {
-      "comment" : "VoiceOver: the home folder, after 'Claude Code in'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "your home folder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "votre dossier personnel"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.hint" : {
-      "comment" : "Drop display: Ask AI modifier hint (Option = alternate folder).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌥ ALT FOLDER"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌥ DOSSIER ALT."
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.hintActive" : {
-      "comment" : "Drop display: Ask AI modifier hint while Option is held.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ALT FOLDER"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DOSSIER ALT."
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.label" : {
-      "comment" : "Drop display: Ask AI zone label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ASK AI"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DEMANDER À L'IA"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.meta" : {
-      "comment" : "Drop display: Ask AI meta line. %1$@: agent id uppercased (CLAUDE); %2$@: folder (FILE FOLDER, HOME or a path).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.notInstalled.body" : {
-      "comment" : "Setup-problem alert body when the Ask AI agent is missing.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Install it, or choose another Ask AI agent in Settings › Shelf."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installez-le, ou choisissez un autre agent pour Demander à l'IA dans Réglages › Étagère."
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.notInstalled.title" : {
-      "comment" : "Setup-problem alert title. %@: the agent name (Claude Code) or id.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask AI: %@ is not installed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à l'IA : %@ n'est pas installé"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.pathsCopied" : {
-      "comment" : "Left-wing readout: the agent runs, the file paths are on the clipboard to paste.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PATHS COPIED"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CHEMINS COPIÉS"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.release" : {
-      "comment" : "Drop display: Ask AI line while a drag hovers the zone.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RELEASE TO ASK"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RELÂCHER ET DEMANDER"
+            "value" : "Agents"
           }
         }
       }
@@ -2377,168 +2431,6 @@
         }
       }
     },
-    "agentsSessions.ask.terminalMissing.body" : {
-      "comment" : "Setup-problem alert body when the chosen Ask AI terminal is missing.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask AI used another terminal. Choose one in Settings › Shelf."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à l'IA a utilisé un autre terminal. Choisissez-en un dans Réglages › Étagère."
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.terminalMissing.title" : {
-      "comment" : "Setup-problem alert title when the chosen Ask AI terminal is missing. %@: terminal app name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask AI: %@ is not installed"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à l'IA : %@ n'est pas installé"
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.auto" : {
-      "comment" : "Settings picker option: Vigie picks the terminal (the one in use, else the first installed).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatique"
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.help" : {
-      "comment" : "Settings help under the Ask AI terminal pickers.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask AI opens this terminal. Warp cannot run a command: Vigie opens it and copies the command for you to paste."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à l'IA ouvre ce terminal. Warp ne peut pas exécuter de commande : Vigie l'ouvre et copie la commande à coller."
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.label" : {
-      "comment" : "Settings picker label: the terminal app Ask AI opens.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal for Ask AI"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal pour Demander à l'IA"
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.notInstalled" : {
-      "comment" : "Settings picker option for a chosen terminal that is not installed. %@: terminal app name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (not installed)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (non installé)"
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.openIn" : {
-      "comment" : "Settings picker label: whether Ask AI opens a new window or a new tab.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open in"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir dans"
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.tab" : {
-      "comment" : "Settings picker option: Ask AI opens a new terminal tab.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New tab"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvel onglet"
-          }
-        }
-      }
-    },
-    "agentsSessions.askTerminal.window" : {
-      "comment" : "Settings picker option: Ask AI opens a new terminal window.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New window"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle fenêtre"
-          }
-        }
-      }
-    },
     "agentsSessions.setting.askOpenIn" : {
       "comment" : "Setting label: new window or new tab for Ask AI.",
       "extractionState" : "manual",
@@ -2575,6 +2467,168 @@
         }
       }
     },
+    "agentsSessions.setting.doneToIdle" : {
+      "comment" : "Setting label: how long a finished agent session stays 'done' before it turns idle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished to idle after"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé puis inactif après"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.doneToIdle.help" : {
+      "comment" : "Help text under the done-to-idle delay setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A finished session turns idle after this delay, unless you send a new prompt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une session terminée devient inactive après ce délai, sauf si vous envoyez une nouvelle invite."
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.holdIdleSleep" : {
+      "comment" : "Setting label: keep the Mac awake through idle time while an agent works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the Mac awake while an agent works"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empêcher la veille du Mac pendant qu'un agent travaille"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.holdIdleSleep.help" : {
+      "comment" : "Help under the hold-idle-sleep setting. States that only idle sleep is covered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While an agent session is working, Vigie keeps the Mac from going to sleep on its own. This covers idle sleep only: closing the lid, Sleep in the Apple menu and the power button still put the Mac to sleep, and a run interrupted that way is marked failed on wake."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu'une session d'agent est en cours, Vigie empêche le Mac de se mettre en veille tout seul. Cela ne couvre que la veille par inactivité : fermer l'écran, Mettre en veille dans le menu Pomme et le bouton d'alimentation mettent toujours le Mac en veille, et une exécution interrompue ainsi est marquée en échec au réveil."
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.ignoredPaths" : {
+      "comment" : "Setting label: folders whose agent sessions Vigie never tracks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignored folders"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossiers ignorés"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.ignoredPaths.help" : {
+      "comment" : "Help text under the ignored folders setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions started in these folders or below them are not tracked. ~ is your home folder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sessions lancées dans ces dossiers ou en dessous ne sont pas suivies. ~ est votre dossier personnel."
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.staleAfter" : {
+      "comment" : "Setting label: how long a working agent session may go without any event before it is shown as stale.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stale after"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans signal après"
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.staleAfter.help" : {
+      "comment" : "Help text under the stale-after setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A working session with no event for this long shows as stale. It raises no alert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une session en cours sans événement pendant cette durée apparaît comme sans signal. Elle ne déclenche aucune alerte."
+          }
+        }
+      }
+    },
+    "agentsSessions.setting.terminal" : {
+      "comment" : "Setting label: the terminal app agent sessions are focused in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application de terminal"
+          }
+        }
+      }
+    },
     "agentsSessions.setting.terminal.help" : {
       "comment" : "Setting help for the terminal key. Keep the values untranslated.",
       "extractionState" : "manual",
@@ -2593,128 +2647,92 @@
         }
       }
     },
-    "agentsSessions.ask.commandCopied.title" : {
-      "comment" : "Ask AI peek title: the command is on the clipboard.",
+    "agentsSessions.setting.warnBeforeSleep" : {
+      "comment" : "Setting label: show a note when a sleep starts while agents work.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command copied"
+            "value" : "Warn when a sleep interrupts agents"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commande copiée"
+            "value" : "Prévenir quand une veille interrompt des agents"
           }
         }
       }
     },
-    "agentsSessions.ask.commandCopied.body" : {
-      "comment" : "Ask AI peek body. %@: the terminal app name.",
+    "agentsSessions.setting.warnBeforeSleep.help" : {
+      "comment" : "Help under the warn-before-sleep setting. Never offers to prevent or cancel the sleep.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste it in %@ (Cmd+V)"
+            "value" : "When the Mac starts to sleep while an agent session is working, Vigie shows a note with the number of sessions the sleep will interrupt. The sleep goes ahead."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez-la dans %@ (Cmd+V)"
+            "value" : "Quand le Mac commence à se mettre en veille pendant qu'une session d'agent est en cours, Vigie affiche une note avec le nombre de sessions que la veille va interrompre. La mise en veille se poursuit."
           }
         }
       }
     },
-    "agentsSessions.ask.commandCopied.body.generic" : {
-      "comment" : "Ask AI peek body when no terminal could be chosen.",
+    "agentsSessions.support.category" : {
+      "comment" : "Peek kicker category for an agent adapter setup problem: the kicker reads 'SETUP · AGENT'.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste it in your terminal (Cmd+V)"
+            "value" : "AGENT"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez-la dans votre terminal (Cmd+V)"
+            "value" : "AGENT"
           }
         }
       }
     },
-    "agentsSessions.ask.commandCopied.kicker" : {
-      "comment" : "Ask AI peek kicker. Uppercase.",
+    "agentsSessions.support.unsupported.body" : {
+      "comment" : "Setup-problem alert body for an unsupported agent CLI version.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ASK AI"
+            "value" : "Vigie ignores this agent's events until a supported version is installed."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DEMANDER À L'IA"
+            "value" : "Vigie ignore les événements de cet agent jusqu'à l'installation d'une version prise en charge."
           }
         }
       }
     },
-    "agentsSessions.ask.launchFailed.title" : {
-      "comment" : "Setup-problem title. %@: the terminal app name.",
+    "agentsSessions.support.unsupported.title" : {
+      "comment" : "Setup-problem alert title when the installed agent CLI version is not supported. %1$@: adapter name (e.g. 'Claude Code'); %2$@: the version (e.g. '2.2.0').",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask AI: %@ could not start the command"
+            "value" : "%1$@ adapter: CLI version %2$@ unsupported"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demander à l'IA : %@ n'a pas pu lancer la commande"
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.launchFailed.body" : {
-      "comment" : "Setup-problem body. %@: the AppleScript error number.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Its script failed (AppleScript error %@). The command is copied: paste it in the terminal (Cmd+V)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son script a échoué (erreur AppleScript %@). La commande est copiée : collez-la dans le terminal (Cmd+V)."
-          }
-        }
-      }
-    },
-    "agentsSessions.ask.launchFailed.category" : {
-      "comment" : "Setup-problem kicker category: SETUP · TERMINAL. Uppercase.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TERMINAL"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TERMINAL"
+            "value" : "Adaptateur %1$@ : version %2$@ de la CLI non prise en charge"
           }
         }
       }
