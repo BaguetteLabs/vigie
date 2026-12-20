@@ -67,52 +67,65 @@ public struct TimeTabView: View {
     private func quickCount(_ snapshot: TimeTabSnapshot) -> Int { snapshot.quickStart.presets.count + 2 }
 
     @ViewBuilder private func quickStart(_ snapshot: TimeTabSnapshot) -> some View {
-        let quick = snapshot.quickStart
         WidgetCard(
             title: Text(L10n.resource("time.quickStart.title")), meta: Text(L10n.resource("time.quickStart.meta"))
         ) {
-            HStack(spacing: TimeMetrics.quickGap) {
-                TimeQuickButton(
-                    isPomodoro: true,
-                    accessibility: L10n.format(
-                        quick.pomodoroAvailable ? "time.quickStart.pomodoro.a11y" : "time.quickStart.pomodoro.running",
-                        quick.pomodoroLengths)
-                ) {
-                    actions.startPomodoro()
-                } label: {
-                    Text(L10n.resource("time.quickStart.pomodoro"))
+            // The row never grows past the card: a language with longer words drops the field's `MIN`, then the
+            // Pomodoro lengths, instead of being clipped on both sides (the lengths stay in the help and VoiceOver).
+            ViewThatFits(in: .horizontal) {
+                quickRow(snapshot, tier: .full)
+                quickRow(snapshot, tier: .withoutUnit)
+                quickRow(snapshot, tier: .compact)
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+
+    private func quickRow(_ snapshot: TimeTabSnapshot, tier: QuickTier) -> some View {
+        let quick = snapshot.quickStart
+        return HStack(spacing: TimeMetrics.quickGap) {
+            TimeQuickButton(
+                isPomodoro: true,
+                accessibility: L10n.format(
+                    quick.pomodoroAvailable ? "time.quickStart.pomodoro.a11y" : "time.quickStart.pomodoro.running",
+                    quick.pomodoroLengths)
+            ) {
+                actions.startPomodoro()
+            } label: {
+                Text(L10n.resource("time.quickStart.pomodoro"))
+                if tier != .compact {
                     Text(verbatim: quick.pomodoroLengths).font(
                         TimeMetrics.font(theme, .readoutLabel, size: TimeMetrics.quickUnitSize)
                     )
                     .foregroundStyle(theme.color(.ink3))
                 }
-                .disabled(!quick.pomodoroAvailable)
-                .help(
-                    Text(
-                        L10n.resource(
-                            quick.pomodoroAvailable ? "time.quickStart.pomodoro.help" : "time.quickStart.pomodoro.busy")
-                    )
-                )
-                .focused($focus, equals: .quick(0))
-                .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in moveQuick(0, press.key, snapshot) }
-                ForEach(Array(quick.presets.enumerated()), id: \.offset) { offset, preset in
-                    let index = offset + 1
-                    TimeQuickButton(accessibility: L10n.format("time.quickStart.preset.a11y", preset)) {
-                        actions.startPreset(preset)
-                    } label: {
-                        Text(verbatim: "\(preset)")
-                            .font(TimeMetrics.font(theme, .numeralBig, size: TimeMetrics.quickValueSize, weight: 300))
-                        Text(L10n.resource("time.quickStart.min"))
-                    }
-                    .focused($focus, equals: .quick(index))
-                    .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in moveQuick(index, press.key, snapshot) }
-                }
-                countdownButton(snapshot, index: quick.presets.count + 1)
-                Spacer(minLength: TimeMetrics.quickGap)
-                customField
             }
-            .frame(maxHeight: .infinity)
+            .disabled(!quick.pomodoroAvailable)
+            .help(
+                Text(
+                    L10n.resource(
+                        quick.pomodoroAvailable ? "time.quickStart.pomodoro.help" : "time.quickStart.pomodoro.busy")
+                )
+            )
+            .focused($focus, equals: .quick(0))
+            .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in moveQuick(0, press.key, snapshot) }
+            ForEach(Array(quick.presets.enumerated()), id: \.offset) { offset, preset in
+                let index = offset + 1
+                TimeQuickButton(accessibility: L10n.format("time.quickStart.preset.a11y", preset)) {
+                    actions.startPreset(preset)
+                } label: {
+                    Text(verbatim: "\(preset)")
+                        .font(TimeMetrics.font(theme, .numeralBig, size: TimeMetrics.quickValueSize, weight: 300))
+                    Text(L10n.resource("time.quickStart.min"))
+                }
+                .focused($focus, equals: .quick(index))
+                .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in moveQuick(index, press.key, snapshot) }
+            }
+            countdownButton(snapshot, index: quick.presets.count + 1)
+            Spacer(minLength: TimeMetrics.quickGap)
+            customField(showsUnit: tier == .full, compact: tier == .compact)
         }
+        .frame(maxHeight: .infinity)
     }
 
     private func moveQuick(_ index: Int, _ key: KeyEquivalent, _ snapshot: TimeTabSnapshot) -> KeyPress.Result {
@@ -140,7 +153,7 @@ public struct TimeTabView: View {
     }
 
     /// The custom minutes field and `START ↵` (mockup `.qf`).
-    @ViewBuilder private var customField: some View {
+    @ViewBuilder private func customField(showsUnit: Bool, compact: Bool) -> some View {
         let shape = RoundedRectangle(
             cornerRadius: theme.actionRadius(height: TimeMetrics.quickButtonHeight), style: .continuous)
         HStack(spacing: TimeMetrics.quickGap) {
@@ -160,11 +173,13 @@ public struct TimeTabView: View {
             }
             .font(TimeMetrics.font(theme, .numeralBig, size: TimeMetrics.quickValueSize, weight: 300))
             .foregroundStyle(theme.color(.ink2))
-            .frame(width: TimeMetrics.fieldWidth)
-            Text(L10n.resource("time.quickStart.min"))
-                .font(TimeMetrics.font(theme, .readoutLabel, size: TimeMetrics.chipSize))
-                .tracking(theme.tracking(.readoutLabel))
-                .foregroundStyle(theme.color(.ink3))
+            .frame(width: compact ? TimeMetrics.compactFieldWidth : TimeMetrics.fieldWidth)
+            if showsUnit {
+                Text(L10n.resource("time.quickStart.min"))
+                    .font(TimeMetrics.font(theme, .readoutLabel, size: TimeMetrics.chipSize))
+                    .tracking(theme.tracking(.readoutLabel))
+                    .foregroundStyle(theme.color(.ink3))
+            }
             TimeChip(label: L10n.resource("time.quickStart.start"), shortcut: "↵", height: TimeMetrics.startHeight) {
                 startCustom()
             }
@@ -286,6 +301,13 @@ public struct TimeTabView: View {
     }
 }
 
+/// How much of the quick-start row is drawn, widest first (the row picks the first that fits the card).
+private enum QuickTier {
+    case full
+    case withoutUnit
+    case compact
+}
+
 /// Where keyboard focus is inside the tab.
 enum TimeFocus: Hashable {
     case quick(Int)
@@ -340,7 +362,9 @@ struct TimeRowView: View {
                     .foregroundStyle(theme.color(row.isEnded ? TimeMetrics.accentTextRole(theme) : .ink3))
                     .lineLimit(1)
             }
-            .frame(width: TimeMetrics.valueWidth, alignment: .trailing)
+            // 92px, growing only for a longer subline (`TERMINÉ 14:48`), which the label column then yields to.
+            .frame(minWidth: TimeMetrics.valueWidth, alignment: .trailing)
+            .fixedSize(horizontal: true, vertical: false)
             HStack(spacing: TimeMetrics.chipGap) {
                 ForEach(row.controls, id: \.self) { control in
                     TimeChip(
@@ -352,8 +376,8 @@ struct TimeRowView: View {
                 }
             }
             // The break-due row's three chips are wider than the 196px column: the column grows into the label.
-            .fixedSize(horizontal: true, vertical: false)
             .frame(minWidth: TimeMetrics.controlsWidth, alignment: .trailing)
+            .fixedSize(horizontal: true, vertical: false)
         }
         .padding(.horizontal, theme.spacing(.glyphGap))
         .frame(height: theme.componentLength("time-tab", "item-row-height") ?? TimeMetrics.rowHeight)

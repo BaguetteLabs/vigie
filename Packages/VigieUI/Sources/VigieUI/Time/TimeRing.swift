@@ -105,6 +105,8 @@ enum TimeMetrics {
     static let quickValueSize: CGFloat = 15
     static let quickUnitSize: CGFloat = 9
     static let fieldWidth: CGFloat = 40
+    /// The minutes field of the narrowest quick-start row (two digits and the caret).
+    static let compactFieldWidth: CGFloat = 30
     static let startHeight: CGFloat = 24
     static let chipHeight: CGFloat = 24
     static let chipPaddingX: CGFloat = 8
