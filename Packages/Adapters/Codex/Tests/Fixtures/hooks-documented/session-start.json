@@ -1,0 +1,8 @@
+{
+  "session_id": "019b0c11-5d2a-7a30-8e41-2f7c9b3d6a08",
+  "transcript_path": "/Users/romain/.codex/sessions/2026/12/20/rollout-2026-12-20T09-00-00-019b0c11-5d2a-7a30-8e41-2f7c9b3d6a08.jsonl",
+  "cwd": "/Users/romain/www/project",
+  "hook_event_name": "SessionStart",
+  "model": "gpt-5.1-codex",
+  "source": "startup"
+}

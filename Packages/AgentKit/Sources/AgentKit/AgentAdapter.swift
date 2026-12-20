@@ -103,6 +103,12 @@ public protocol AgentAdapter: Sendable {
     /// `sent_at` and becomes each event's `context.at` (AD-5). Unknown or ignored native events → `[]`.
     func normalize(_ hook: HookPayload, sentAt: Date) -> [AgentEvent]
 
+    /// Pure: true when `hook` is a native hook event of the agent (its own session id, the same one its session
+    /// files use) and not a secondary signal such as Codex's `notify` argument, whose id may differ. Native hook
+    /// events are never tied to a transcript session by folder, and they win over the other sources for the
+    /// "turn done" event. Default: false.
+    func isNativeHook(_ hook: HookPayload) -> Bool
+
     /// Pure: picks the agent process from the hook's ancestors (parent first) and its whitelisted environment
     /// (AD-5). Default: nil.
     func agentProcess(in ancestors: [ProcessInfoEntry], environment: [String: String]) -> AgentProcessRef?
@@ -173,6 +179,7 @@ extension AgentAdapter {
     public func agentProcess(in ancestors: [ProcessInfoEntry], environment: [String: String]) -> AgentProcessRef? {
         nil
     }
+    public func isNativeHook(_ hook: HookPayload) -> Bool { false }
     public var limitations: [LocalizedStringResource] { [] }
     public var transcriptWatcher: (any TranscriptWatcher)? { nil }
     public var logReader: (any AgentLogReader)? { nil }

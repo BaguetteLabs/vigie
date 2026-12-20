@@ -302,4 +302,27 @@ final class TestServer: Sendable {
         let raw = HookCommand.parseRaw(arguments.nativeInput(stdin: Data()))
         #expect(raw["type"] == .string("agent-turn-complete"))
     }
+
+    /// Codex native hooks (documented, not live): `vigie hook codex` with no argument and the event JSON on stdin.
+    @Test func aNativeCodexHookOnStdinIsTheNativeEventAndNotifyKeepsWorking() {
+        let hook = #"{"hook_event_name":"Stop","session_id":"s1","cwd":"/p"}"#
+        let noArguments = HookArguments.parse([])
+        #expect(noArguments.payload == nil)
+        let raw = HookCommand.parseRaw(noArguments.nativeInput(stdin: Data(hook.utf8)))
+        #expect(raw["hook_event_name"] == .string("Stop"))
+        #expect(raw["session_id"] == .string("s1"))
+        // The notify argument still wins when stdin is empty (Codex runs notify with stdin closed).
+        let notify = HookArguments.parse([Self.json])
+        #expect(HookCommand.parseRaw(notify.nativeInput(stdin: Data()))["type"] == .string("agent-turn-complete"))
+    }
+
+    @Test func aNativeCodexHookPrintsNothingAndExitsZero() {
+        var printed: [String] = []
+        let status = CLI.run(
+            arguments: ["hook", "codex"], startedAt: .now, hookRunner: { _, _, _ in },
+            errorOutput: { printed.append($0) }, rawOutput: { printed.append(String(decoding: $0, as: UTF8.self)) },
+            output: { printed.append($0) })
+        #expect(status == 0)
+        #expect(printed.isEmpty)
+    }
 }

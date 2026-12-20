@@ -78,6 +78,12 @@ enum FixtureCatalog {
             .sorted()
     }
 
+    /// A synthetic, documented-not-live native hook payload (`Fixtures/hooks-documented/<name>.json`).
+    static func hookRaw(_ name: String) throws -> JSONValue {
+        let url = root.appendingPathComponent("hooks-documented/\(name).json")
+        return try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
+    }
+
     static func raw(_ name: String, version: String = "0.167.0") throws -> JSONValue {
         let url = root.appendingPathComponent("\(version)/\(name).json")
         return try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
