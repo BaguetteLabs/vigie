@@ -42,6 +42,7 @@ import Testing
             #expect(url.host?.isEmpty == false, "\(url)")
         }
         #expect(AboutLinks.links.map(\.id) == ["website", "github", "issues"])
+        #expect(AboutLinks.website.url.absoluteString == "https://baguette-labs.fr/")
         #expect(AboutLinks.github.url.absoluteString == "https://github.com/BaguetteLabs/vigie")
     }
 

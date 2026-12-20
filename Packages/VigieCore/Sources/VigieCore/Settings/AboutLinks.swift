@@ -35,11 +35,9 @@ public enum AboutLinks {
     /// The maker named in the credits.
     public static let maker = "Baguette Labs"
 
-    /// PLACEHOLDER: the Baguette Labs website is not documented anywhere in the repo (docs, Info.plist, Sparkle
-    /// feed). This is the organization page on GitHub until the real address is confirmed.
     public static let website = AboutLink(
         id: "website", title: .catalog("settings.about.link.website"),
-        url: URL(string: "https://github.com/BaguetteLabs")!)
+        url: URL(string: "https://baguette-labs.fr/")!)
 
     public static let github = AboutLink(
         id: "github", title: .catalog("settings.about.link.github"),
