@@ -32,7 +32,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie lira l'identifiant que Claude Code a déjà enregistré sur ce Mac, uniquement pour récupérer l'utilisation de votre forfait. Il ne le lit que lorsque vous appuyez sur Actualiser, le garde en mémoire seulement, ne le copie, ne le renouvelle et ne le modifie jamais, et ne synchronise jamais ce choix."
+            "value" : "Vigie lira les identifiants que Claude Code a déjà enregistrés sur ce Mac, uniquement pour récupérer l'utilisation de votre forfait. Il ne les lit que lorsque vous appuyez sur Actualiser, les garde en mémoire seulement, ne les copie, ne les renouvelle et ne les modifie jamais, et ne synchronise jamais ce choix."
           }
         }
       }
@@ -176,7 +176,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coller un jeton, utiliser l'identifiant que Claude Code a enregistré sur ce Mac, ou lire les limites que Claude Code transmet à sa ligne d'état (aucune connexion requise). Réglage propre à chaque Mac."
+            "value" : "Coller un jeton, utiliser les identifiants que Claude Code a enregistrés sur ce Mac, ou lire les limites envoyées à la ligne d'état de Claude Code (sans connexion). Réglage propre à chaque Mac."
           }
         }
       }
@@ -212,7 +212,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistré dans le Trousseau de ce Mac uniquement."
+            "value" : "Enregistré dans le trousseau de ce Mac uniquement."
           }
         }
       }
@@ -284,7 +284,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter la ligne d'état Vigie à %@"
+            "value" : "Ajouter la ligne d'état de Vigie dans %@"
           }
         }
       }
@@ -302,7 +302,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer la ligne d'état Vigie de %@ et rétablir la précédente"
+            "value" : "Retirer la ligne d'état de Vigie de %@ et rétablir la précédente"
           }
         }
       }
@@ -320,7 +320,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envelopper la commande de ligne d'état dans %@ pour que Vigie lise l'utilisation du forfait ; votre commande continue de s'exécuter"
+            "value" : "Faire passer la commande de ligne d'état de %@ par Vigie pour qu'il lise l'utilisation du forfait ; votre commande continue de s'exécuter"
           }
         }
       }

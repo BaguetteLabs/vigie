@@ -32,7 +32,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie ne peut pas lire %@ sans risque et n'a rien modifié. Corrigez le fichier ou ajoutez la ligne notify à la main."
+            "value" : "Vigie ne peut pas lire %@ sans risque ; rien n'a été modifié. Corrigez le fichier ou ajoutez la ligne notify à la main."
           }
         }
       }
@@ -50,7 +50,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codex exécute déjà %1$@ comme programme notify, donc Vigie n'a rien modifié. Pour exécuter les deux, réglez « Si notify est déjà pris » sur « Exécuter les deux » dans les réglages de cet adaptateur, puis reconnectez. Ou ajoutez vous-même cette ligne dans ~/.codex/config.toml : %2$@"
+            "value" : "Codex exécute déjà %1$@ comme programme notify, donc Vigie n'a rien modifié. Pour exécuter les deux, réglez « Si notify est déjà pris » sur « Exécuter les deux » dans les réglages de cet adaptateur, puis reconnectez-le. Sinon, ajoutez vous-même cette ligne dans ~/.codex/config.toml : %2$@"
           }
         }
       }
@@ -68,7 +68,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sessions Codex ne peuvent pas afficher l'état BLOQUÉ"
+            "value" : "Codex ne peut pas signaler l'état BLOQUÉ"
           }
         }
       }
@@ -86,7 +86,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sessions Codex ne peuvent pas afficher l'état ÉCHEC"
+            "value" : "Codex ne peut pas signaler l'état ÉCHEC"
           }
         }
       }
@@ -104,7 +104,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie suit les journaux de session de Codex. Ils n'enregistrent ni les demandes d'approbation ni les erreurs."
+            "value" : "Vigie suit les journaux de session de Codex, qui ne notent ni les demandes d'approbation ni les erreurs."
           }
         }
       }
@@ -320,7 +320,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie lit les fichiers de session Codex les plus récents sur ce Mac. Aucune connexion, aucun jeton, aucun réseau. Les limites apparaissent après la première réponse de Codex et seulement pendant qu'il tourne ; les valeurs plus anciennes sont marquées comme périmées."
+            "value" : "Vigie lit les fichiers de session Codex les plus récents sur ce Mac, sans connexion, sans jeton et sans accès réseau. Les limites apparaissent après la première réponse de Codex et seulement tant qu'il tourne ; les valeurs plus anciennes sont marquées comme périmées."
           }
         }
       }

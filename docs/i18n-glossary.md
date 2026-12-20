@@ -47,7 +47,12 @@ Style: infinitive or impersonal form for buttons and labels, `vous` only in sent
 | Skip | Passer | |
 | Themes | thèmes | proper theme names kept |
 | Refresh | Actualiser | button that reads Claude Code's login on request |
+| Status line (Claude Code) | ligne d'état | the line Claude Code draws under its prompt; `statusLine` stays in code style |
+| Status line bridge | relais de la ligne d'état | short form « le relais »; never « pont » |
+| Login (credentials) | identifiants | « les identifiants de Claude Code »; never « identifiant » alone for a login |
 | Keychain | trousseau | "accès au trousseau"; the item itself stays "Keychain item" → « élément du trousseau » |
+
+Fit rule (2026-12-20): a compact uppercase label must fit its container in French. `FrenchFitTests` (VigieUI) measures the long ones; shorten the French (synonym or abbreviation) before widening the UI. Shortened so far: `EN AVANCE`, `HEBDO SEULEMENT`, `QUOTIDIEN SEULEMENT`, `JOURNAUX LOCAUX`, `%lldJ %lldH REST.`, `DANS %lldH`, `RELÂCHER ET …` (drop zones), peek buttons `Activer`, `Commencer`, `Reporter`.
 
 ## Inventory (before any French string)
 

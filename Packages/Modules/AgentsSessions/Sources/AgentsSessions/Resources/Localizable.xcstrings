@@ -158,7 +158,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pont de la ligne d'état installé."
+            "value" : "Relais installé."
           }
         }
       }
@@ -176,7 +176,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pont de la ligne d'état retiré."
+            "value" : "Relais retiré."
           }
         }
       }
@@ -194,7 +194,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donne à Vigie les limites du forfait que Claude Code transmet à sa ligne d'état. Aucun identifiant n'est lu. Une commande de ligne d'état déjà en place continue de s'exécuter. Vous confirmez d'abord la modification. Choisissez ensuite Ligne d'état comme connexion au forfait dans Réglages › Utilisation."
+            "value" : "Vigie lit les limites de votre forfait grâce à la ligne d'état de Claude Code. La modification de settings.json s'affiche d'abord, et rien n'est écrit sans votre accord. Aucun identifiant n'est lu, et votre commande de ligne d'état actuelle continue de fonctionner. Ensuite, choisissez « Ligne d'état » comme connexion au forfait dans Réglages › Utilisation. Retirer le relais annule la modification."
           }
         }
       }
@@ -212,7 +212,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installer le pont de la ligne d'état"
+            "value" : "Installer le relais"
           }
         }
       }
@@ -230,7 +230,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer le pont de la ligne d'état"
+            "value" : "Retirer le relais"
           }
         }
       }
@@ -320,7 +320,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modification impossible : fichier de réglages non compris"
+            "value" : "Modification impossible : fichier de réglages illisible"
           }
         }
       }
@@ -356,7 +356,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pont de la ligne d'état"
+            "value" : "Relais de la ligne d'état"
           }
         }
       }
@@ -1004,7 +1004,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier a changé depuis la préparation de ces modifications. Examinez les modifications mises à jour."
+            "value" : "Le fichier a changé depuis la préparation des modifications. Vérifiez la version mise à jour."
           }
         }
       }
@@ -1202,7 +1202,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taille du diff : +%1$lld, -%2$lld lignes"
+            "value" : "Modifications : +%1$lld, -%2$lld lignes"
           }
         }
       }
@@ -1220,7 +1220,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher le diff complet"
+            "value" : "Afficher toutes les modifications"
           }
         }
       }
@@ -1256,7 +1256,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie apportera exactement ces modifications. Vos autres réglages et hooks sont conservés, et une sauvegarde du fichier est enregistrée à côté."
+            "value" : "Vigie appliquera exactement ces modifications. Vos autres réglages et hooks restent en place, et le fichier est d'abord sauvegardé à côté."
           }
         }
       }

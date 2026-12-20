@@ -2162,7 +2162,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stocké dans le Trousseau."
+            "value": "Stocké dans le trousseau."
           }
         }
       }
@@ -2216,7 +2216,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stocké dans le Trousseau. Indisponible ici."
+            "value": "Stocké dans le trousseau. Indisponible ici."
           }
         }
       }
@@ -3962,7 +3962,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez le pont de la ligne d'état dans Réglages › Agents pour éviter les demandes d'accès au trousseau"
+            "value": "Installez le relais dans Réglages › Agents pour éviter les demandes d'accès au trousseau"
           }
         }
       }

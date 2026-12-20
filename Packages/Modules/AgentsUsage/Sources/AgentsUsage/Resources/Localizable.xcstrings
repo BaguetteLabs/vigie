@@ -266,7 +266,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie lit les limites que Claude Code transmet à sa ligne d'état. Aucune connexion, aucun jeton, aucun réseau. Installez le pont de la ligne d'état dans Réglages › Agents. Les valeurs apparaissent après la première réponse d'une session et seulement pendant que Claude Code tourne."
+            "value" : "Vigie lit les limites de votre forfait dans la ligne d'état de Claude Code, sans connexion, sans jeton et sans accès réseau. Installez le relais dans Réglages › Agents. Les valeurs apparaissent après la première réponse d'une session, et seulement tant que Claude Code tourne."
           }
         }
       }
@@ -1148,7 +1148,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vigie n'a pas été autorisé à lire l'identifiant de Claude Code. Autorisez-le dans l'invite du Trousseau ou collez un jeton."
+            "value" : "Vigie n'a pas été autorisé à lire les identifiants de Claude Code. Autorisez-le dans l'invite du trousseau ou collez un jeton."
           }
         }
       }
@@ -1382,7 +1382,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS peut ensuite demander si Vigie peut utiliser cet élément du Trousseau. Rien n'est lu avant que vous cliquiez sur Autoriser."
+            "value" : "macOS peut ensuite demander si Vigie peut utiliser cet élément du trousseau. Rien n'est lu avant que vous cliquiez sur Autoriser."
           }
         }
       }
@@ -1418,7 +1418,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser l'identifiant de %@"
+            "value" : "Utiliser les identifiants de %@"
           }
         }
       }
@@ -1454,7 +1454,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Élément du Trousseau : « %1$@ » dans votre trousseau de session, enregistré par %2$@."
+            "value" : "Élément du trousseau : « %1$@ » dans votre trousseau de session, enregistré par %2$@."
           }
         }
       }
@@ -1472,7 +1472,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne plus utiliser l'identifiant de %@"
+            "value" : "Ne plus utiliser les identifiants de %@"
           }
         }
       }

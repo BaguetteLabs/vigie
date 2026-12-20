@@ -464,7 +464,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les réglages propres à chaque Mac (écrans, encoche virtuelle, terminal, confirmations de scripts) et les secrets ne sont jamais synchronisés : ils restent dans le local.toml de ce Mac et dans son Trousseau."
+            "value": "Les réglages propres à chaque Mac (écrans, encoche virtuelle, terminal, confirmations de scripts) et les secrets ne sont jamais synchronisés : ils restent dans le local.toml de ce Mac et dans son trousseau."
           }
         }
       }
@@ -1256,7 +1256,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette version n'est pas signée avec l'autorisation du Trousseau, donc les jetons et autres secrets ne peuvent pas être stockés."
+            "value": "Cette version n'est pas signée avec l'autorisation du trousseau, donc les jetons et autres secrets ne peuvent pas être stockés."
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce réglage est stocké dans le Trousseau, pas dans le fichier de config."
+            "value": "Ce réglage est stocké dans le trousseau, pas dans le fichier de config."
           }
         }
       }
@@ -1328,7 +1328,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le Trousseau a refusé cette modification. Réessayez."
+            "value": "Le trousseau a refusé cette modification. Réessayez."
           }
         }
       }
