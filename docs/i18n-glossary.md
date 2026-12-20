@@ -37,7 +37,7 @@ Style: infinitive or impersonal form for buttons and labels, `vous` only in sent
 | Idle | INACTIF | |
 | Failed | ÉCHEC | |
 | Stale | SANS SIGNAL | time since last event |
-| Dismiss | ÉCARTER | removes a row |
+| Dismiss | FERMER (row chips) / Fermer (peek button) | removes a row / retracts the peek; was ÉCARTER / Écarter |
 | Ask AI | Demander à l'IA | |
 | Image to Text | Image en texte | |
 | Timer | minuteur | |

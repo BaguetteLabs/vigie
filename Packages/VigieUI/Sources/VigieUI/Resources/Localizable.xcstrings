@@ -1712,7 +1712,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ÉCARTER"
+            "value": "FERMER"
           }
         }
       }
@@ -3206,7 +3206,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ÉCARTER"
+            "value": "FERMER"
           }
         }
       }
