@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import VigieUI
 
 /// The name and version Settings › About shows, read from the app bundle's Info.plist.
 struct AboutInfo: Equatable {
@@ -104,16 +105,24 @@ struct AboutCreditRow: View {
 struct AboutPaneContent: View {
     let controller: SettingsController
     var info = AboutInfo(info: Bundle.main.infoDictionary)
+    /// Called when the icon is clicked (replays the start animation). Nil: the icon is plain, not a button.
+    var onReplay: (() -> Void)?
+
+    /// The Vigie mark, hidden from accessibility; a plain button when `onReplay` is set.
+    @ViewBuilder var icon: some View {
+        let mark = VigieMark(size: SettingsWindowMetrics.aboutIconSize).accessibilityHidden(true)
+        if let onReplay {
+            Button(action: onReplay) { mark }
+                .buttonStyle(.plain)
+        } else {
+            mark
+        }
+    }
 
     var body: some View {
         Section {
             HStack(spacing: SettingsWindowMetrics.aboutHeaderSpacing) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .frame(
-                        width: SettingsWindowMetrics.aboutIconSize, height: SettingsWindowMetrics.aboutIconSize
-                    )
-                    .accessibilityHidden(true)
+                icon
                 VStack(alignment: .leading) {
                     Text(verbatim: info.name).font(.title2.bold())
                     if let version = info.versionText {

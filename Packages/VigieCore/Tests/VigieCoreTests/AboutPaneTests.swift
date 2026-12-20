@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import ModuleKit
+import SwiftUI
 import Testing
 
 @testable import VigieCore
@@ -15,6 +16,32 @@ import Testing
         #expect(String(localizedEnglish: last.title) == "About")
         #expect(SettingsPaneCatalog.corePaneIDs.last == "about")
         #expect(h.controller.resolvePane("about") == "about")
+        await h.tearDown()
+    }
+
+    @Test func aboutPaneRendersWithAndWithoutAReplayButton() async throws {
+        let h = try await SettingsHarness()
+        for replay in [nil, { () -> Void in }] as [(() -> Void)?] {
+            var view = AboutPaneContent(controller: h.controller)
+            view.onReplay = replay
+            // Form content does not render through ImageRenderer, so the header row is drawn on its own.
+            let row = HStack(spacing: SettingsWindowMetrics.aboutHeaderSpacing) {
+                view.icon
+                VStack(alignment: .leading) {
+                    Text(verbatim: "Vigie").font(.title2.bold())
+                    Text(verbatim: "Version 0.1.0 (1)").font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .padding(20).background(Color(nsColor: .windowBackgroundColor))
+            let renderer = ImageRenderer(content: row)
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            #expect(CGFloat(image.height) >= SettingsWindowMetrics.aboutIconSize * 2)
+            if let directory = ProcessInfo.processInfo.environment["VIGIE_RENDER_DIR"] {
+                let data = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+                try data.write(to: URL(fileURLWithPath: directory).appendingPathComponent("about-\(replay == nil).png"))
+            }
+        }
         await h.tearDown()
     }
 
