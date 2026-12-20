@@ -796,7 +796,7 @@ terminal = "warp"             # terminal | warp | ghostty | iterm
 
 [modules."agents.sessions".adapter.claude]   # singular: `adapters` above is the list (TOML forbids both on one key; 2026-11-08)
 usage_providers = ["local", "plan"]
-plan_auth = "token"           # local, per Account: token | claude_code (reuse Claude Code's login, after Allow)
+plan_auth = "token"           # local, per Account: token | claude_code (reuse Claude Code's login, after Allow) | statusline (no credential)
 
 [modules."agents.usage"]
 enabled = true

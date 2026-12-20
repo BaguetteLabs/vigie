@@ -1,6 +1,6 @@
 # Plan usage from Claude Code's status line
 
-Date: 2026-12-15, updated 2026-12-16. Status: **APPROVED (2026-12-16, Romain), as a hybrid with the Keychain path.** The SPEC §7.2 is updated. The spine is not edited by agents: Romain pastes the AD-9 amendment (see PROGRESS 2026-12-16) and the AD-23 text below.
+Date: 2026-12-15, updated 2026-12-16. Status: **APPROVED (2026-12-16, Romain), as a hybrid with the Keychain path.** The SPEC §7.2 is updated. The spine amendments (AD-9 and AD-23, approved by Romain 2026-12-16) were applied on 2026-12-20.
 
 Related: SPEC §7.2, AD-9, AD-16, AD-17, AD-22, AD-23, `Packages/Adapters/Claude/Sources/ClaudeAdapter/Usage/PLAN-ENDPOINT.md`.
 
@@ -13,7 +13,7 @@ The two plan-limit sources for Claude today both need a credential:
 
 The second one triggers macOS password prompts (Claude Code rewrites its item and drops Vigie's trust). Both sit in a terms grey area: Anthropic's legal-and-compliance page says developers may not collect, store or intermediate Claude.ai credentials.
 
-## Decision (proposed)
+## Decision (approved)
 
 Add a third source, `plan_auth = statusline`, that never touches a credential.
 
@@ -75,7 +75,7 @@ Source order for `plan_auth = claude_code`:
 
 The Keychain is read only on user action: Refresh (Usage tab plan card, Settings › Usage next to the plan toggle) and the consent flow. A short note, "May ask for Keychain access", shows next to Refresh before the read. A manual Refresh always tries, also during a back-off; single-flight keeps concurrent presses to one read. When stale and the bridge has never delivered a capture, the card adds: "Install the status line bridge in Settings › Agents to avoid Keychain prompts". No new `plan_auth` value, no new alert kind. A stale capture never replaces newer endpoint values. Implementation: `UsageFetchTrigger` (`background` / `user`) in AgentKit; `ClaudePlanUsageProvider`; the Refresh in `agents.usage` and the Usage tab card.
 
-## Amendments (approved with the hybrid; spine text pasted by Romain)
+## Amendments (approved with the hybrid; applied to the spine 2026-12-20)
 
 ### AD-23, Usage identity (add)
 
