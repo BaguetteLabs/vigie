@@ -70,7 +70,7 @@ public enum AboutLinks {
         AboutCredit(name: "swift-toml", license: "MIT", url: URL(string: "https://github.com/mattt/swift-toml")!),
         AboutCredit(name: "Yams", license: "MIT", url: URL(string: "https://github.com/jpsim/Yams")!),
         AboutCredit(
-            name: "swift-markdown", license: "Apache-2.0",
+            name: "swift-markdown", license: "Apache-2.0 WITH Swift-exception",
             url: URL(string: "https://github.com/swiftlang/swift-markdown")!),
     ]
 }

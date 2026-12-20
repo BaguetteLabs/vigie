@@ -51,6 +51,10 @@ import Testing
             AboutLinks.components.map(\.name)
                 == ["Sparkle", "GRDB.swift", "KeyboardShortcuts", "swift-toml", "Yams", "swift-markdown"])
         for credit in AboutLinks.components { #expect(!credit.license.isEmpty) }
+        #expect(
+            AboutLinks.components.map(\.license) == Array(repeating: "MIT", count: 5) + [
+                "Apache-2.0 WITH Swift-exception"
+            ])
         #expect(AboutLinks.appLicense.license == "GPL-3.0-only")
         #expect(AboutLinks.maker == "Baguette Labs")
     }
