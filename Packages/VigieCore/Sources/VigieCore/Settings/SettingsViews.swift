@@ -136,8 +136,8 @@ struct SettingsPaneView: View {
                     ConfigFolderSection(model: controller.configFolder)
                     CLISection(controller: controller)
                     DiagnosticsSection(model: controller.diagnostics)
-                    ActivityPaneView(model: controller.activity)
                 }
+                // The activity log (A80) has its own window, opened from About.
                 if pane.id == "about" { AboutPaneContent(controller: controller) }
             case .module(let manifest):
                 ModulePaneContent(controller: controller, manifest: manifest)

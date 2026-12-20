@@ -3,7 +3,7 @@ import ModuleKit
 import Observation
 import SwiftUI
 
-/// Settings › General › Activity log (A80): read-only list newest first, filters by module and kind, the
+/// The activity log window (A80, opened from Settings › About): read-only list newest first, filters by module and kind, the
 /// summary of one day, and Copy as text. Days are the store's UTC day files.
 @MainActor @Observable
 public final class ActivityPaneModel {

@@ -92,6 +92,23 @@ import Testing
         await h.tearDown()
     }
 
+    @Test func generalNoLongerHoldsTheLogSection() async throws {
+        let h = try await SettingsHarness()
+        guard case .core(let sections)? = h.controller.pane("general")?.content else {
+            Issue.record("general is a core pane")
+            return
+        }
+        // The log has no config keys: General's sections stay the generated rows, and the log view is drawn only
+        // by the About pane and the log window.
+        #expect(sections.allSatisfy { !$0.keys.isEmpty })
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("Sources/VigieCore/Settings/SettingsViews.swift"), encoding: .utf8)
+        #expect(!source.contains("ActivityPaneView"))
+        await h.tearDown()
+    }
+
     @Test func theLogWindowIsSingleAndReused() async throws {
         let h = try await SettingsHarness()
         let controller = LogWindowController(model: h.controller.activity, autosaveName: nil)
