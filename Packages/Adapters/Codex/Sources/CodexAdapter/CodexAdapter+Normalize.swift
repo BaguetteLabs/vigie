@@ -41,12 +41,6 @@ extension CodexAdapter {
         return [.turnEnd(context)]
     }
 
-    /// True for a native hook payload, false for a `notify` one (or anything else). The two have different session
-    /// ids in the worst case, so only the `notify` shape is tied to a transcript session by folder.
-    public func isNativeHook(_ hook: HookPayload) -> Bool {
-        hook.raw["hook_event_name"] != nil
-    }
-
     /// Pure (SPEC §7.1, AD-5). A native hook payload (stdin JSON; documented, not live-verified) → events:
     /// - `SessionStart` → `session.start` (`model` when present)
     /// - `UserPromptSubmit` → `prompt.submit` (the prompt text is never read)

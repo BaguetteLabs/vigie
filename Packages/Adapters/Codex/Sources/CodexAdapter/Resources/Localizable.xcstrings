@@ -19,6 +19,24 @@
         }
       }
     },
+    "codex.error.hooksInTwoPlaces" : {
+      "comment" : "Connect error: Codex hooks are defined in two files. %1$@ and %2$@ = file paths.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex hooks are defined in both %1$@ and %2$@, and Codex wants one place. Vigie changed nothing. Move them into one file and connect again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des hooks Codex sont définis dans %1$@ et dans %2$@. Codex ne les accepte que dans un seul des deux. Rien n'a été changé. Regroupez-les dans un seul fichier, puis reconnectez."
+          }
+        }
+      }
+    },
     "codex.error.invalidConfig" : {
       "comment" : "Connect error: the Codex config file cannot be read safely. %@ = file path.",
       "extractionState" : "manual",
@@ -33,6 +51,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie ne peut pas lire %@ sans risque ; rien n'a été modifié. Corrigez le fichier ou ajoutez la ligne notify à la main."
+          }
+        }
+      }
+    },
+    "codex.error.invalidHooks" : {
+      "comment" : "Connect error: the Codex hooks cannot be edited safely. %@ = file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie cannot edit the hooks in %@ safely, so it changed nothing. Fix the file, or add the hooks by hand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigie ne peut pas modifier les hooks de %@ sans risque. Rien n'a été changé. Corrigez le fichier ou ajoutez les hooks à la main."
           }
         }
       }
@@ -73,6 +109,24 @@
         }
       }
     },
+    "codex.limits.blockedApprovalOnly" : {
+      "comment" : "Settings › Agents note: with Vigie's hooks, Codex sessions show blocked for approval prompts only.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex sessions show blocked for approval prompts only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex n'affiche BLOQUÉ que pour les demandes d'approbation"
+          }
+        }
+      }
+    },
     "codex.limits.failed" : {
       "comment" : "Settings › Agents note: Codex sessions never show the failed status.",
       "extractionState" : "manual",
@@ -105,6 +159,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigie suit les journaux de session de Codex, qui ne notent ni les demandes d'approbation ni les erreurs."
+          }
+        }
+      }
+    },
+    "codex.note.reviewHooks" : {
+      "comment" : "Settings › Agents note and install result: Codex skips new hooks until the user reviews them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex asks you to review new hooks with /hooks before they run."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex demande de valider les nouveaux hooks avec /hooks avant de les exécuter."
+          }
+        }
+      }
+    },
+    "codex.plan.hooks.install.summary" : {
+      "comment" : "Integration diff summary. %1$lld = hooks added, %2$@ = file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %1$lld Vigie hooks to %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %1$lld hooks Vigie dans %2$@"
+          }
+        }
+      }
+    },
+    "codex.plan.hooks.remove.summary" : {
+      "comment" : "Integration diff summary. %@ = file path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Vigie's hooks from %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer les hooks Vigie de %@"
           }
         }
       }

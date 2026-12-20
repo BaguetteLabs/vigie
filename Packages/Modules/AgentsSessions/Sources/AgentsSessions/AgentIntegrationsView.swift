@@ -88,6 +88,12 @@ struct AgentIntegrationRow: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            ForEach(row.notes, id: \.self) { note in
+                Text(verbatim: note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if row.supportsBridge { bridgeView }
             phaseView
         }
@@ -149,7 +155,7 @@ struct AgentIntegrationRow: View {
                 apply: { Task { await model.confirm(row.id) } },
                 cancel: { model.cancel(row.id) })
         case .applied(let action, let result):
-            Text(verbatim: IntegrationText.applied(action, result, kind: row.kind))
+            Text(verbatim: IntegrationText.applied(action, result, kind: row.kind, notes: row.notes))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -300,7 +300,7 @@ public final class AgentsSessionsModule: NotchModule, AlertActionHandler {
                 var batch = pipeline.normalizeBatch(message)
                 guard !batch.events.isEmpty else { continue }
                 // Story 8.2: a hook event of an agent with a transcript source joins that source's session.
-                batch.events = linker.relink(batch.events)
+                batch.events = linker.relink(batch.events, native: batch.native)
                 // HEAD is read before the batch applies, so an alert in it names the branch as of now.
                 await self?.refreshBranches(adding: batch.events.compactMap { $0.context.cwd })
                 let save = await self?.apply(
@@ -674,6 +674,8 @@ final class HookPipeline: Sendable {
     struct Batch {
         var events: [AgentEvent]
         var accountLocation: AccountLocation?
+        /// The payload is the agent's native hook event (``AgentAdapter/isNativeHook(_:)``).
+        var native = false
     }
 
     func normalize(_ message: EventMessage) -> [AgentEvent] {
@@ -699,7 +701,8 @@ final class HookPipeline: Sendable {
         }
         return Batch(
             events: adapter.normalize(payload, sentAt: message.sentAt, support: support(for: id)),
-            accountLocation: adapter.accountLocationHint(env: payload.env))
+            accountLocation: adapter.accountLocationHint(env: payload.env),
+            native: adapter.isNativeHook(payload))
     }
 
     /// `agent.generic` (`GenericAgentMapping`): no adapter, so no support gate.

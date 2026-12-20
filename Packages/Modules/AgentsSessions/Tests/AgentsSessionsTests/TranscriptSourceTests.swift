@@ -245,4 +245,40 @@ struct TranscriptFakeAdapter: AgentAdapter {
         linker.forget(agent: Self.fake)
         #expect(linker.relink([hook]) == [hook])
     }
+
+    // MARK: Source priority (native hooks, then transcript, then notify)
+
+    @Test func aNativeHookEventKeepsItsOwnSessionEvenWhenTheFolderMatches() {
+        let at = Date(timeIntervalSince1970: 100)
+        let linker = TranscriptSessionLinker()
+        linker.record([.promptSubmit(Self.context("rollout-old", at: at))], agent: Self.fake)
+        let native = AgentEvent.sessionStart(Self.context("hook-new", at: at.addingTimeInterval(5)))
+        #expect(linker.relink([native], native: true) == [native])
+        // The same event as a `notify`-style one would join the transcript session by folder.
+        #expect(linker.relink([native]).first?.context.sessionKey.sessionID == "rollout-old")
+    }
+
+    @Test func aTurnEndFromNotifyOrTheTranscriptRepeatingANativeOneIsDropped() {
+        let at = Date(timeIntervalSince1970: 100)
+        let linker = TranscriptSessionLinker()
+        let native = AgentEvent.turnEnd(Self.context("s", at: at))
+        _ = linker.relink([native], native: true)
+        let notify = AgentEvent.turnEnd(Self.context("s", at: at.addingTimeInterval(2)))
+        #expect(linker.relink([notify]).isEmpty)
+        #expect(linker.dropRepeatedTurnEnds([notify]).isEmpty)
+        // Another session, or a much later turn, is not a repeat.
+        let other = AgentEvent.turnEnd(Self.context("other", at: at.addingTimeInterval(2)))
+        #expect(linker.dropRepeatedTurnEnds([other]) == [other])
+        let later = AgentEvent.turnEnd(Self.context("s", at: at.addingTimeInterval(120)))
+        #expect(linker.dropRepeatedTurnEnds([later]) == [later])
+    }
+
+    @Test func nativeWorkLiftsTheTurnEndRule() {
+        let at = Date(timeIntervalSince1970: 100)
+        let linker = TranscriptSessionLinker()
+        _ = linker.relink([.turnEnd(Self.context("s", at: at))], native: true)
+        _ = linker.relink([.promptSubmit(Self.context("s", at: at.addingTimeInterval(1)))], native: true)
+        let end = AgentEvent.turnEnd(Self.context("s", at: at.addingTimeInterval(3)))
+        #expect(linker.dropRepeatedTurnEnds([end]) == [end])
+    }
 }

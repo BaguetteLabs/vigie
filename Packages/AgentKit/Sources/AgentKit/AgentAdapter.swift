@@ -117,6 +117,10 @@ public protocol AgentAdapter: Sendable {
     /// sessions can't show blocked". Default: none.
     var limitations: [LocalizedStringResource] { get }
 
+    /// What the user must still do after the integration is installed, in words for Settings › Agents and the
+    /// install result (e.g. Codex: review new hooks with `/hooks`). Default: none.
+    var integrationNotes: [LocalizedStringResource] { get }
+
     /// Tier-2 integration (SPEC §8.3). Default: nil.
     var transcriptWatcher: (any TranscriptWatcher)? { get }
     /// The one parser of the agent's logs, shared by both agent modules (AD-23). Default: nil.
@@ -181,6 +185,7 @@ extension AgentAdapter {
     }
     public func isNativeHook(_ hook: HookPayload) -> Bool { false }
     public var limitations: [LocalizedStringResource] { [] }
+    public var integrationNotes: [LocalizedStringResource] { [] }
     public var transcriptWatcher: (any TranscriptWatcher)? { nil }
     public var logReader: (any AgentLogReader)? { nil }
     public var usageProvider: (any UsageProvider)? { nil }

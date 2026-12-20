@@ -86,12 +86,34 @@ public struct CodexAdapter: AgentAdapter {
 
     /// Story 8.2: neither `notify` nor the rollout files can show a pending approval or an error, so no Codex
     /// session is ever blocked or failed. Native `PermissionRequest` hooks could show blocked; they are not used yet.
+    ///
+    /// With Vigie's native hooks installed (documented, not live-verified), `PermissionRequest` shows blocked, for
+    /// approval prompts only; the other lines stay.
     public var limitations: [LocalizedStringResource] {
-        [
+        if hooksInstalled {
+            return [L10n.resource("codex.limits.blockedApprovalOnly"), L10n.resource("codex.limits.failed")]
+        }
+        return [
             L10n.resource("codex.limits.blocked"), L10n.resource("codex.limits.failed"),
             L10n.resource("codex.limits.reason"),
         ]
     }
+
+    /// Codex skips hooks it was not told to trust: the user reviews them with `/hooks` in the CLI. Vigie cannot do
+    /// that for them, so Settings and the install result say so.
+    public var integrationNotes: [LocalizedStringResource] { [L10n.resource("codex.note.reviewHooks")] }
+
+    /// True when `hooks.json` or `config.toml` holds a Vigie hook command for Codex (any build's CLI path).
+    var hooksInstalled: Bool {
+        let codex = homeDirectory.appendingPathComponent(".codex", isDirectory: true)
+        func text(_ name: String) -> String? {
+            (try? fileReader.read(codex.appendingPathComponent(name))).flatMap { $0 }
+                .map { String(decoding: $0, as: UTF8.self) }
+        }
+        return CodexHooksPlan.hasVigieHooks(hooksText: text("hooks.json"), configText: text("config.toml"))
+    }
+
+    public func isNativeHook(_ hook: HookPayload) -> Bool { hook.raw["hook_event_name"] != nil }
 
     public var settings: [SettingDescriptor] {
         [
@@ -144,12 +166,73 @@ public struct CodexAdapter: AgentAdapter {
 
     // MARK: Integration (AD-22)
 
+    /// The `notify` edit (as before the hooks) plus Vigie's native hooks (documented, not live-verified).
+    ///
+    /// Source priority per session is hooks, then the rollout files, then `notify` (`TranscriptSources.swift`).
+    /// Hooks do not need `notify`, so another program holding it (`notify_conflict = "ask"`) no longer stops the
+    /// install: the `notify` edit is skipped and the hooks go in. An unreadable `config.toml` or `hooks.json`, hooks
+    /// in both files, or an inline hooks form Vigie cannot append to, still stop everything.
+    ///
+    /// The `config.toml` diff comes first. When the hooks go into `config.toml` too, both edits are one diff.
     public func integrationPlan(context: any AdapterContext, inputs: IntegrationInputs) async throws -> [ConfigDiff] {
-        try notifyPlan(context: context, inputs: inputs).install()
+        let hooks = hooksPlan(inputs: inputs)
+        let target = try hooks.target()
+        var notify: [ConfigDiff]
+        do {
+            notify = try notifyIntegrationPlan(context: context, inputs: inputs)
+        } catch CodexAdapterError.notifyConflict {
+            notify = []
+        }
+        switch target {
+        case .json:
+            return notify + (try hooks.jsonInstall().map { [$0] } ?? [])
+        case .toml:
+            let config = try hooks.readConfig()
+            let base = notify.first
+            let result = try hooks.tomlInstalling(into: base?.newText ?? config.text)
+            guard result.added > 0 else { return notify }
+            let summary = [base?.summary, hooks.installSummary(result.added, hooks.configURL)]
+                .compactMap { $0 }.joined(separator: "\n")
+            return [hooks.tomlDiff(old: config, newText: result.text, summary: summary)]
+        }
     }
 
     public func removalPlan(context: any AdapterContext, inputs: IntegrationInputs) async throws -> [ConfigDiff] {
+        let hooks = hooksPlan(inputs: inputs)
+        let notify = try notifyRemovalPlan(context: context, inputs: inputs)
+        let config = try hooks.readConfig()
+        let base = notify.first
+        let stripped = hooks.tomlRemoving(from: base?.newText ?? config.text)
+        var diffs: [ConfigDiff] = []
+        if stripped.removed > 0 {
+            let summary = [base?.summary, hooks.removeSummary(hooks.configURL)].compactMap { $0 }
+                .joined(separator: "\n")
+            diffs.append(hooks.tomlDiff(old: config, newText: stripped.text, summary: summary))
+        } else {
+            diffs += notify
+        }
+        if let json = try hooks.jsonRemove() { diffs.append(json) }
+        return diffs
+    }
+
+    /// The `notify` part alone (Story 8.1).
+    func notifyIntegrationPlan(context: any AdapterContext, inputs: IntegrationInputs) throws -> [ConfigDiff] {
+        try notifyPlan(context: context, inputs: inputs).install()
+    }
+
+    func notifyRemovalPlan(context: any AdapterContext, inputs: IntegrationInputs) throws -> [ConfigDiff] {
         try notifyPlan(context: context, inputs: inputs).remove()
+    }
+
+    /// `~/.codex/hooks.json`. Like ``configURL(inputs:)``, it does not honor `CODEX_HOME` yet.
+    static func hooksURL(inputs: IntegrationInputs) -> URL {
+        inputs.homeDirectory.appendingPathComponent(".codex/hooks.json")
+    }
+
+    private func hooksPlan(inputs: IntegrationInputs) -> CodexHooksPlan {
+        CodexHooksPlan(
+            configURL: Self.configURL(inputs: inputs), hooksURL: Self.hooksURL(inputs: inputs),
+            command: inputs.hookCommand(for: Self.agentID), reader: fileReader)
     }
 
     /// `~/.codex/config.toml`.
@@ -177,6 +260,10 @@ public enum CodexAdapterError: Error, Equatable, Sendable, LocalizedError {
     /// Another program already holds `notify`. Nothing was changed. `manualLine` is the `notify` line that runs
     /// both.
     case notifyConflict(program: String, manualLine: String)
+    /// The hooks file, or the hooks in `config.toml`, are in a form Vigie cannot edit safely.
+    case invalidHooks(path: String)
+    /// Hooks are defined in `hooks.json` and in `config.toml`: Codex wants one place. Nothing was changed.
+    case hooksInTwoPlaces(first: String, second: String)
 
     public var errorDescription: String? {
         switch self {
@@ -184,6 +271,14 @@ public enum CodexAdapterError: Error, Equatable, Sendable, LocalizedError {
             String(
                 format: String(localized: "codex.error.invalidConfig", bundle: .module),
                 (path as NSString).abbreviatingWithTildeInPath)
+        case .invalidHooks(let path):
+            String(
+                format: String(localized: "codex.error.invalidHooks", bundle: .module),
+                (path as NSString).abbreviatingWithTildeInPath)
+        case .hooksInTwoPlaces(let first, let second):
+            String(
+                format: String(localized: "codex.error.hooksInTwoPlaces", bundle: .module),
+                (first as NSString).abbreviatingWithTildeInPath, (second as NSString).abbreviatingWithTildeInPath)
         case .notifyConflict(let program, let manualLine):
             String(format: String(localized: "codex.error.notifyConflict", bundle: .module), program, manualLine)
         }

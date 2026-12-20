@@ -20,11 +20,11 @@ import Testing
 
     static func install(_ text: String?, runBoth: Bool = false) async throws -> [ConfigDiff] {
         let context = makeContext(settings: ["notify_conflict": runBoth ? "run_both" : "ask"])
-        return try await adapter(text).integrationPlan(context: context, inputs: inputs)
+        return try adapter(text).notifyIntegrationPlan(context: context, inputs: inputs)
     }
 
     static func remove(_ text: String?) async throws -> [ConfigDiff] {
-        try await adapter(text).removalPlan(context: makeContext(), inputs: inputs)
+        try adapter(text).notifyRemovalPlan(context: makeContext(), inputs: inputs)
     }
 
     static func sha(_ text: String) -> String {
@@ -244,13 +244,13 @@ import Testing
         let adapter = CodexAdapter()
         let context = makeContext()
 
-        let install = try #require(try await adapter.integrationPlan(context: context, inputs: inputs).first)
+        let install = try #require(try adapter.notifyIntegrationPlan(context: context, inputs: inputs).first)
         #expect(install.path == file)
         #expect(install.baseHash == Self.sha(original))
         try install.newText.write(to: file, atomically: true, encoding: .utf8)
-        #expect(try await adapter.integrationPlan(context: context, inputs: inputs).isEmpty)
+        #expect(try adapter.notifyIntegrationPlan(context: context, inputs: inputs).isEmpty)
 
-        let remove = try #require(try await adapter.removalPlan(context: context, inputs: inputs).first)
+        let remove = try #require(try adapter.notifyRemovalPlan(context: context, inputs: inputs).first)
         try remove.newText.write(to: file, atomically: true, encoding: .utf8)
         #expect(try String(contentsOf: file, encoding: .utf8) == original)
     }
@@ -258,12 +258,12 @@ import Testing
     @Test func aCliPathWithSpecialCharactersIsEscaped() async throws {
         let inputs = IntegrationInputs(cliPath: "/Users/a \"b\"/vigie", homeDirectory: Self.home)
         let diff = try #require(
-            try await CodexAdapter(fileReader: MemoryFiles(files: [:])).integrationPlan(
+            try CodexAdapter(fileReader: MemoryFiles(files: [:])).notifyIntegrationPlan(
                 context: makeContext(), inputs: inputs
             ).first)
         #expect(diff.newText == "notify = [\"/Users/a \\\"b\\\"/vigie\", \"hook\", \"codex\"]\n")
         let again = CodexAdapter(fileReader: MemoryFiles(files: [Self.configPath: diff.newText]))
-        #expect(try await again.integrationPlan(context: makeContext(), inputs: inputs).isEmpty)
+        #expect(try again.notifyIntegrationPlan(context: makeContext(), inputs: inputs).isEmpty)
     }
 
     @Test func nonDefaultAccountsHaveNoPlanYet() async throws {

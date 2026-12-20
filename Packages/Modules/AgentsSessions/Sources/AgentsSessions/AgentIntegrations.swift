@@ -107,6 +107,8 @@ public final class AgentIntegrationsModel {
         public var supportsBridge = false
         /// What the adapter cannot show (``AgentAdapter/limitations``), already in the user's language.
         public var limitations: [String] = []
+        /// What the user must still do once connected (``AgentAdapter/integrationNotes``), in the user's language.
+        public var notes: [String] = []
         public var bridge: BridgeStatus = .unknown
 
         public var canInstallBridge: Bool { supportsBridge && (bridge == .notInstalled || bridge == .partial) }
@@ -153,6 +155,7 @@ public final class AgentIntegrationsModel {
             var row = Row(id: $0.id, name: String(localized: $0.name))
             row.supportsBridge = $0.supportsStatusLineBridge
             row.limitations = $0.limitations.map { String(localized: $0) }
+            row.notes = $0.integrationNotes.map { String(localized: $0) }
             return row
         }
     }
@@ -408,9 +411,12 @@ public final class AgentIntegrationsModel {
             return
         }
         let status = Self.status(installEmpty: installEmpty, removeEmpty: removeEmpty)
+        // The limits can depend on what is installed (Codex: blocked is shown once its hooks are).
+        let limitations = adapter.limitations.map { String(localized: $0) }
         update(adapter.id) {
             $0.status = status
             $0.locations = locations
+            $0.limitations = limitations
         }
         updateLocationAlerts(adapter, missing: locations.filter { $0.state == .folderMissing }.map(\.account))
         await refreshBridgeStatus(adapter, accounts: accounts, context: context)
@@ -650,7 +656,8 @@ enum IntegrationText {
     }
 
     static func applied(
-        _ action: IntegrationAction, _ result: IntegrationResult, kind: AgentIntegrationsModel.Kind = .hooks
+        _ action: IntegrationAction, _ result: IntegrationResult, kind: AgentIntegrationsModel.Kind = .hooks,
+        notes: [String] = []
     ) -> String {
         let key =
             switch (kind, action) {
@@ -659,7 +666,8 @@ enum IntegrationText {
             case (.statusLine, .install): "agentsSessions.integration.bridge.applied.install"
             case (.statusLine, .remove): "agentsSessions.integration.bridge.applied.remove"
             }
-        let done = string(key)
+        var done = string(key)
+        if kind == .hooks, action == .install, !notes.isEmpty { done += " " + notes.joined(separator: " ") }
         guard let backup = result.backupPaths.first else { return done }
         let path = (backup.path as NSString).abbreviatingWithTildeInPath
         return done + " " + format("agentsSessions.integration.applied.backup", path)
