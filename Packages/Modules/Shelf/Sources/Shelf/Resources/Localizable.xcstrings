@@ -956,7 +956,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RELÂCHER POUR METTRE EN RÉSERVE"
+            "value" : "RELÂCHER ET METTRE EN RÉSERVE"
           }
         }
       }
@@ -992,7 +992,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldJ %2$lldH RESTANTS"
+            "value" : "%1$lldJ %2$lldH REST."
           }
         }
       }
@@ -1028,7 +1028,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EXPIRE DANS %lldH"
+            "value" : "DANS %lldH"
           }
         }
       }
@@ -1530,7 +1530,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RELÂCHER POUR COPIER LE TEXTE"
+            "value" : "RELÂCHER ET COPIER"
           }
         }
       }
@@ -1830,7 +1830,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RELÂCHER POUR PARTAGER"
+            "value" : "RELÂCHER ET ENVOYER"
           }
         }
       }

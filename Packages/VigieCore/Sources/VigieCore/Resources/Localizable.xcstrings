@@ -464,7 +464,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les r\u00e9glages propres \u00e0 chaque Mac (\u00e9crans, encoche virtuelle, terminal, confirmations de scripts) et les secrets ne sont jamais synchronis\u00e9s\u00a0: ils restent dans le local.toml de ce Mac et dans son Trousseau."
+            "value": "Les réglages propres à chaque Mac (écrans, encoche virtuelle, terminal, confirmations de scripts) et les secrets ne sont jamais synchronisés : ils restent dans le local.toml de ce Mac et dans son Trousseau."
           }
         }
       }
@@ -1202,7 +1202,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "REL\u00c2CHER POUR METTRE EN R\u00c9SERVE"
+            "value": "RELÂCHER ET METTRE EN RÉSERVE"
           }
         }
       }
@@ -1256,7 +1256,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette version n'est pas sign\u00e9e avec l'autorisation du Trousseau, donc les jetons et autres secrets ne peuvent pas \u00eatre stock\u00e9s."
+            "value": "Cette version n'est pas signée avec l'autorisation du Trousseau, donc les jetons et autres secrets ne peuvent pas être stockés."
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce r\u00e9glage est stock\u00e9 dans le Trousseau, pas dans le fichier de config."
+            "value": "Ce réglage est stocké dans le Trousseau, pas dans le fichier de config."
           }
         }
       }
@@ -1328,7 +1328,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le Trousseau a refus\u00e9 cette modification. R\u00e9essayez."
+            "value": "Le Trousseau a refusé cette modification. Réessayez."
           }
         }
       }
@@ -1436,7 +1436,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activer le terminal"
+            "value": "Activer"
           }
         }
       }
@@ -1580,7 +1580,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencer la pause"
+            "value": "Commencer"
           }
         }
       }
@@ -4406,7 +4406,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reporter de 5 min"
+            "value": "Reporter"
           }
         }
       }
