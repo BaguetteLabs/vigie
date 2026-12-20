@@ -76,6 +76,7 @@ public struct SessionsTabView: View {
         } else {
             let showsTerminal = snapshot.showsTerminalColumn
             let selected = SessionsSelection.valid(selection, in: snapshot.rows.map(\.id))
+            // The alert count in the title stays whole; the static hints shrink when a language needs the room.
             WidgetCard(title: Text(verbatim: snapshot.header), meta: meta) {
                 VStack(alignment: .leading, spacing: 0) {
                     SessionColumnHeaders(showsTerminal: showsTerminal)
@@ -101,6 +102,7 @@ public struct SessionsTabView: View {
                     }
                 }
             }
+            .keepingTitle()
         }
     }
 
