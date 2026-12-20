@@ -28,7 +28,7 @@ file it does not understand is never rewritten.
 
 `notify` has one event, `agent-turn-complete` → `turn.end`. There is no start, prompt, tool, blocked or error event
 in it. See `Tests/Fixtures/0.167.0/NOTES.md` for what is documented and what is live-verified. Codex also has native
-hooks (stable since this version) that cover more; they are not used yet.
+hooks (stable since this version) that cover more: see "Native hooks" below.
 
 ## Transcript path (Story 8.2)
 
@@ -50,8 +50,7 @@ Codex writes one rollout file per session: `~/.codex/sessions/YYYY/MM/DD/rollout
   module turns it into the project name with `ProjectFolder`).
 - **What a rollout cannot show:** a pending approval and an error. No `needs.input` and no `session.error` is
   produced, so a Codex session is never blocked or failed. `CodexAdapter.limitations` says so, and Settings >
-  Agents shows it (`AgentAdapter.limitations`). Native `PermissionRequest` hooks could show blocked; they are not
-  used yet.
+  Agents shows it (`AgentAdapter.limitations`). With Vigie's native hooks installed, `PermissionRequest` shows blocked (approval prompts only): see "Native hooks".
 - Tool calls (`custom_tool_call`) are not mapped: their keys are not verified.
 - **Wiring:** `CodexAdapter.transcriptWatcher` (`CodexTranscriptWatcher`, capability `transcriptWatch`) starts one
   `CodexRolloutTailer` on `~/.codex/sessions`. `agents.sessions` runs it only while Codex is in the `adapters`
@@ -64,6 +63,41 @@ Codex writes one rollout file per session: `~/.codex/sessions/YYYY/MM/DD/rollout
   event, with another id, gives a second row: the rule does not merge in that direction.
 - **Fixtures:** `Tests/Fixtures/rollout-sample/` is synthetic, labeled `0.173.0-alpha.4.1 (schema sample, synthetic)`.
   The `0.167.0` rollout shape is unverified (the files that gave the key names were written by `0.173.0-alpha.4.1`).
+
+## Native hooks (Story 8.2 extension)
+
+**Documented, NOT live-verified** (fixtures: `Tests/Fixtures/hooks-documented/`, README there). Codex hooks are on by
+default (`[features] hooks = false` turns them off).
+
+- **Events:** `normalize` tells a hook payload (stdin JSON with `hook_event_name`) from a `notify` one (argument, `type`).
+  `SessionStart` -> `session.start`, `UserPromptSubmit` -> `prompt.submit`, `PreToolUse` / `PostToolUse` -> `tool.start` /
+  `tool.end` (`tool_name` only), `PermissionRequest` -> `needs.input` (blocked, approval prompts only: it fires when
+  Codex is about to ask), `Stop` -> `turn.end`, `SessionEnd` -> `session.end`. Prompt text, `tool_input`,
+  `tool_response` and `last_assistant_message` are never read; `transcript_path` is not kept (no event field, the
+  tailer finds the files itself). Unknown events and fields, bad JSON, ids over 256 bytes: ignored.
+- **CLI:** `vigie hook codex` reads the hook JSON from stdin (the existing `HookArguments.nativeInput` rule: stdin
+  when it has content, else the `notify` argument), prints nothing and exits 0, so Codex never sees a decision.
+- **Install plan** (`CodexHooksPlan`, AD-22 ConfigDiff, consent, backup): the command is `<symlink> hook codex`, one
+  entry per event of `CodexAdapter.hookEvents`. Target: `~/.codex/hooks.json` (created when absent), or
+  `[[hooks.<Event>]]` + `[[hooks.<Event>.hooks]]` tables appended to `config.toml` when it already defines hooks there
+  (`[hooks.state…]` trust tables do not count). Never both: hooks in both files, an inline `[hooks]` table with keys,
+  a plain `[hooks.<Event>]` table, `hooks.X = …` keys, invalid JSON or an unreadable `config.toml` are refused and
+  nothing is changed. When the hooks go into `config.toml`, the `notify` edit and the hooks edit are one diff.
+  Uninstall removes only entries with Vigie's exact command (and the group each leaves empty); other hooks and keys stay.
+  Idempotent. `CODEX_HOME` is not honored yet (like `config.toml`).
+- **`notify` stays**, and a foreign `notify` (another program, `ask` policy) no longer blocks the install: hooks need no
+  `notify`, so that edit is skipped and the hooks go in. `run_both` still wraps it.
+- **Trust:** Codex skips hooks it was not told to trust until the user reviews them with `/hooks`; the trust is tied
+  to a hash, so a changed hook is skipped again. Vigie cannot clear this. `AgentAdapter.integrationNotes` carries the
+  sentence "Codex asks you to review new hooks with /hooks before they run." (Settings row and install result).
+- **Source priority per session:** hooks, then the rollout files, then `notify` (`TranscriptSources.swift`). A native
+  hook event keeps its own session id (assumed equal to the rollout `session_id`, not verified) and is never tied to a
+  transcript session by folder; the `cwd` rule stays as the safety net for `notify` only. After a native `turn.end`, a
+  `turn.end` from `notify` or the transcript for the same session within 30 s is dropped (one "turn done" peek); native
+  work on the session lifts the rule. A hook session whose id differs from the rollout's would show twice (the folder
+  rule does not merge in that direction).
+- **Limitations text:** with a Vigie hook found in `hooks.json` or `config.toml`, `limitations` says blocked is shown
+  for approval prompts only; otherwise the earlier lines.
 
 ## Usage (Story 8.3)
 
