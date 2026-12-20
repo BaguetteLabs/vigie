@@ -136,9 +136,9 @@ struct SettingsPaneView: View {
                     ConfigFolderSection(model: controller.configFolder)
                     CLISection(controller: controller)
                     DiagnosticsSection(model: controller.diagnostics)
-                    // The activity log (A80) lives in General (Story 17.2).
                     ActivityPaneView(model: controller.activity)
                 }
+                if pane.id == "about" { AboutPaneContent(controller: controller) }
             case .module(let manifest):
                 ModulePaneContent(controller: controller, manifest: manifest)
             }

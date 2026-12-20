@@ -36,12 +36,12 @@ public struct SettingsPane: Identifiable, Sendable {
 /// The pane skeleton (UX-DR74 as amended 2026-11-07, Story 17.2, EXPERIENCE "Settings") mapped onto the SPEC §11 tables.
 ///
 /// The sidebar order is fixed: General, Appearance, Displays, Home, Agents, Usage, Shelf, Calendar, Time, Notes,
-/// Scripts, Sounds, Sync, Updates. The module panes sit between Home and Sounds, in `moduleOrder`; a module
+/// Scripts, Sounds, Sync, Updates, About. The module panes sit between Home and Sounds, in `moduleOrder`; a module
 /// that is not listed there comes after the listed ones, in registry order.
 ///
 /// | Pane id      | Title        | Config tables / keys                                                    |
 /// |--------------|--------------|-------------------------------------------------------------------------|
-/// | `general`    | General      | `[general]` (minus `tab_order`), Launch at login, `[privacy]` (A89), `[notify]` alert rules, Focus, config folder, CLI, diagnostics, the activity log (A80) |
+/// | `general`    | General      | `[general]` (minus `tab_order`), Launch at login, `[privacy]` (A89), `[notify]` alert rules, Focus, config folder, CLI, diagnostics |
 /// | `appearance` | Appearance   | `[appearance]` (+ Reduce motion note next to Presence), custom status colors with their contrast (UX-DR13), `[closed]` |
 /// | `display`    | Displays     | `[display]`, `[virtual_notch]` (local)                                  |
 /// | `home`       | Home         | `[home] cards`, `[general] tab_order`                                   |
@@ -49,6 +49,7 @@ public struct SettingsPane: Identifiable, Sendable {
 /// | `sounds`     | Sounds       | `[sounds]`                                                              |
 /// | `sync`       | Sync         | `[sync] icloud` (local), drawn by `SyncSection` (Story 16.2)            |
 /// | `updates`    | Updates      | `[updates]`                                                             |
+/// | `about`      | About        | no keys: version, credits, links, optional Support, Open log button      |
 ///
 /// Aliases (older entry points keep working): `privacy`, `activity`, `notify`, `alerts` → `general`;
 /// `closed`, `notch` → `appearance`; `virtual_notch`, `displays` → `display`.
@@ -58,7 +59,7 @@ public enum SettingsPaneCatalog {
 
     /// The core panes in sidebar order. Module panes are inserted after `home` (see `panes(manifests:)`).
     public static let corePaneIDs = [
-        "general", "appearance", "display", "home", "sounds", "sync", "updates",
+        "general", "appearance", "display", "home", "sounds", "sync", "updates", "about",
     ]
 
     /// The core panes that come before the module panes.
@@ -149,11 +150,15 @@ public enum SettingsPaneCatalog {
                     // `channel` has no row: A63 keeps a single stable feed until the public release (Story 19.3).
                     SettingsSection(keys: keys("updates", ["auto_check", "check_interval", "auto_install", "prices"]))
                 ])),
+            SettingsPane(
+                id: "about", title: SettingsText.resource("settings.pane.about"), icon: "info.circle",
+                // About has no config keys: `AboutPaneContent` draws identity, credits, links and the log button.
+                content: .core([])),
         ]
     }
 
-    /// The whole sidebar: General, Appearance, Displays, Home, the module panes in `moduleOrder`, then Sounds, Sync
-    /// and Updates (Story 17.2).
+    /// The whole sidebar: General, Appearance, Displays, Home, the module panes in `moduleOrder`, then Sounds, Sync,
+    /// Updates and About (Story 17.2).
     public static func panes(manifests: [ModuleManifest]) -> [SettingsPane] {
         let all = corePanes()
         func core(_ ids: [String]) -> [SettingsPane] {

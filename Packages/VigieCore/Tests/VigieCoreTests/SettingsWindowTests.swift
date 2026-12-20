@@ -18,7 +18,7 @@ import VigieUI
         #expect(
             ids == [
                 "general", "appearance", "display", "home", "agents.sessions", "agents.usage", "shelf", "calendar",
-                "time", "notes", "integrations", "sounds", "sync", "updates",
+                "time", "notes", "integrations", "sounds", "sync", "updates", "about",
             ])
     }
 

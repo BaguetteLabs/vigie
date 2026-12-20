@@ -44,6 +44,8 @@ public final class SettingsController {
     public private(set) var cliPathHint: CLIPathHint?
     /// Activity log pane state (A80).
     public let activity: ActivityPaneModel
+    /// The activity log window, opened from Settings › About › Open log.
+    public let logWindow: LogWindowController
     /// Settings › Sounds state (Story 10.2). The App sets `sounds.player` to the alert sound player.
     public let sounds: SoundsPaneModel
     /// Privacy mode (Story 21.2): the window's views read `privacyActive` (reveal controls are unavailable while
@@ -117,7 +119,9 @@ public final class SettingsController {
         self.loginItem = loginItem
         self.loginShellPath = loginShellPath
         self.secretStore = secretStore
-        self.activity = ActivityPaneModel(store: activityStore)
+        let activity = ActivityPaneModel(store: activityStore)
+        self.activity = activity
+        logWindow = LogWindowController(model: activity)
         sounds = SoundsPaneModel(configStore: configStore)
         configFolder = ConfigFolderModel(configStore: configStore)
         sync = SyncPaneModel(controller: SyncController(configStore: configStore))
@@ -178,6 +182,16 @@ public final class SettingsController {
     }
 
     public var isOpen: Bool { window?.isVisible ?? false }
+
+    /// Opens the activity log window (one window, reused), from Settings › About.
+    public func openLog() {
+        logWindow.open()
+    }
+
+    /// Opens a link in the default browser (Settings › About).
+    func openLink(_ url: URL) {
+        openURL(url)
+    }
 
     private func makeWindow() -> NSWindow {
         let window = SettingsWindow(
@@ -465,6 +479,9 @@ enum SettingsWindowMetrics {
     static let sidebarButtonWidth: CGFloat = 28
     /// Space between the sidebar button and the window title.
     static let titleGap: CGFloat = 8
+    /// Settings › About: the app icon's side and the gap between it and the text.
+    static let aboutIconSize: CGFloat = 64
+    static let aboutHeaderSpacing: CGFloat = 16
 
     /// Where the window title starts: right of the sidebar button's trailing edge, a gap away.
     static func titleLeadingInset(

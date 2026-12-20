@@ -5778,6 +5778,330 @@
           }
         }
       }
+    },
+    "settings.pane.about": {
+      "comment": "Settings pane title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos"
+          }
+        }
+      }
+    },
+    "settings.about.version": {
+      "comment": "Settings › About: version line without a build number. %@ is the marketing version.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        }
+      }
+    },
+    "settings.about.version.build": {
+      "comment": "Settings › About: version line. %1$@ is the marketing version, %2$@ the build number.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ (%2$@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "settings.about.tagline": {
+      "comment": "Settings › About: one-line description under the app name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A notch companion for your AI coding agents, usage and everyday tools."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compagnon d'encoche pour vos agents de code, leur utilisation et vos outils du quotidien."
+          }
+        }
+      }
+    },
+    "settings.about.section.credits": {
+      "comment": "Settings › About section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credits"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédits"
+          }
+        }
+      }
+    },
+    "settings.about.section.components": {
+      "comment": "Settings › About section header: the open-source libraries Vigie ships.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-source components"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composants open source"
+          }
+        }
+      }
+    },
+    "settings.about.section.links": {
+      "comment": "Settings › About section header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liens"
+          }
+        }
+      }
+    },
+    "settings.about.section.support": {
+      "comment": "Settings › About section header for sponsor links. Hidden while the list is empty.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support Vigie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soutenir Vigie"
+          }
+        }
+      }
+    },
+    "settings.about.madeBy": {
+      "comment": "Settings › About: row label for the maker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made by"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conçu par"
+          }
+        }
+      }
+    },
+    "settings.about.link.website": {
+      "comment": "Settings › About link row: the Baguette Labs website.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baguette Labs website"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site de Baguette Labs"
+          }
+        }
+      }
+    },
+    "settings.about.link.github": {
+      "comment": "Settings › About link row: the GitHub project.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie on GitHub"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vigie sur GitHub"
+          }
+        }
+      }
+    },
+    "settings.about.link.issues": {
+      "comment": "Settings › About link row: the GitHub issue tracker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report an issue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler un problème"
+          }
+        }
+      }
+    },
+    "settings.about.link.accessibility": {
+      "comment": "VoiceOver label of a link row in Settings › About. %@ is the link title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, opens in your browser"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, s'ouvre dans votre navigateur"
+          }
+        }
+      }
+    },
+    "settings.about.credit.accessibility": {
+      "comment": "VoiceOver label of a credit row in Settings › About. %1$@ is the component name, %2$@ its license.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ license, opens its page in your browser"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, licence %2$@, ouvre sa page dans votre navigateur"
+          }
+        }
+      }
+    },
+    "settings.about.log.title": {
+      "comment": "Settings › About: row label for the activity log.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity log"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal d'activité"
+          }
+        }
+      }
+    },
+    "settings.about.log.help": {
+      "comment": "Settings › About: help under the activity log row.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts, peeks and terminal focus results of the last 7 days."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes, aperçus et activations de terminal des 7 derniers jours."
+          }
+        }
+      }
+    },
+    "settings.about.log.open": {
+      "comment": "Settings › About: button that opens the activity log window.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open log"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le journal"
+          }
+        }
+      }
+    },
+    "settings.log.window.title": {
+      "comment": "Title of the activity log window.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity log"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal d'activité"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -131,9 +131,9 @@ struct SettingsHarness {
         let ids = h.controller.panes.map(\.id)
         for id in SettingsPaneCatalog.corePaneIDs { #expect(ids.contains(id)) }
         for id in ["agents.sessions", "calendar.test", "custom.test"] { #expect(ids.contains(id)) }
-        // Core panes lead (General … Home), module panes follow, then Sounds, Sync, Updates (Story 17.2).
+        // Core panes lead (General … Home), module panes follow, then Sounds, Sync, Updates, About (Story 17.2).
         #expect(Array(ids.prefix(4)) == ["general", "appearance", "display", "home"])
-        #expect(Array(ids.suffix(3)) == ["sounds", "sync", "updates"])
+        #expect(Array(ids.suffix(4)) == ["sounds", "sync", "updates", "about"])
         // Every core key has a row in exactly one pane, except [appearance.colors] (free-form) and
         // `[home] cards`, which the Settings › Home card list edits (Story 11.1), and `[updates] channel`, which has
         // no row until the beta feed exists (A63, Story 6.3), `[config] folder` (Story 16.1) and `[sync] icloud` (16.2).
